@@ -95,8 +95,10 @@ function ConfidenceBadge({ value, label }: { value: number; label: string }) {
 }
 
 export default function ResultScreen() {
-  const result = plantResultStore.getResult();
-  const imageUri = plantResultStore.getImageUri();
+  // Capture store values once at mount so clearing the store during save
+  // cannot cause a re-render that hits the null/error state.
+  const [result] = useState(() => plantResultStore.getResult());
+  const [imageUri] = useState(() => plantResultStore.getImageUri());
   const { savePlant, plants } = usePlantCollection();
   const { t, locale } = useLocale();
   const [saved, setSaved] = useState(false);
@@ -166,8 +168,8 @@ export default function ResultScreen() {
       await savePlant(plant);
       void updateStreak();
       setSaved(true);
-      plantResultStore.clear();
       router.replace('/(tabs)');
+      plantResultStore.clear();
     } catch {
       Alert.alert(t('common.error'), `${result.name} ${t('result.savedMessage')}`);
     }

@@ -291,8 +291,10 @@ function BackButton({ onPress }: { onPress: () => void }) {
 
 // ── Main result screen ────────────────────────────────────────────────────────
 export default function DiagnosisResultScreen() {
-  const result = diagnosisStore.getResult();
-  const imageUri = diagnosisStore.getImageUri();
+  // Capture store values once at mount so clearing the store during save
+  // cannot cause a re-render that hits the null/error state.
+  const [result] = useState(() => diagnosisStore.getResult());
+  const [imageUri] = useState(() => diagnosisStore.getImageUri());
   const { savePlant } = usePlantCollection();
   const { t } = useLocale();
   const insets = useSafeAreaInsets();
@@ -367,8 +369,8 @@ export default function DiagnosisResultScreen() {
         funFact: result.expectedRecovery ?? '',
       });
       setSaved(true);
-      diagnosisStore.clear();
       router.replace('/(tabs)/collection');
+      diagnosisStore.clear();
     } catch {
       Alert.alert(t('common.error'), `${result.plantName} ${t('result.savedMessage')}`);
     }
