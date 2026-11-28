@@ -27,7 +27,7 @@ import { diagnosisStore } from '@/stores/diagnosisStore';
 
 const { width: SCREEN_W } = Dimensions.get('window');
 const FRAME_SIZE = SCREEN_W * 0.72;
-const MAX_API_EDGE = 1568;
+const MAX_API_EDGE = 1024;
 
 async function resizeForAPI(uri: string, srcW: number, srcH: number): Promise<string> {
   const longest = Math.max(srcW, srcH);
@@ -36,7 +36,7 @@ async function resizeForAPI(uri: string, srcW: number, srcH: number): Promise<st
     longest > MAX_API_EDGE
       ? [srcW >= srcH ? { resize: { width: MAX_API_EDGE } } : { resize: { height: MAX_API_EDGE } }]
       : [],
-    { compress: 0.5, format: ImageManipulator.SaveFormat.JPEG, base64: true }
+    { compress: 0.7, format: ImageManipulator.SaveFormat.JPEG, base64: true }
   );
   return result.base64 ?? '';
 }

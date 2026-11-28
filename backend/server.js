@@ -2,6 +2,7 @@
 'use strict';
 
 const MODEL = 'claude-sonnet-4-6';
+const FAST_MODEL = 'claude-haiku-4-5'; // text-only endpoints
 
 // Inline .env loader — no dotenv package required
 try {
@@ -49,16 +50,16 @@ function langName(locale = 'en') {
 }
 
 // ─── Prompts ──────────────────────────────────────────────────────────────────
-const IDENTIFY_BASE = `You are a world-class botanist. When given a plant image, respond with ONLY a valid JSON object — no markdown fences, no prose before or after. Use exactly this structure:
+const IDENTIFY_BASE = `You are a botanist. Be concise. Return only the JSON, no extra text.
 {
   "name": "Common Plant Name",
   "scientificName": "Genus species",
   "confidence": 92,
-  "watering": "Short watering guidance",
-  "light": "Light requirement",
-  "temperature": "Ideal temperature range",
-  "toxicity": "Toxicity summary",
-  "funFact": "One fascinating fact",
+  "watering": "1-2 short sentences.",
+  "light": "1-2 short sentences.",
+  "temperature": "1-2 short sentences.",
+  "toxicity": "1-2 short sentences.",
+  "funFact": "One fascinating sentence.",
   "guideTopics": [
     {"id":"watering","title":"Watering","summary":"One sentence."},
     {"id":"pruning","title":"Pruning","summary":"One sentence."},
@@ -71,7 +72,7 @@ const IDENTIFY_BASE = `You are a world-class botanist. When given a plant image,
     {"id":"commonProblems","title":"Common Problems","summary":"One sentence."}
   ]
 }
-Rules: JSON keys stay in English exactly as shown. scientificName stays in Latin — do not translate it. If no plant is visible: name="Unknown Plant", scientificName="N/A", confidence=0.`;
+Rules: JSON keys stay in English exactly as shown. scientificName stays in Latin. Keep all text values short. If no plant is visible: name="Unknown Plant", scientificName="N/A", confidence=0.`;
 
 function buildIdentifyPrompt(locale) {
   const lang = langName(locale);
@@ -85,16 +86,16 @@ function buildIdentifyPrompt(locale) {
 function buildGuidePrompt(latinName, topicTitle, locale) {
   const lang = langName(locale);
   return (
-    `You are an expert botanist. Write an in-depth care guide about "${topicTitle}" specifically for ${latinName}.\n` +
-    `Respond with ONLY a valid JSON object — no markdown fences, no prose:\n` +
+    `You are a botanist. Be concise. Return only the JSON, no extra text.\n` +
+    `Write a brief care guide about "${topicTitle}" for ${latinName}.\n` +
     `{\n` +
-    `  "title": "Guide title",\n` +
-    `  "seasonOrKeyFacts": "One sentence: best season, timing, or 2-3 key facts",\n` +
+    `  "title": "Short guide title",\n` +
+    `  "seasonOrKeyFacts": "One sentence of key facts",\n` +
     `  "benefits": ["Benefit 1", "Benefit 2", "Benefit 3"],\n` +
-    `  "detailedText": "2-3 paragraphs of expert, plant-specific guidance.",\n` +
-    `  "tips": ["Practical tip 1", "Practical tip 2", "Practical tip 3", "Practical tip 4"]\n` +
+    `  "detailedText": "One paragraph, max 120 words, plant-specific guidance.",\n` +
+    `  "tips": ["Tip 1", "Tip 2", "Tip 3"]\n` +
     `}\n` +
-    `Rules: JSON keys in English. Translate ALL text values into ${lang}.`
+    `Rules: JSON keys in English. Max 3 benefits, max 3 tips, each one short sentence. Translate ALL text values into ${lang}.`
   );
 }
 
@@ -169,6 +170,7 @@ function send(res, status, data) {
 
 // ─── Handlers ─────────────────────────────────────────────────────────────────
 async function handleIdentify(req, res) {
+  const start = Date.now();
   let body;
   try {
     body = JSON.parse(await readBody(req));
@@ -182,7 +184,7 @@ async function handleIdentify(req, res) {
   try {
     const claudeRes = await callClaude({
       model: MODEL,
-      max_tokens: 1200,
+      max_tokens: 900,
       system: buildIdentifyPrompt(language),
       messages: [
         {
@@ -194,6 +196,10 @@ async function handleIdentify(req, res) {
         },
       ],
     });
+
+    const elapsed = Date.now() - start;
+    const usage = claudeRes.usage ?? {};
+    console.log(`[/identify] ${elapsed}ms | in=${usage.input_tokens ?? '?'} out=${usage.output_tokens ?? '?'} tokens`);
 
     const raw = claudeRes.content?.[0]?.text ?? '';
     const parsed = extractJSON(raw);
@@ -216,6 +222,7 @@ async function handleIdentify(req, res) {
 }
 
 async function handleGuide(req, res) {
+  const start = Date.now();
   let body;
   try {
     body = JSON.parse(await readBody(req));
@@ -237,8 +244,8 @@ async function handleGuide(req, res) {
 
   try {
     const claudeRes = await callClaude({
-      model: MODEL,
-      max_tokens: 1500,
+      model: FAST_MODEL,
+      max_tokens: 700,
       system: buildGuidePrompt(plantLatinName, topicTitle, language),
       messages: [
         {
@@ -247,6 +254,10 @@ async function handleGuide(req, res) {
         },
       ],
     });
+
+    const elapsed = Date.now() - start;
+    const usage = claudeRes.usage ?? {};
+    console.log(`[/guide] ${elapsed}ms | in=${usage.input_tokens ?? '?'} out=${usage.output_tokens ?? '?'} tokens | ${FAST_MODEL}`);
 
     const raw = claudeRes.content?.[0]?.text ?? '';
     const parsed = extractJSON(raw);
@@ -265,7 +276,7 @@ async function handleGuide(req, res) {
 }
 
 // ─── Diagnose prompt ─────────────────────────────────────────────────────────
-const DIAGNOSE_BASE = `You are an expert plant pathologist and horticulturist. When given a plant image, respond with ONLY a valid JSON object — no markdown fences, no prose before or after. Use exactly this structure:
+const DIAGNOSE_BASE = `You are a plant pathologist. Be concise. Return only the JSON, no extra text.
 {
   "isPlant": true,
   "plantName": "Common Plant Name",
@@ -276,35 +287,33 @@ const DIAGNOSE_BASE = `You are an expert plant pathologist and horticulturist. W
     "problemName": "Root rot",
     "problemType": "disease",
     "confidence": 82,
-    "visibleSymptoms": ["yellowing lower leaves", "wilting despite moist soil", "black stem base"]
+    "visibleSymptoms": ["symptom 1", "symptom 2", "symptom 3"]
   },
   "cause": {
-    "summary": "Caused by overwatering and poor drainage, which creates anaerobic conditions that allow Phytophthora fungi to destroy roots.",
-    "contributingFactors": ["soil staying wet for more than 3 days", "pot without drainage holes", "low light reducing transpiration"]
+    "summary": "One concise sentence.",
+    "contributingFactors": ["factor 1", "factor 2"]
   },
   "treatment": {
-    "urgency": "Act within 48 hours",
+    "urgency": "Short urgency note",
     "steps": [
-      { "step": 1, "title": "Remove from pot", "detail": "Gently slide the plant out and shake off all old soil. Cut away any black, mushy roots with sterilized scissors.", "timeframe": "Today" },
-      { "step": 2, "title": "Treat with fungicide", "detail": "Soak remaining roots in a solution of 1 tsp copper-based fungicide per 1 liter of water for 30 minutes.", "timeframe": "Today" },
-      { "step": 3, "title": "Repot in fresh mix", "detail": "Use a fast-draining mix (50% perlite, 50% potting soil) in a pot with at least 2 drainage holes.", "timeframe": "Today" },
-      { "step": 4, "title": "Withhold water", "detail": "Do not water for 7 days to allow roots to dry and recover. Resume with 50ml every 10 days.", "timeframe": "7 days" }
+      { "step": 1, "title": "Step title", "detail": "1-2 concrete sentences with exact amounts.", "timeframe": "Today" },
+      { "step": 2, "title": "Step title", "detail": "1-2 concrete sentences with exact amounts.", "timeframe": "1 week" },
+      { "step": 3, "title": "Step title", "detail": "1-2 concrete sentences with exact amounts.", "timeframe": "Ongoing" }
     ],
-    "materialsNeeded": ["sterilized scissors", "copper fungicide", "fresh potting mix", "perlite", "pot with drainage holes"]
+    "materialsNeeded": ["item 1", "item 2", "item 3"]
   },
   "prevention": {
-    "summary": "Root rot is almost always preventable with proper watering discipline and drainage.",
-    "tips": ["Always check soil dryness 5cm deep before watering", "Use pots with drainage holes only", "Empty saucers 30 minutes after watering", "Reduce watering by 50% in winter"]
+    "summary": "One sentence.",
+    "tips": ["tip 1", "tip 2", "tip 3"]
   },
-  "expectedRecovery": "3-4 weeks with proper treatment, assuming at least 30% of roots survive"
+  "expectedRecovery": "One short sentence."
 }
 Rules:
-- JSON keys stay in English exactly as shown.
-- severity must be one of: "none", "mild", "moderate", "severe".
-- problemType must be one of: "disease", "pest", "nutrient", "watering", "light", "environment".
-- If the plant is healthy: set isHealthy=true, severity="none", healthScore 80-100, problemName="No problems detected", visibleSymptoms=[], cause.summary="Plant appears healthy", treatment.steps=[], and provide meaningful prevention tips.
-- If no plant is visible in the image: return {"isPlant":false,"plantName":"","isHealthy":false,"healthScore":0,"severity":"none","diagnosis":{"problemName":"","problemType":"disease","confidence":0,"visibleSymptoms":[]},"cause":{"summary":"","contributingFactors":[]},"treatment":{"urgency":"","steps":[],"materialsNeeded":[]},"prevention":{"summary":"","tips":[]},"expectedRecovery":""}
-- Treatment steps must be CONCRETE and ACTIONABLE: include exact amounts (milliliters, grams, percentages), specific product types, and clear actions. Never write vague advice like "water properly".`;
+- JSON keys stay in English. severity: "none"|"mild"|"moderate"|"severe". problemType: "disease"|"pest"|"nutrient"|"watering"|"light"|"environment".
+- Max 3 visibleSymptoms, max 3 treatment steps, max 3 prevention tips. Each field one short sentence.
+- If healthy: isHealthy=true, severity="none", healthScore 80-100, treatment.steps=[], prevention tips still filled.
+- If no plant: return {"isPlant":false,"plantName":"","isHealthy":false,"healthScore":0,"severity":"none","diagnosis":{"problemName":"","problemType":"disease","confidence":0,"visibleSymptoms":[]},"cause":{"summary":"","contributingFactors":[]},"treatment":{"urgency":"","steps":[],"materialsNeeded":[]},"prevention":{"summary":"","tips":[]},"expectedRecovery":""}
+- Steps must be concrete: include amounts, product types, clear actions.`;
 
 function buildDiagnosePrompt(locale) {
   const lang = langName(locale);
@@ -335,7 +344,7 @@ async function handleDiagnose(req, res) {
   try {
     const claudeRes = await callClaude({
       model: MODEL,
-      max_tokens: 2000,
+      max_tokens: 1200,
       system: buildDiagnosePrompt(language),
       messages: [
         {
@@ -348,11 +357,11 @@ async function handleDiagnose(req, res) {
       ],
     }, 55000);
 
+    const elapsed = Date.now() - start;
+    const usage = claudeRes.usage ?? {};
+    console.log(`[/diagnose] ${elapsed}ms | in=${usage.input_tokens ?? '?'} out=${usage.output_tokens ?? '?'} tokens`);
     const raw = claudeRes.content?.[0]?.text ?? '';
-    console.log(`[/diagnose] Claude replied in ${Date.now() - start}ms, raw (first 300): ${raw.slice(0, 300).replace(/\n/g, ' ')}`);
     const parsed = extractJSON(raw);
-
-    console.log(`[/diagnose] ✓ done in ${Date.now() - start}ms`);
     send(res, 200, {
       isPlant:   typeof parsed.isPlant === 'boolean' ? parsed.isPlant : true,
       plantName: parsed.plantName ?? '',
@@ -381,7 +390,7 @@ async function handleDiagnose(req, res) {
       expectedRecovery: parsed.expectedRecovery ?? '',
     });
   } catch (e) {
-    console.error(`[/diagnose] ✗ error after ${Date.now() - start}ms:`, e.message);
+    console.error(`[/diagnose] error after ${Date.now() - start}ms:`, e.message);
     send(res, 500, { error: e.message });
   }
 }
