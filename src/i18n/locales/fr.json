@@ -66,7 +66,23 @@
     "savedTitle": "Enregistré ! 🌿",
     "savedMessage": "a été ajouté à votre collection.",
     "shareMessage": "Je viens d'identifier un {{name}} ({{scientific}}) avec PlantLens ! 🌿\n\nLe saviez-vous : {{funFact}}",
-    "shareTitle": "PlantLens – {{name}}"
+    "shareTitle": "PlantLens – {{name}}",
+    "basicInfoTitle": "Informations de base",
+    "toxicityHumans": "Toxicité (humains)",
+    "toxicityPets": "Toxicité (animaux)",
+    "weedRisk": "Risque d'envahissement",
+    "nativeRange": "Aire naturelle",
+    "plantType": "Type de plante",
+    "lifespan": "Cycle de vie",
+    "characteristicsTitle": "Caractéristiques",
+    "matureHeight": "Hauteur adulte",
+    "matureWidth": "Largeur adulte",
+    "leafColor": "Couleur des feuilles",
+    "leafType": "Type de feuilles",
+    "plantingTime": "Période de plantation",
+    "bloomTime": "Période de floraison",
+    "fruitInfo": "Fruit",
+    "guidesTitle": "Guides d'entretien"
   },
   "collection": {
     "title": "Ma collection",
@@ -139,48 +155,57 @@
     "poweredBy": "Powered by Claude AI"
   },
   "diagnose": {
-    "title": "Diagnostic vГ©gГ©tal",
-    "buttonLabel": "Diagnostiquer la santГ©",
+    "title": "Diagnostic végétal",
+    "buttonLabel": "Diagnostiquer la santé",
     "uploadLabel": "Diagnostiquer depuis la galerie",
     "scanningLeaves": "Analyse des feuilles...",
-    "checkingSymptoms": "VГ©rification des symptГґmes...",
-    "buildingPlan": "Г‰laboration du plan de traitement...",
+    "checkingSymptoms": "Vérification des symptômes...",
+    "buildingPlan": "Élaboration du plan de traitement...",
     "previewHint": "Montrer toute la plante donne le meilleur diagnostic",
     "analyzeButton": "Diagnostiquer cette plante",
     "retake": "Reprendre la photo",
-    "healthScore": "Score de santГ©",
-    "severityLabel": "GravitГ©",
+    "healthScore": "Score de santé",
+    "severityLabel": "Gravité",
     "severity": {
       "none": "Saine",
-      "mild": "LГ©gГЁre",
-      "moderate": "ModГ©rГ©e",
+      "mild": "Légère",
+      "moderate": "Modérée",
       "severe": "Grave"
     },
-    "diagnosisCard": "Quel est le problГЁme",
-    "causeCard": "Pourquoi c'est arrivГ©",
+    "diagnosisCard": "Quel est le problème",
+    "causeCard": "Pourquoi c'est arrivé",
     "treatmentCard": "Comment traiter",
-    "preventionCard": "Comment prГ©venir",
+    "preventionCard": "Comment prévenir",
     "confidence": "Confiance",
-    "symptoms": "SymptГґmes visibles",
+    "symptoms": "Symptômes visibles",
     "factors": "Facteurs contribuant",
     "urgency": "Urgence",
-    "materialsNeeded": "MatГ©riaux nГ©cessaires",
-    "recovery": "RГ©tablissement attendu",
+    "materialsNeeded": "Matériaux nécessaires",
+    "recovery": "Rétablissement attendu",
     "saveBtn": "Enregistrer dans la collection",
-    "savedBtn": "EnregistrГ© dans la collection",
-    "step": "Г‰tape",
+    "savedBtn": "Enregistré dans la collection",
+    "step": "Étape",
     "noPlant": {
-      "title": "Aucune plante dГ©tectГ©e",
+      "title": "Aucune plante détectée",
       "text": "La photo ne semble pas contenir de plante. Veuillez prendre une photo nette."
     },
     "healthy": {
       "title": "Votre plante semble saine!",
-      "text": "Aucun problГЁme dГ©tectГ©. Suivez les conseils ci-dessous."
+      "text": "Aucun problème détecté. Suivez les conseils ci-dessous."
     },
     "error": {
-      "title": "Diagnostic Г©chouГ©",
-      "retry": "RГ©essayer"
+      "title": "Diagnostic échoué",
+      "retry": "Réessayer"
     },
     "disclaimer": "Recommandations IA uniquement. Pour les maladies graves, consultez un horticulteur professionnel."
+  },
+  "guide": {
+    "loading": "Chargement du guide…",
+    "errorTitle": "Échec du chargement",
+    "retry": "Réessayer",
+    "keyFacts": "Faits clés",
+    "benefits": "Avantages",
+    "detailedGuide": "Guide détaillé",
+    "tips": "Conseils"
   }
 }

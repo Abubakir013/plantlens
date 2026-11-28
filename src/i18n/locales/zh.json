@@ -66,7 +66,23 @@
     "savedTitle": "已保存！🌿",
     "savedMessage": "已添加到您的收藏。",
     "shareMessage": "我刚用 PlantLens 识别了一株 {{name}}（{{scientific}}）！🌿\n\n趣味知识：{{funFact}}",
-    "shareTitle": "PlantLens – {{name}}"
+    "shareTitle": "PlantLens – {{name}}",
+    "basicInfoTitle": "基本信息",
+    "toxicityHumans": "毒性（人类）",
+    "toxicityPets": "毒性（宠物）",
+    "weedRisk": "杂草风险",
+    "nativeRange": "原产地",
+    "plantType": "植物类型",
+    "lifespan": "生命周期",
+    "characteristicsTitle": "特征",
+    "matureHeight": "成熟高度",
+    "matureWidth": "成熟宽度",
+    "leafColor": "叶色",
+    "leafType": "叶型",
+    "plantingTime": "种植时间",
+    "bloomTime": "花期",
+    "fruitInfo": "果实",
+    "guidesTitle": "养护指南"
   },
   "collection": {
     "title": "我的收藏",
@@ -139,48 +155,57 @@
     "poweredBy": "Powered by Claude AI"
   },
   "diagnose": {
-    "title": "ж¤Ќз‰©иЇЉж–­",
-    "buttonLabel": "иЇЉж–­ж¤Ќз‰©еЃҐеє·",
-    "uploadLabel": "д»Ће›ѕеє“иЇЉж–­",
-    "scanningLeaves": "ж‰«жЏЏеЏ¶з‰‡...",
-    "checkingSymptoms": "жЈЂжџҐз—‡зЉ¶...",
-    "buildingPlan": "е€¶е®љжІ»з–—ж–№жЎ€...",
-    "previewHint": "е±•з¤єж•ґж Єж¤Ќз‰©еЏЇиЋ·еѕ—жњЂдЅіиЇЉж–­ж•€жћњ",
-    "analyzeButton": "иЇЉж–­иї™ж Єж¤Ќз‰©",
-    "retake": "й‡Ќж–°ж‹Ќз…§",
-    "healthScore": "еЃҐеє·иЇ„е€†",
-    "severityLabel": "дёҐй‡ЌзЁ‹еє¦",
+    "title": "植物诊断",
+    "buttonLabel": "诊断植物健康",
+    "uploadLabel": "从图库诊断",
+    "scanningLeaves": "扫描叶片...",
+    "checkingSymptoms": "检查症状...",
+    "buildingPlan": "制定治疗方案...",
+    "previewHint": "展示整株植物可获得最佳诊断效果",
+    "analyzeButton": "诊断这株植物",
+    "retake": "重新拍照",
+    "healthScore": "健康评分",
+    "severityLabel": "严重程度",
     "severity": {
-      "none": "еЃҐеє·",
-      "mild": "иЅ»еѕ®",
-      "moderate": "дё­з­‰",
-      "severe": "дёҐй‡Ќ"
+      "none": "健康",
+      "mild": "轻微",
+      "moderate": "中等",
+      "severe": "严重"
     },
     "diagnosisCard": "е‡єдє†д»Ђд№€й—®йў",
-    "causeCard": "дёєд»Ђд№€дјљеЏ‘з”џ",
-    "treatmentCard": "е¦‚дЅ•жІ»з–—",
+    "causeCard": "为什么会发生",
+    "treatmentCard": "如何治疗",
     "preventionCard": "е¦‚дЅ•йў„йІ",
-    "confidence": "зЅ®дїЎеє¦",
-    "symptoms": "еЏЇи§Ѓз—‡зЉ¶",
-    "factors": "дїѓж€ђе› зґ ",
-    "urgency": "зґ§иї«жЂ§",
-    "materialsNeeded": "ж‰ЂйњЂжќђж–™",
-    "recovery": "йў„жњџжЃўе¤Ќ",
+    "confidence": "置信度",
+    "symptoms": "可见症状",
+    "factors": "促成因素",
+    "urgency": "紧迫性",
+    "materialsNeeded": "所需材料",
+    "recovery": "预期恢复",
     "saveBtn": "дїќе­е€°ж”¶и—Џ",
     "savedBtn": "е·Ідїќе­е€°ж”¶и—Џ",
-    "step": "ж­ҐйЄ¤",
+    "step": "步骤",
     "noPlant": {
-      "title": "жњЄжЈЂжµ‹е€°ж¤Ќз‰©",
-      "text": "з…§з‰‡дё­дјјд№ЋжІЎжњ‰ж¤Ќз‰©гЂ‚иЇ·ж‹ЌдёЂеј жё…ж™°зљ„ж¤Ќз‰©з…§з‰‡гЂ‚"
+      "title": "未检测到植物",
+      "text": "照片中似乎没有植物。请拍一张清晰的植物照片。"
     },
     "healthy": {
-      "title": "ж‚Ёзљ„ж¤Ќз‰©зњ‹иµ·жќҐеѕ€еЃҐеє·пјЃ",
+      "title": "您的植物看起来很健康！",
       "text": "жњЄжЈЂжµ‹е€°й—®йўгЂ‚иЇ·йЃµеѕЄд»Ґдё‹йў„йІжЏђз¤єгЂ‚"
     },
     "error": {
-      "title": "иЇЉж–­е¤±иґҐ",
-      "retry": "й‡ЌиЇ•"
+      "title": "诊断失败",
+      "retry": "重试"
     },
-    "disclaimer": "д»…дёєAIз”џж€ђзљ„е»єи®®гЂ‚еЇ№дєЋдёҐй‡Ќж¤Ќз‰©з—…е®іпјЊиЇ·е’ЁиЇўдё“дёље›­и‰єеё€гЂ‚"
+    "disclaimer": "仅为AI生成的建议。对于严重植物病害，请咨询专业园艺师。"
+  },
+  "guide": {
+    "loading": "加载指南中…",
+    "errorTitle": "加载失败",
+    "retry": "重试",
+    "keyFacts": "关键信息",
+    "benefits": "功效",
+    "detailedGuide": "详细指南",
+    "tips": "小贴士"
   }
 }

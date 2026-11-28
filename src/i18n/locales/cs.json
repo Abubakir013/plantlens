@@ -66,7 +66,23 @@
     "savedTitle": "Uloženo! 🌿",
     "savedMessage": "bylo přidáno do vaší kolekce.",
     "shareMessage": "Právě jsem identifikoval/a {{name}} ({{scientific}}) pomocí PlantLens! 🌿\n\nVěděli jste: {{funFact}}",
-    "shareTitle": "PlantLens – {{name}}"
+    "shareTitle": "PlantLens – {{name}}",
+    "basicInfoTitle": "Základní informace",
+    "toxicityHumans": "Toxicita (lidé)",
+    "toxicityPets": "Toxicita (domácí zvířata)",
+    "weedRisk": "Riziko plevele",
+    "nativeRange": "Původní výskyt",
+    "plantType": "Typ rostliny",
+    "lifespan": "Životní cyklus",
+    "characteristicsTitle": "Charakteristiky",
+    "matureHeight": "Dospělá výška",
+    "matureWidth": "Dospělá šířka",
+    "leafColor": "Barva listů",
+    "leafType": "Typ listů",
+    "plantingTime": "Čas výsadby",
+    "bloomTime": "Čas kvetení",
+    "fruitInfo": "Plod",
+    "guidesTitle": "Průvodci péčí"
   },
   "collection": {
     "title": "Moje kolekce",
@@ -139,48 +155,57 @@
     "poweredBy": "Powered by Claude AI"
   },
   "diagnose": {
-    "title": "DiagnГіza rostliny",
-    "buttonLabel": "Diagnostikovat zdravГ­",
+    "title": "Diagnóza rostliny",
+    "buttonLabel": "Diagnostikovat zdraví",
     "uploadLabel": "Diagnostikovat z galerie",
-    "scanningLeaves": "SkenovГЎnГ­ listЕЇ...",
-    "checkingSymptoms": "Kontrola pЕ™Г­znakЕЇ...",
-    "buildingPlan": "SestavovГЎnГ­ lГ©ДЌebnГ©ho plГЎnu...",
-    "previewHint": "ZobrazenГ­ celГ© rostliny poskytuje nejlepЕЎГ­ diagnГіzu",
+    "scanningLeaves": "Skenování listů...",
+    "checkingSymptoms": "Kontrola příznaků...",
+    "buildingPlan": "Sestavování léčebného plánu...",
+    "previewHint": "Zobrazení celé rostliny poskytuje nejlepší diagnózu",
     "analyzeButton": "Diagnostikovat tuto rostlinu",
     "retake": "Vyfotit znovu",
-    "healthScore": "SkГіre zdravГ­",
-    "severityLabel": "ZГЎvaЕѕnost",
+    "healthScore": "Skóre zdraví",
+    "severityLabel": "Závažnost",
     "severity": {
-      "none": "ZdravГЎ",
-      "mild": "MГ­rnГЎ",
-      "moderate": "StЕ™ednГ­",
-      "severe": "ZГЎvaЕѕnГЎ"
+      "none": "Zdravá",
+      "mild": "Mírná",
+      "moderate": "Střední",
+      "severe": "Závažná"
     },
-    "diagnosisCard": "Co je ЕЎpatnД›",
-    "causeCard": "ProДЌ k tomu doЕЎlo",
-    "treatmentCard": "Jak lГ©ДЌit",
-    "preventionCard": "Jak pЕ™edchГЎzet",
+    "diagnosisCard": "Co je špatně",
+    "causeCard": "Proč k tomu došlo",
+    "treatmentCard": "Jak léčit",
+    "preventionCard": "Jak předcházet",
     "confidence": "Jistota",
-    "symptoms": "ViditelnГ© pЕ™Г­znaky",
-    "factors": "PЕ™ispГ­vajГ­cГ­ faktory",
-    "urgency": "NalГ©havost",
-    "materialsNeeded": "PotЕ™ebnГ© materiГЎly",
-    "recovery": "OДЌekГЎvanГ© zotavenГ­",
-    "saveBtn": "UloЕѕit do sbГ­rky",
-    "savedBtn": "UloЕѕeno do sbГ­rky",
+    "symptoms": "Viditelné příznaky",
+    "factors": "Přispívající faktory",
+    "urgency": "Naléhavost",
+    "materialsNeeded": "Potřebné materiály",
+    "recovery": "Očekávané zotavení",
+    "saveBtn": "Uložit do sbírky",
+    "savedBtn": "Uloženo do sbírky",
     "step": "Krok",
     "noPlant": {
-      "title": "Rostlina nebyla zjiЕЎtД›na",
-      "text": "Fotografie zЕ™ejmД› neobsahuje rostlinu. PoЕ™iДЏte jasnou fotografii rostliny."
+      "title": "Rostlina nebyla zjištěna",
+      "text": "Fotografie zřejmě neobsahuje rostlinu. Pořiďte jasnou fotografii rostliny."
     },
     "healthy": {
-      "title": "VaЕЎe rostlina vypadГЎ zdravД›!",
-      "text": "Nebyly zjiЕЎtД›ny ЕѕГЎdnГ© problГ©my. Postupujte podle tipЕЇ pro prevenci."
+      "title": "Vaše rostlina vypadá zdravě!",
+      "text": "Nebyly zjištěny žádné problémy. Postupujte podle tipů pro prevenci."
     },
     "error": {
-      "title": "DiagnГіza selhala",
+      "title": "Diagnóza selhala",
       "retry": "Zkusit znovu"
     },
-    "disclaimer": "Pouze pokyny generovanГ© umД›lou inteligencГ­. PЕ™i zГЎvaЕѕnГЅch chorobГЎch rostlin se poraДЏte s profesionГЎlnГ­m zahradnГ­kem."
+    "disclaimer": "Pouze pokyny generované umělou inteligencí. Při závažných chorobách rostlin se poraďte s profesionálním zahradníkem."
+  },
+  "guide": {
+    "loading": "Načítání průvodce…",
+    "errorTitle": "Načtení se nezdařilo",
+    "retry": "Zkuste znovu",
+    "keyFacts": "Klíčová fakta",
+    "benefits": "Přínosy",
+    "detailedGuide": "Podrobný průvodce",
+    "tips": "Tipy"
   }
 }

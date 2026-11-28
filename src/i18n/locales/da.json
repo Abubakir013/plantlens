@@ -66,7 +66,23 @@
     "savedTitle": "Gemt! 🌿",
     "savedMessage": "er blevet tilføjet til din samling.",
     "shareMessage": "Jeg identificerede lige en {{name}} ({{scientific}}) med PlantLens! 🌿\n\nVidste du: {{funFact}}",
-    "shareTitle": "PlantLens – {{name}}"
+    "shareTitle": "PlantLens – {{name}}",
+    "basicInfoTitle": "Grundlæggende oplysninger",
+    "toxicityHumans": "Toksicitet (mennesker)",
+    "toxicityPets": "Toksicitet (kæledyr)",
+    "weedRisk": "Ukrudtsrisiko",
+    "nativeRange": "Naturlig udbredelse",
+    "plantType": "Plantetype",
+    "lifespan": "Levetid",
+    "characteristicsTitle": "Egenskaber",
+    "matureHeight": "Voksen højde",
+    "matureWidth": "Voksen bredde",
+    "leafColor": "Bladfarve",
+    "leafType": "Bladtype",
+    "plantingTime": "Plantetid",
+    "bloomTime": "Blomstringstid",
+    "fruitInfo": "Frugt",
+    "guidesTitle": "Plejeguider"
   },
   "collection": {
     "title": "Min samling",
@@ -158,13 +174,13 @@
     },
     "diagnosisCard": "Hvad er galt",
     "causeCard": "Hvorfor det skete",
-    "treatmentCard": "SГҐdan behandler du",
-    "preventionCard": "SГҐdan forebygger du",
+    "treatmentCard": "Sådan behandler du",
+    "preventionCard": "Sådan forebygger du",
     "confidence": "Sikkerhed",
     "symptoms": "Synlige symptomer",
     "factors": "Medvirkende faktorer",
     "urgency": "Haster",
-    "materialsNeeded": "NГёdvendige materialer",
+    "materialsNeeded": "Nødvendige materialer",
     "recovery": "Forventet bedring",
     "saveBtn": "Gem i samling",
     "savedBtn": "Gemt i samling",
@@ -175,12 +191,21 @@
     },
     "healthy": {
       "title": "Din plante ser sund ud!",
-      "text": "Ingen problemer fundet. FГёlg forebyggelsestipsene nedenfor."
+      "text": "Ingen problemer fundet. Følg forebyggelsestipsene nedenfor."
     },
     "error": {
       "title": "Diagnose mislykkedes",
-      "retry": "PrГёv igen"
+      "retry": "Prøv igen"
     },
     "disclaimer": "Kun AI-genereret vejledning. Kontakt en professionel havebruger ved alvorlige plantesjugdomme."
+  },
+  "guide": {
+    "loading": "Indlæser guide…",
+    "errorTitle": "Kunne ikke indlæse",
+    "retry": "Prøv igen",
+    "keyFacts": "Nøglefakta",
+    "benefits": "Fordele",
+    "detailedGuide": "Detaljeret guide",
+    "tips": "Tips"
   }
 }

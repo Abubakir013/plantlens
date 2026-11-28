@@ -66,7 +66,23 @@
     "savedTitle": "Zapisano! 🌿",
     "savedMessage": "został dodany do Twojej kolekcji.",
     "shareMessage": "Właśnie zidentyfikowałem {{name}} ({{scientific}}) za pomocą PlantLens! 🌿\n\nCiekawostka: {{funFact}}",
-    "shareTitle": "PlantLens – {{name}}"
+    "shareTitle": "PlantLens – {{name}}",
+    "basicInfoTitle": "Podstawowe informacje",
+    "toxicityHumans": "Toksyczność (ludzie)",
+    "toxicityPets": "Toksyczność (zwierzęta)",
+    "weedRisk": "Ryzyko chwastów",
+    "nativeRange": "Naturalny zasięg",
+    "plantType": "Typ rośliny",
+    "lifespan": "Cykl życia",
+    "characteristicsTitle": "Charakterystyka",
+    "matureHeight": "Dorosła wysokość",
+    "matureWidth": "Dorosła szerokość",
+    "leafColor": "Kolor liści",
+    "leafType": "Typ liści",
+    "plantingTime": "Czas sadzenia",
+    "bloomTime": "Czas kwitnienia",
+    "fruitInfo": "Owoc",
+    "guidesTitle": "Poradniki pielęgnacji"
   },
   "collection": {
     "title": "Moja kolekcja",
@@ -139,48 +155,57 @@
     "poweredBy": "Powered by Claude AI"
   },
   "diagnose": {
-    "title": "Diagnoza roЕ›liny",
+    "title": "Diagnoza rośliny",
     "buttonLabel": "Zdiagnozuj zdrowie",
     "uploadLabel": "Zdiagnozuj z galerii",
-    "scanningLeaves": "Skanowanie liЕ›ci...",
-    "checkingSymptoms": "Sprawdzanie objawГіw...",
+    "scanningLeaves": "Skanowanie liści...",
+    "checkingSymptoms": "Sprawdzanie objawów...",
     "buildingPlan": "Tworzenie planu leczenia...",
-    "previewHint": "Pokazanie caЕ‚ej roЕ›liny daje najlepszД… diagnozД™",
-    "analyzeButton": "Zdiagnozuj tД™ roЕ›linД™",
-    "retake": "ZrГіb zdjД™cie ponownie",
+    "previewHint": "Pokazanie całej rośliny daje najlepszą diagnozę",
+    "analyzeButton": "Zdiagnozuj tę roślinę",
+    "retake": "Zrób zdjęcie ponownie",
     "healthScore": "Ocena zdrowia",
     "severityLabel": "Nasilenie",
     "severity": {
       "none": "Zdrowa",
-      "mild": "ЕЃagodne",
+      "mild": "Łagodne",
       "moderate": "Umiarkowane",
-      "severe": "PowaЕјne"
+      "severe": "Poważne"
     },
     "diagnosisCard": "Co jest nie tak",
-    "causeCard": "Dlaczego to siД™ staЕ‚o",
-    "treatmentCard": "Jak leczyД‡",
-    "preventionCard": "Jak zapobiegaД‡",
-    "confidence": "PewnoЕ›Д‡",
+    "causeCard": "Dlaczego to się stało",
+    "treatmentCard": "Jak leczyć",
+    "preventionCard": "Jak zapobiegać",
+    "confidence": "Pewność",
     "symptoms": "Widoczne objawy",
-    "factors": "Czynniki przyczyniajД…ce siД™",
-    "urgency": "PilnoЕ›Д‡",
-    "materialsNeeded": "Potrzebne materiaЕ‚y",
-    "recovery": "Oczekiwany powrГіt do zdrowia",
+    "factors": "Czynniki przyczyniające się",
+    "urgency": "Pilność",
+    "materialsNeeded": "Potrzebne materiały",
+    "recovery": "Oczekiwany powrót do zdrowia",
     "saveBtn": "Zapisz do kolekcji",
     "savedBtn": "Zapisano do kolekcji",
     "step": "Krok",
     "noPlant": {
-      "title": "Nie wykryto roЕ›liny",
-      "text": "ZdjД™cie nie wydaje siД™ zawieraД‡ roЕ›liny. ZrГіb wyraЕєne zdjД™cie roЕ›liny do diagnozy."
+      "title": "Nie wykryto rośliny",
+      "text": "Zdjęcie nie wydaje się zawierać rośliny. Zrób wyraźne zdjęcie rośliny do diagnozy."
     },
     "healthy": {
-      "title": "Twoja roЕ›lina wyglД…da zdrowo!",
-      "text": "Nie wykryto problemГіw. PostД™puj zgodnie z poniЕјszymi wskazГіwkami."
+      "title": "Twoja roślina wygląda zdrowo!",
+      "text": "Nie wykryto problemów. Postępuj zgodnie z poniższymi wskazówkami."
     },
     "error": {
-      "title": "Diagnoza nie powiodЕ‚a siД™",
-      "retry": "SprГіbuj ponownie"
+      "title": "Diagnoza nie powiodła się",
+      "retry": "Spróbuj ponownie"
     },
-    "disclaimer": "Tylko wskazГіwki generowane przez AI. W przypadku powaЕјnych chorГіb roЕ›lin skonsultuj siД™ z ogrodnikiem."
+    "disclaimer": "Tylko wskazówki generowane przez AI. W przypadku poważnych chorób roślin skonsultuj się z ogrodnikiem."
+  },
+  "guide": {
+    "loading": "Ładowanie przewodnika…",
+    "errorTitle": "Ładowanie nie powiodło się",
+    "retry": "Spróbuj ponownie",
+    "keyFacts": "Kluczowe fakty",
+    "benefits": "Korzyści",
+    "detailedGuide": "Szczegółowy przewodnik",
+    "tips": "Wskazówki"
   }
 }

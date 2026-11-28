@@ -18,7 +18,6 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
 
-import { PAYMENTS_ENABLED } from '@/constants/config';
 import { Colors } from '@/constants/colors';
 import { LANGUAGES } from '@/constants/languages';
 import { useLocale } from '@/hooks/useLocale';
@@ -98,21 +97,6 @@ function IconShareIcon() {
       <Path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8" stroke="#2D6A4F" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
       <Path d="M16 6L12 2L8 6" stroke="#2D6A4F" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
       <Path d="M12 2v13" stroke="#2D6A4F" strokeWidth={2} strokeLinecap="round" />
-    </Svg>
-  );
-}
-function IconCrown() {
-  return (
-    <Svg width={20} height={20} viewBox="0 0 24 24" fill="none">
-      <Path d="M2 20h20M4 20V10l4 4 4-8 4 8 4-4v10" stroke="#2D6A4F" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
-    </Svg>
-  );
-}
-function IconUser() {
-  return (
-    <Svg width={20} height={20} viewBox="0 0 24 24" fill="none">
-      <Path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" stroke="#2D6A4F" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
-      <Path d="M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z" stroke="#2D6A4F" strokeWidth={2} strokeLinecap="round" />
     </Svg>
   );
 }
@@ -207,13 +191,11 @@ export default function SettingsScreen() {
   const [reminderEnabled, setReminderEnabled] = useState(false);
   const [reminderTime, setReminderTime] = useState('08:00');
 
-  // Six section animations
+  // Four section animations
   const a0op = useRef(new Animated.Value(0)).current; const a0y = useRef(new Animated.Value(22)).current;
   const a1op = useRef(new Animated.Value(0)).current; const a1y = useRef(new Animated.Value(22)).current;
   const a2op = useRef(new Animated.Value(0)).current; const a2y = useRef(new Animated.Value(22)).current;
   const a3op = useRef(new Animated.Value(0)).current; const a3y = useRef(new Animated.Value(22)).current;
-  const a4op = useRef(new Animated.Value(0)).current; const a4y = useRef(new Animated.Value(22)).current;
-  const a5op = useRef(new Animated.Value(0)).current; const a5y = useRef(new Animated.Value(22)).current;
 
   useEffect(() => {
     AsyncStorage.multiGet([REMINDER_ENABLED_KEY, REMINDER_TIME_KEY]).then(
@@ -224,8 +206,8 @@ export default function SettingsScreen() {
     );
 
     const sections = [
-      { op: a0op, y: a0y }, { op: a1op, y: a1y }, { op: a2op, y: a2y },
-      { op: a3op, y: a3y }, { op: a4op, y: a4y }, { op: a5op, y: a5y },
+      { op: a0op, y: a0y }, { op: a1op, y: a1y },
+      { op: a2op, y: a2y }, { op: a3op, y: a3y },
     ];
     Animated.stagger(
       70,
@@ -386,31 +368,8 @@ export default function SettingsScreen() {
           />
         </Section>
 
-        {/* 4 — Членство (hidden until PAYMENTS_ENABLED = true) */}
-        {PAYMENTS_ENABLED && (
-          <Section title={t('settings.membership')} anim={{ op: a3op, y: a3y }}>
-            <Row
-              icon={<IconCrown />}
-              label={t('settings.freePlan')}
-              subtitle={t('settings.freePlanDesc')}
-              onPress={() => Alert.alert(t('settings.membership'), t('settings.premiumSoon'))}
-              a11y={t('settings.membership')}
-            />
-          </Section>
-        )}
-
-        {/* 5 — Счёт */}
-        <Section title={t('settings.account')} anim={{ op: a4op, y: a4y }}>
-          <Row
-            icon={<IconUser />}
-            label={t('settings.loginRegister')}
-            onPress={() => Alert.alert(t('settings.account'), t('settings.accountSoon'))}
-            a11y={t('settings.loginRegister')}
-          />
-        </Section>
-
-        {/* 6 — Легальная информация */}
-        <Section title={t('settings.legal')} anim={{ op: a5op, y: a5y }}>
+        {/* 4 — Легальная информация */}
+        <Section title={t('settings.legal')} anim={{ op: a3op, y: a3y }}>
           <Row
             icon={<IconShield />}
             label={t('settings.privacyPolicy')}

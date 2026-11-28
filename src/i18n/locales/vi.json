@@ -66,7 +66,23 @@
     "savedTitle": "Đã lưu! 🌿",
     "savedMessage": "đã được thêm vào bộ sưu tập của bạn.",
     "shareMessage": "Tôi vừa nhận dạng được {{name}} ({{scientific}}) với PlantLens! 🌿\n\nBạn có biết: {{funFact}}",
-    "shareTitle": "PlantLens – {{name}}"
+    "shareTitle": "PlantLens – {{name}}",
+    "basicInfoTitle": "Thông tin cơ bản",
+    "toxicityHumans": "Độc tính (người)",
+    "toxicityPets": "Độc tính (thú cưng)",
+    "weedRisk": "Nguy cơ cỏ dại",
+    "nativeRange": "Vùng phân bố tự nhiên",
+    "plantType": "Loại cây",
+    "lifespan": "Chu kỳ sống",
+    "characteristicsTitle": "Đặc điểm",
+    "matureHeight": "Chiều cao trưởng thành",
+    "matureWidth": "Chiều rộng trưởng thành",
+    "leafColor": "Màu lá",
+    "leafType": "Loại lá",
+    "plantingTime": "Thời vụ trồng",
+    "bloomTime": "Thời vụ nở hoa",
+    "fruitInfo": "Quả",
+    "guidesTitle": "Hướng dẫn chăm sóc"
   },
   "collection": {
     "title": "Bộ sưu tập của tôi",
@@ -139,48 +155,57 @@
     "poweredBy": "Powered by Claude AI"
   },
   "diagnose": {
-    "title": "Chбє©n Д‘oГЎn cГўy",
-    "buttonLabel": "Chбє©n Д‘oГЎn sб»©c khб»Џe",
-    "uploadLabel": "Chбє©n Д‘oГЎn tб»« thЖ° viб»‡n",
-    "scanningLeaves": "Дђang quГ©t lГЎ...",
-    "checkingSymptoms": "Дђang kiб»ѓm tra triб»‡u chб»©ng...",
-    "buildingPlan": "Дђang xГўy dб»±ng kбєї hoбєЎch Д‘iб»Ѓu trб»‹...",
-    "previewHint": "Hiб»ѓn thб»‹ toГ n bб»™ cГўy cho kбєїt quбєЈ chбє©n Д‘oГЎn tб»‘t nhбєҐt",
-    "analyzeButton": "Chбє©n Д‘oГЎn cГўy nГ y",
-    "retake": "Chб»Ґp lбєЎi бєЈnh",
-    "healthScore": "Дђiб»ѓm sб»©c khб»Џe",
-    "severityLabel": "Mб»©c Д‘б»™ nghiГЄm trб»Ќng",
+    "title": "Chẩn đoán cây",
+    "buttonLabel": "Chẩn đoán sức khỏe",
+    "uploadLabel": "Chẩn đoán từ thư viện",
+    "scanningLeaves": "Đang quét lá...",
+    "checkingSymptoms": "Đang kiểm tra triệu chứng...",
+    "buildingPlan": "Đang xây dựng kế hoạch điều trị...",
+    "previewHint": "Hiển thị toàn bộ cây cho kết quả chẩn đoán tốt nhất",
+    "analyzeButton": "Chẩn đoán cây này",
+    "retake": "Chụp lại ảnh",
+    "healthScore": "Điểm sức khỏe",
+    "severityLabel": "Mức độ nghiêm trọng",
     "severity": {
-      "none": "Khб»Џe mбєЎnh",
-      "mild": "Nhбє№",
-      "moderate": "Vб»«a phбєЈi",
-      "severe": "NghiГЄm trб»Ќng"
+      "none": "Khỏe mạnh",
+      "mild": "Nhẹ",
+      "moderate": "Vừa phải",
+      "severe": "Nghiêm trọng"
     },
-    "diagnosisCard": "CГі vбєҐn Д‘б»Ѓ gГ¬",
-    "causeCard": "TбєЎi sao xбєЈy ra",
-    "treatmentCard": "CГЎch Д‘iб»Ѓu trб»‹",
-    "preventionCard": "CГЎch phГІng ngб»«a",
-    "confidence": "Дђб»™ tin cбє­y",
-    "symptoms": "Triб»‡u chб»©ng nhГ¬n thбєҐy",
-    "factors": "CГЎc yбєїu tб»‘ gГіp phбє§n",
-    "urgency": "Mб»©c Д‘б»™ khбє©n cбєҐp",
-    "materialsNeeded": "Vбє­t liб»‡u cбє§n thiбєїt",
-    "recovery": "Thб»ќi gian hб»“i phб»Ґc dб»± kiбєїn",
-    "saveBtn": "LЖ°u vГ o bб»™ sЖ°u tбє­p",
-    "savedBtn": "ДђГЈ lЖ°u vГ o bб»™ sЖ°u tбє­p",
-    "step": "BЖ°б»›c",
+    "diagnosisCard": "Có vấn đề gì",
+    "causeCard": "Tại sao xảy ra",
+    "treatmentCard": "Cách điều trị",
+    "preventionCard": "Cách phòng ngừa",
+    "confidence": "Độ tin cậy",
+    "symptoms": "Triệu chứng nhìn thấy",
+    "factors": "Các yếu tố góp phần",
+    "urgency": "Mức độ khẩn cấp",
+    "materialsNeeded": "Vật liệu cần thiết",
+    "recovery": "Thời gian hồi phục dự kiến",
+    "saveBtn": "Lưu vào bộ sưu tập",
+    "savedBtn": "Đã lưu vào bộ sưu tập",
+    "step": "Bước",
     "noPlant": {
-      "title": "KhГґng phГЎt hiб»‡n cГўy",
-      "text": "бєўnh dЖ°б»ќng nhЖ° khГґng chб»©a cГўy. HГЈy chб»Ґp бєЈnh rГµ rГ ng cб»§a cГўy cбє§n chбє©n Д‘oГЎn."
+      "title": "Không phát hiện cây",
+      "text": "Ảnh dường như không chứa cây. Hãy chụp ảnh rõ ràng của cây cần chẩn đoán."
     },
     "healthy": {
-      "title": "CГўy cб»§a bбєЎn trГґng khб»Џe mбєЎnh!",
-      "text": "KhГґng phГЎt hiб»‡n vбєҐn Д‘б»Ѓ. HГЈy lГ m theo cГЎc mбє№o phГІng ngб»«a bГЄn dЖ°б»›i."
+      "title": "Cây của bạn trông khỏe mạnh!",
+      "text": "Không phát hiện vấn đề. Hãy làm theo các mẹo phòng ngừa bên dưới."
     },
     "error": {
-      "title": "Chбє©n Д‘oГЎn thбєҐt bбєЎi",
-      "retry": "Thб»­ lбєЎi"
+      "title": "Chẩn đoán thất bại",
+      "retry": "Thử lại"
     },
-    "disclaimer": "Chб»‰ lГ  hЖ°б»›ng dбє«n do AI tбєЎo ra. Дђб»‘i vб»›i bб»‡nh cГўy nghiГЄm trб»Ќng, hГЈy tham khбєЈo ГЅ kiбєїn nhГ  lГ m vЖ°б»ќn chuyГЄn nghiб»‡p."
+    "disclaimer": "Chỉ là hướng dẫn do AI tạo ra. Đối với bệnh cây nghiêm trọng, hãy tham khảo ý kiến nhà làm vườn chuyên nghiệp."
+  },
+  "guide": {
+    "loading": "Đang tải hướng dẫn…",
+    "errorTitle": "Tải thất bại",
+    "retry": "Thử lại",
+    "keyFacts": "Thông tin chính",
+    "benefits": "Lợi ích",
+    "detailedGuide": "Hướng dẫn chi tiết",
+    "tips": "Mẹo"
   }
 }

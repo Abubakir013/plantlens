@@ -66,7 +66,23 @@
     "savedTitle": "저장됨! 🌿",
     "savedMessage": "이(가) 컬렉션에 추가되었습니다.",
     "shareMessage": "PlantLens로 {{name}}({{scientific}})을 식별했어요! 🌿\n\n흥미로운 사실: {{funFact}}",
-    "shareTitle": "PlantLens – {{name}}"
+    "shareTitle": "PlantLens – {{name}}",
+    "basicInfoTitle": "기본 정보",
+    "toxicityHumans": "독성 (인간)",
+    "toxicityPets": "독성 (반려동물)",
+    "weedRisk": "잡초 위험",
+    "nativeRange": "자생 지역",
+    "plantType": "식물 유형",
+    "lifespan": "생애 주기",
+    "characteristicsTitle": "특성",
+    "matureHeight": "성숙 시 높이",
+    "matureWidth": "성숙 시 너비",
+    "leafColor": "잎 색상",
+    "leafType": "잎 유형",
+    "plantingTime": "식재 시기",
+    "bloomTime": "개화 시기",
+    "fruitInfo": "열매",
+    "guidesTitle": "관리 가이드"
   },
   "collection": {
     "title": "나의 컬렉션",
@@ -139,48 +155,57 @@
     "poweredBy": "Powered by Claude AI"
   },
   "diagnose": {
-    "title": "м‹ќл¬ј м§„л‹Ё",
+    "title": "식물 진단",
     "buttonLabel": "к±ґк°• м§„л‹Ён•кё°",
-    "uploadLabel": "к°¤лџ¬л¦¬м—ђм„њ м§„л‹Ё",
-    "scanningLeaves": "мћЋ мЉ¤мє” м¤‘...",
-    "checkingSymptoms": "м¦ќмѓЃ н™•мќё м¤‘...",
+    "uploadLabel": "갤러리에서 진단",
+    "scanningLeaves": "잎 스캔 중...",
+    "checkingSymptoms": "증상 확인 중...",
     "buildingPlan": "м№лЈЊ кі„нљЌ м€л¦Ѕ м¤‘...",
     "previewHint": "м‹ќл¬ј м „мІґлҐј ліґм—¬мЈјл©ґ мµњмѓЃмќ м§„л‹Ёмќ„ л°›мќ„ м€ мћ€мЉµл‹€л‹¤",
     "analyzeButton": "мќґ м‹ќл¬ј м§„л‹Ён•кё°",
     "retake": "л‹¤м‹њ мґ¬мЃ",
     "healthScore": "к±ґк°• м ђм€",
-    "severityLabel": "м‹¬к°ЃлЏ„",
+    "severityLabel": "심각도",
     "severity": {
-      "none": "к±ґк°•н•Ё",
-      "mild": "кІЅлЇё",
-      "moderate": "м¤‘к°„",
-      "severe": "м‹¬к°Ѓ"
+      "none": "건강함",
+      "mild": "경미",
+      "moderate": "중간",
+      "severe": "심각"
     },
-    "diagnosisCard": "л¬ґм—‡мќґ л¬ём њмќёк°Ђ",
-    "causeCard": "м™њ л°њмѓќн–€лЉ”к°Ђ",
+    "diagnosisCard": "무엇이 문제인가",
+    "causeCard": "왜 발생했는가",
     "treatmentCard": "м№лЈЊ л°©лІ•",
     "preventionCard": "м€л°© л°©лІ•",
-    "confidence": "м‹ лў°лЏ„",
-    "symptoms": "л€€м—ђ ліґмќґлЉ” м¦ќмѓЃ",
-    "factors": "кё°м—¬ мљ”мќё",
-    "urgency": "кёґкё‰м„±",
-    "materialsNeeded": "н•„мљ”н•њ мћ¬лЈЊ",
+    "confidence": "신뢰도",
+    "symptoms": "눈에 보이는 증상",
+    "factors": "기여 요인",
+    "urgency": "긴급성",
+    "materialsNeeded": "필요한 재료",
     "recovery": "м€мѓЃ нљЊліµ",
     "saveBtn": "м»¬л ‰м…м—ђ м ЂмћҐ",
     "savedBtn": "м»¬л ‰м…м—ђ м ЂмћҐлђЁ",
-    "step": "л‹Ёкі„",
+    "step": "단계",
     "noPlant": {
       "title": "м‹ќл¬јмќґ к°ђм§Ђлђм§Ђ м•Љм•мЉµл‹€л‹¤",
       "text": "м‚¬м§„м—ђ м‹ќл¬јмќґ м—†лЉ” кІѓ к°™мЉµл‹€л‹¤. м§„л‹Ён•  м‹ќл¬јмќ м„ лЄ…н•њ м‚¬м§„мќ„ м°Ќм–ґмЈјм„ёмљ”."
     },
     "healthy": {
-      "title": "м‹ќл¬јмќґ к±ґк°•н•ґ ліґмћ…л‹€л‹¤!",
+      "title": "식물이 건강해 보입니다!",
       "text": "л¬ём њк°Ђ л°њкІ¬лђм§Ђ м•Љм•мЉµл‹€л‹¤. м•„лћ м€л°© нЊЃмќ„ л”°лҐґм„ёмљ”."
     },
     "error": {
-      "title": "м§„л‹Ё м‹¤нЊЁ",
-      "retry": "л‹¤м‹њ м‹њлЏ„"
+      "title": "진단 실패",
+      "retry": "다시 시도"
     },
     "disclaimer": "AIк°Ђ мѓќм„±н•њ м•€л‚ґл§Њ м њкіµлђ©л‹€л‹¤. м‹¬к°Ѓн•њ м‹ќл¬ј м§€лі‘мќ кІЅмљ° м „л¬ё м›ђм€м‚¬м™Ђ мѓЃл‹ґн•м„ёмљ”."
+  },
+  "guide": {
+    "loading": "가이드 불러오는 중…",
+    "errorTitle": "불러오기 실패",
+    "retry": "다시 시도",
+    "keyFacts": "주요 사실",
+    "benefits": "효능",
+    "detailedGuide": "상세 가이드",
+    "tips": "팁"
   }
 }

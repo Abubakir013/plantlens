@@ -66,7 +66,23 @@
     "savedTitle": "Sparad! 🌿",
     "savedMessage": "har lagts till i din samling.",
     "shareMessage": "Jag identifierade precis en {{name}} ({{scientific}}) med PlantLens! 🌿\n\nVisste du: {{funFact}}",
-    "shareTitle": "PlantLens – {{name}}"
+    "shareTitle": "PlantLens – {{name}}",
+    "basicInfoTitle": "Grundläggande information",
+    "toxicityHumans": "Toxicitet (människor)",
+    "toxicityPets": "Toxicitet (husdjur)",
+    "weedRisk": "Ogräsrisk",
+    "nativeRange": "Naturlig utbredning",
+    "plantType": "Växttyp",
+    "lifespan": "Livscykel",
+    "characteristicsTitle": "Egenskaper",
+    "matureHeight": "Vuxen höjd",
+    "matureWidth": "Vuxen bredd",
+    "leafColor": "Lövfärg",
+    "leafType": "Lövtyp",
+    "plantingTime": "Planteringstid",
+    "bloomTime": "Blomstringstid",
+    "fruitInfo": "Frukt",
+    "guidesTitle": "Skötselguider"
   },
   "collection": {
     "title": "Min samling",
@@ -139,48 +155,57 @@
     "poweredBy": "Powered by Claude AI"
   },
   "diagnose": {
-    "title": "VГ¤xtdiagnos",
-    "buttonLabel": "Diagnostisera hГ¤lsa",
-    "uploadLabel": "Diagnostisera frГҐn galleri",
+    "title": "Växtdiagnos",
+    "buttonLabel": "Diagnostisera hälsa",
+    "uploadLabel": "Diagnostisera från galleri",
     "scanningLeaves": "Skannar blad...",
     "checkingSymptoms": "Kontrollerar symptom...",
     "buildingPlan": "Skapar behandlingsplan...",
-    "previewHint": "Visa hela vГ¤xten fГ¶r bГ¤sta diagnos",
-    "analyzeButton": "Diagnostisera denna vГ¤xt",
+    "previewHint": "Visa hela växten för bästa diagnos",
+    "analyzeButton": "Diagnostisera denna växt",
     "retake": "Ta om fotot",
-    "healthScore": "HГ¤lsopoГ¤ng",
+    "healthScore": "Hälsopoäng",
     "severityLabel": "Allvarlighetsgrad",
     "severity": {
       "none": "Frisk",
       "mild": "Mild",
-      "moderate": "MГҐttlig",
+      "moderate": "Måttlig",
       "severe": "Allvarlig"
     },
-    "diagnosisCard": "Vad Г¤r fel",
-    "causeCard": "VarfГ¶r det hГ¤nde",
+    "diagnosisCard": "Vad är fel",
+    "causeCard": "Varför det hände",
     "treatmentCard": "Hur man behandlar",
-    "preventionCard": "Hur man fГ¶rebygger",
+    "preventionCard": "Hur man förebygger",
     "confidence": "Konfidens",
     "symptoms": "Synliga symptom",
     "factors": "Bidragande faktorer",
-    "urgency": "BrГҐdska",
-    "materialsNeeded": "NГ¶dvГ¤ndiga material",
-    "recovery": "FГ¶rvГ¤ntad ГҐterhГ¤mtning",
+    "urgency": "Brådska",
+    "materialsNeeded": "Nödvändiga material",
+    "recovery": "Förväntad återhämtning",
     "saveBtn": "Spara i samling",
     "savedBtn": "Sparad i samling",
     "step": "Steg",
     "noPlant": {
-      "title": "Ingen vГ¤xt hittades",
-      "text": "Fotot verkar inte innehГҐlla en vГ¤xt. Ta ett tydligt foto av vГ¤xten du vill diagnostisera."
+      "title": "Ingen växt hittades",
+      "text": "Fotot verkar inte innehålla en växt. Ta ett tydligt foto av växten du vill diagnostisera."
     },
     "healthy": {
-      "title": "Din vГ¤xt ser frisk ut!",
-      "text": "Inga problem hittades. FГ¶lj fГ¶rebyggande tipsen nedan."
+      "title": "Din växt ser frisk ut!",
+      "text": "Inga problem hittades. Följ förebyggande tipsen nedan."
     },
     "error": {
       "title": "Diagnos misslyckades",
-      "retry": "FГ¶rsГ¶k igen"
+      "retry": "Försök igen"
     },
-    "disclaimer": "Endast AI-genererade rГҐd. Konsultera en professionell hortikulturalist vid allvarliga vГ¤xtsjukdomar."
+    "disclaimer": "Endast AI-genererade råd. Konsultera en professionell hortikulturalist vid allvarliga växtsjukdomar."
+  },
+  "guide": {
+    "loading": "Laddar guide…",
+    "errorTitle": "Laddning misslyckades",
+    "retry": "Försök igen",
+    "keyFacts": "Nyckelfakta",
+    "benefits": "Fördelar",
+    "detailedGuide": "Detaljerad guide",
+    "tips": "Tips"
   }
 }

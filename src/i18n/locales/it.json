@@ -66,7 +66,23 @@
     "savedTitle": "Salvato! 🌿",
     "savedMessage": "è stato aggiunto alla tua collezione.",
     "shareMessage": "Ho appena identificato un {{name}} ({{scientific}}) con PlantLens! 🌿\n\nLo sapevi: {{funFact}}",
-    "shareTitle": "PlantLens – {{name}}"
+    "shareTitle": "PlantLens – {{name}}",
+    "basicInfoTitle": "Informazioni di base",
+    "toxicityHumans": "Tossicità (umani)",
+    "toxicityPets": "Tossicità (animali domestici)",
+    "weedRisk": "Rischio infestante",
+    "nativeRange": "Areale nativo",
+    "plantType": "Tipo di pianta",
+    "lifespan": "Ciclo di vita",
+    "characteristicsTitle": "Caratteristiche",
+    "matureHeight": "Altezza adulta",
+    "matureWidth": "Larghezza adulta",
+    "leafColor": "Colore delle foglie",
+    "leafType": "Tipo di foglie",
+    "plantingTime": "Periodo di impianto",
+    "bloomTime": "Periodo di fioritura",
+    "fruitInfo": "Frutto",
+    "guidesTitle": "Guide di cura"
   },
   "collection": {
     "title": "La mia collezione",
@@ -145,19 +161,19 @@
     "scanningLeaves": "Scansione delle foglie...",
     "checkingSymptoms": "Verifica dei sintomi...",
     "buildingPlan": "Elaborazione del piano di trattamento...",
-    "previewHint": "Mostrare l'intera pianta dГ  la migliore diagnosi",
+    "previewHint": "Mostrare l'intera pianta dà la migliore diagnosi",
     "analyzeButton": "Diagnostica questa pianta",
     "retake": "Rifai la foto",
     "healthScore": "Punteggio di salute",
-    "severityLabel": "GravitГ ",
+    "severityLabel": "Gravità",
     "severity": {
       "none": "Sana",
       "mild": "Lieve",
       "moderate": "Moderata",
       "severe": "Grave"
     },
-    "diagnosisCard": "Cosa c'ГЁ che non va",
-    "causeCard": "PerchГ© ГЁ successo",
+    "diagnosisCard": "Cosa c'è che non va",
+    "causeCard": "Perché è successo",
     "treatmentCard": "Come trattare",
     "preventionCard": "Come prevenire",
     "confidence": "Confidenza",
@@ -182,5 +198,14 @@
       "retry": "Riprova"
     },
     "disclaimer": "Solo indicazioni IA. Per malattie gravi, consulta un orticoltore professionista."
+  },
+  "guide": {
+    "loading": "Caricamento guida…",
+    "errorTitle": "Caricamento fallito",
+    "retry": "Riprova",
+    "keyFacts": "Fatti chiave",
+    "benefits": "Benefici",
+    "detailedGuide": "Guida dettagliata",
+    "tips": "Consigli"
   }
 }

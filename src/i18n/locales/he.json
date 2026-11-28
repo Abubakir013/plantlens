@@ -66,7 +66,23 @@
     "savedTitle": "נשמר! 🌿",
     "savedMessage": "נוסף לאוסף שלך.",
     "shareMessage": "זה עתה זיהיתי {{name}} ({{scientific}}) עם PlantLens! 🌿\n\nהידעת: {{funFact}}",
-    "shareTitle": "PlantLens – {{name}}"
+    "shareTitle": "PlantLens – {{name}}",
+    "basicInfoTitle": "מידע בסיסי",
+    "toxicityHumans": "רעילות (בני אדם)",
+    "toxicityPets": "רעילות (חיות מחמד)",
+    "weedRisk": "סיכון עשבים",
+    "nativeRange": "תפוצה מקורית",
+    "plantType": "סוג צמח",
+    "lifespan": "מחזור חיים",
+    "characteristicsTitle": "מאפיינים",
+    "matureHeight": "גובה בוגר",
+    "matureWidth": "רוחב בוגר",
+    "leafColor": "צבע עלים",
+    "leafType": "סוג עלים",
+    "plantingTime": "עונת שתילה",
+    "bloomTime": "עונת פריחה",
+    "fruitInfo": "פרי",
+    "guidesTitle": "מדריכי טיפוח"
   },
   "collection": {
     "title": "האוסף שלי",
@@ -139,48 +155,57 @@
     "poweredBy": "Powered by Claude AI"
   },
   "diagnose": {
-    "title": "ЧђЧ‘Ч—Ч•Чџ Ч¦ЧћЧ—",
-    "buttonLabel": "ЧђЧ‘Ч—Чџ ЧђЧЄ Ч”Ч‘ЧЁЧ™ЧђЧ•ЧЄ",
-    "uploadLabel": "ЧђЧ‘Ч—Чџ ЧћЧ’ЧњЧЁЧ™Ч”",
-    "scanningLeaves": "ЧЎЧЁЧ™Ч§ЧЄ ЧўЧњЧ™Чќ...",
-    "checkingSymptoms": "Ч‘Ч“Ч™Ч§ЧЄ ЧЄЧЎЧћЧ™Ч Ч™Чќ...",
+    "title": "אבחון צמח",
+    "buttonLabel": "אבחן את הבריאות",
+    "uploadLabel": "אבחן מגלריה",
+    "scanningLeaves": "סריקת עלים...",
+    "checkingSymptoms": "בדיקת תסמינים...",
     "buildingPlan": "Ч‘Ч Ч™Ч™ЧЄ ЧЄЧ›Ч Ч™ЧЄ ЧЧ™Ч¤Ч•Чњ...",
     "previewHint": "Ч”Ч¦Ч’ЧЄ Ч”Ч¦ЧћЧ— Ч›Ч•ЧњЧ• Ч Ч•ЧЄЧ ЧЄ ЧђЧЄ Ч”ЧђЧ‘Ч—Ч•Чџ Ч”ЧЧ•Ч‘ Ч‘Ч™Ч•ЧЄЧЁ",
-    "analyzeButton": "ЧђЧ‘Ч—Чџ Ч¦ЧћЧ— Ч–Ч”",
-    "retake": "Ч¦ЧњЧќ ЧћЧ—Ч“Ч©",
-    "healthScore": "Ч¦Ч™Ч•Чџ Ч‘ЧЁЧ™ЧђЧ•ЧЄ",
-    "severityLabel": "Ч—Ч•ЧћЧЁЧ”",
+    "analyzeButton": "אבחן צמח זה",
+    "retake": "צלם מחדש",
+    "healthScore": "ציון בריאות",
+    "severityLabel": "חומרה",
     "severity": {
-      "none": "Ч‘ЧЁЧ™Чђ",
-      "mild": "Ч§Чњ",
-      "moderate": "Ч‘Ч™Ч Ч•Ч Ч™",
-      "severe": "Ч—ЧћЧ•ЧЁ"
+      "none": "בריא",
+      "mild": "קל",
+      "moderate": "בינוני",
+      "severe": "חמור"
     },
-    "diagnosisCard": "ЧћЧ” ЧњЧђ Ч‘ЧЎЧ“ЧЁ",
-    "causeCard": "ЧњЧћЧ” Ч–Ч” Ч§ЧЁЧ”",
+    "diagnosisCard": "מה לא בסדר",
+    "causeCard": "למה זה קרה",
     "treatmentCard": "Ч›Ч™Ч¦Ч“ ЧњЧЧ¤Чњ",
-    "preventionCard": "Ч›Ч™Ч¦Ч“ ЧњЧћЧ Ч•Чў",
+    "preventionCard": "כיצד למנוע",
     "confidence": "Ч‘Ч™ЧЧ—Ч•Чџ",
-    "symptoms": "ЧЄЧЎЧћЧ™Ч Ч™Чќ Ч ЧЁЧђЧ™Чќ",
-    "factors": "Ч’Ч•ЧЁЧћЧ™Чќ ЧЄЧ•ЧЁЧћЧ™Чќ",
-    "urgency": "Ч“Ч—Ч™Ч¤Ч•ЧЄ",
-    "materialsNeeded": "Ч—Ч•ЧћЧЁЧ™Чќ Ч Ч“ЧЁЧ©Ч™Чќ",
-    "recovery": "Ч”Ч—ЧњЧћЧ” Ч¦Ч¤Ч•Ч™Ч”",
-    "saveBtn": "Ч©ЧћЧ•ЧЁ ЧњЧђЧ•ЧЎЧЈ",
-    "savedBtn": "Ч Ч©ЧћЧЁ ЧњЧђЧ•ЧЎЧЈ",
-    "step": "Ч©ЧњЧ‘",
+    "symptoms": "תסמינים נראים",
+    "factors": "גורמים תורמים",
+    "urgency": "דחיפות",
+    "materialsNeeded": "חומרים נדרשים",
+    "recovery": "החלמה צפויה",
+    "saveBtn": "שמור לאוסף",
+    "savedBtn": "נשמר לאוסף",
+    "step": "שלב",
     "noPlant": {
-      "title": "ЧњЧђ Ч–Ч•Ч”Ч” Ч¦ЧћЧ—",
-      "text": "Ч”ЧЄЧћЧ•Ч Ч” ЧђЧ™Ч Ч” Ч ЧЁЧђЧ™ЧЄ Ч›Ч•ЧњЧњЧЄ Ч¦ЧћЧ—. Ч¦ЧњЧќ ЧЄЧћЧ•Ч Ч” Ч‘ЧЁЧ•ЧЁЧ” Ч©Чњ Ч”Ч¦ЧћЧ— ЧњЧђЧ‘Ч—Ч•Чџ."
+      "title": "לא זוהה צמח",
+      "text": "התמונה אינה נראית כוללת צמח. צלם תמונה ברורה של הצמח לאבחון."
     },
     "healthy": {
-      "title": "Ч”Ч¦ЧћЧ— Ч©ЧњЧљ Ч ЧЁЧђЧ” Ч‘ЧЁЧ™Чђ!",
+      "title": "הצמח שלך נראה בריא!",
       "text": "ЧњЧђ Ч–Ч•Ч”Ч• Ч‘ЧўЧ™Ч•ЧЄ. ЧўЧ§Ч•Ч‘ ЧђЧ—ЧЁ ЧЧ™Ч¤Ч™Чќ ЧњЧћЧ Ч™ЧўЧ” ЧњЧћЧЧ”."
     },
     "error": {
-      "title": "Ч”ЧђЧ‘Ч—Ч•Чџ Ч Ч›Ч©Чњ",
-      "retry": "Ч ЧЎЧ” Ч©Ч•Ч‘"
+      "title": "האבחון נכשל",
+      "retry": "נסה שוב"
     },
-    "disclaimer": "Ч”Ч Ч—Ч™Ч•ЧЄ Ч©Ч Ч•Ч¦ЧЁЧ• ЧўЧњ Ч™Ч“Ч™ Ч‘Ч™Ч Ч” ЧћЧњЧђЧ›Ч•ЧЄЧ™ЧЄ Ч‘ЧњЧ‘Ч“. ЧњЧћЧ—ЧњЧ•ЧЄ Ч¦ЧћЧ—Ч™Чќ Ч—ЧћЧ•ЧЁЧ•ЧЄ, Ч”ЧЄЧ™Ч™ЧўЧҐ ЧўЧќ Ч’Ч Чџ ЧћЧ§Ч¦Ч•ЧўЧ™."
+    "disclaimer": "הנחיות שנוצרו על ידי בינה מלאכותית בלבד. למחלות צמחים חמורות, התייעץ עם גנן מקצועי."
+  },
+  "guide": {
+    "loading": "טוען מדריך…",
+    "errorTitle": "הטעינה נכשלה",
+    "retry": "נסה שוב",
+    "keyFacts": "עובדות מרכזיות",
+    "benefits": "יתרונות",
+    "detailedGuide": "מדריך מפורט",
+    "tips": "טיפים"
   }
 }

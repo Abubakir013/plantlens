@@ -66,7 +66,23 @@
     "savedTitle": "Imehifadhiwa! 🌿",
     "savedMessage": "imeongezwa kwenye mkusanyiko wako.",
     "shareMessage": "Nimetambua {{name}} ({{scientific}}) kwa PlantLens! 🌿\n\nJe, ulijua: {{funFact}}",
-    "shareTitle": "PlantLens – {{name}}"
+    "shareTitle": "PlantLens – {{name}}",
+    "basicInfoTitle": "Maelezo ya Msingi",
+    "toxicityHumans": "Sumu (Binadamu)",
+    "toxicityPets": "Sumu (Wanyama wa Kipenzi)",
+    "weedRisk": "Hatari ya Magugu",
+    "nativeRange": "Eneo la Asili",
+    "plantType": "Aina ya Mmea",
+    "lifespan": "Mzunguko wa Maisha",
+    "characteristicsTitle": "Sifa",
+    "matureHeight": "Urefu wa Mmea Ukiwa Mzima",
+    "matureWidth": "Upana wa Mmea Ukiwa Mzima",
+    "leafColor": "Rangi ya Majani",
+    "leafType": "Aina ya Majani",
+    "plantingTime": "Wakati wa Kupanda",
+    "bloomTime": "Wakati wa Maua",
+    "fruitInfo": "Tunda",
+    "guidesTitle": "Miongozo ya Utunzaji"
   },
   "collection": {
     "title": "Mkusanyiko wangu",
@@ -182,5 +198,14 @@
       "retry": "Jaribu Tena"
     },
     "disclaimer": "Mwongozo ulioundwa na AI pekee. Kwa magonjwa makubwa ya mimea, wasiliana na mtaalamu wa kilimo."
+  },
+  "guide": {
+    "loading": "Inapakia mwongozo…",
+    "errorTitle": "Imeshindwa kupakia",
+    "retry": "Jaribu tena",
+    "keyFacts": "Mambo Muhimu",
+    "benefits": "Faida",
+    "detailedGuide": "Mwongozo wa Kina",
+    "tips": "Vidokezo"
   }
 }

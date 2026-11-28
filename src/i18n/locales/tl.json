@@ -66,7 +66,23 @@
     "savedTitle": "Nai-save! 🌿",
     "savedMessage": "naidagdag sa iyong koleksyon.",
     "shareMessage": "Nakilala ko lang ang {{name}} ({{scientific}}) gamit ang PlantLens! 🌿\n\nAlam mo ba: {{funFact}}",
-    "shareTitle": "PlantLens – {{name}}"
+    "shareTitle": "PlantLens – {{name}}",
+    "basicInfoTitle": "Pangunahing Impormasyon",
+    "toxicityHumans": "Toxicity (Tao)",
+    "toxicityPets": "Toxicity (Alagang Hayop)",
+    "weedRisk": "Panganib ng Damo",
+    "nativeRange": "Likas na Saklaw",
+    "plantType": "Uri ng Halaman",
+    "lifespan": "Ikot ng Buhay",
+    "characteristicsTitle": "Katangian",
+    "matureHeight": "Taas ng Gulang",
+    "matureWidth": "Lapad ng Gulang",
+    "leafColor": "Kulay ng Dahon",
+    "leafType": "Uri ng Dahon",
+    "plantingTime": "Oras ng Pagtatanim",
+    "bloomTime": "Oras ng Pamumukadkad",
+    "fruitInfo": "Prutas",
+    "guidesTitle": "Mga Gabay sa Pag-aalaga"
   },
   "collection": {
     "title": "Aking koleksyon",
@@ -182,5 +198,14 @@
       "retry": "Subukang Muli"
     },
     "disclaimer": "Gabay na gawa ng AI lamang. Para sa malalang sakit ng halaman, kumonsulta sa propesyonal na hortikulturista."
+  },
+  "guide": {
+    "loading": "Nilo-load ang gabay…",
+    "errorTitle": "Hindi ma-load",
+    "retry": "Subukan ulit",
+    "keyFacts": "Mahahalagang Katotohanan",
+    "benefits": "Mga Benepisyo",
+    "detailedGuide": "Detalyadong Gabay",
+    "tips": "Mga Tip"
   }
 }

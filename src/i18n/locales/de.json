@@ -66,7 +66,23 @@
     "savedTitle": "Gespeichert! 🌿",
     "savedMessage": "wurde deiner Sammlung hinzugefügt.",
     "shareMessage": "Ich habe gerade {{name}} ({{scientific}}) mit PlantLens identifiziert! 🌿\n\nWusstest du: {{funFact}}",
-    "shareTitle": "PlantLens – {{name}}"
+    "shareTitle": "PlantLens – {{name}}",
+    "basicInfoTitle": "Grundlegende Informationen",
+    "toxicityHumans": "Toxizität (Menschen)",
+    "toxicityPets": "Toxizität (Haustiere)",
+    "weedRisk": "Unkrautrisiko",
+    "nativeRange": "Heimische Verbreitung",
+    "plantType": "Pflanzentyp",
+    "lifespan": "Lebenszyklus",
+    "characteristicsTitle": "Eigenschaften",
+    "matureHeight": "Ausgewachsene Höhe",
+    "matureWidth": "Ausgewachsene Breite",
+    "leafColor": "Blattfarbe",
+    "leafType": "Blatttyp",
+    "plantingTime": "Pflanzzeit",
+    "bloomTime": "Blütezeit",
+    "fruitInfo": "Frucht",
+    "guidesTitle": "Pflegeanleitungen"
   },
   "collection": {
     "title": "Meine Sammlung",
@@ -182,5 +198,14 @@
       "retry": "Erneut versuchen"
     },
     "disclaimer": "Nur KI-generierte Empfehlungen. Bei schweren Pflanzenkrankheiten wenden Sie sich an einen Fachgärtner."
+  },
+  "guide": {
+    "loading": "Leitfaden wird geladen…",
+    "errorTitle": "Laden fehlgeschlagen",
+    "retry": "Erneut versuchen",
+    "keyFacts": "Wichtige Fakten",
+    "benefits": "Vorteile",
+    "detailedGuide": "Ausführlicher Leitfaden",
+    "tips": "Tipps"
   }
 }

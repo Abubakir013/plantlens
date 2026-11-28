@@ -66,7 +66,23 @@
     "savedTitle": "Lagret! 🌿",
     "savedMessage": "er lagt til i samlingen din.",
     "shareMessage": "Jeg identifiserte nettopp en {{name}} ({{scientific}}) med PlantLens! 🌿\n\nVisste du: {{funFact}}",
-    "shareTitle": "PlantLens – {{name}}"
+    "shareTitle": "PlantLens – {{name}}",
+    "basicInfoTitle": "Grunnleggende informasjon",
+    "toxicityHumans": "Toksisitet (mennesker)",
+    "toxicityPets": "Toksisitet (kjæledyr)",
+    "weedRisk": "Ugrasrisiko",
+    "nativeRange": "Naturlig utbredelse",
+    "plantType": "Plantetype",
+    "lifespan": "Livssyklus",
+    "characteristicsTitle": "Egenskaper",
+    "matureHeight": "Voksen høyde",
+    "matureWidth": "Voksen bredde",
+    "leafColor": "Bladfarge",
+    "leafType": "Bladtype",
+    "plantingTime": "Plantetid",
+    "bloomTime": "Blomstringstid",
+    "fruitInfo": "Frukt",
+    "guidesTitle": "Stellguider"
   },
   "collection": {
     "title": "Min samling",
@@ -147,7 +163,7 @@
     "buildingPlan": "Lager behandlingsplan...",
     "previewHint": "Vis hele planten for beste diagnose",
     "analyzeButton": "Diagnostiser denne planten",
-    "retake": "Ta bildet pГҐ nytt",
+    "retake": "Ta bildet på nytt",
     "healthScore": "Helsepoeng",
     "severityLabel": "Alvorlighetsgrad",
     "severity": {
@@ -164,23 +180,32 @@
     "symptoms": "Synlige symptomer",
     "factors": "Bidragende faktorer",
     "urgency": "Haster",
-    "materialsNeeded": "NГёdvendige materialer",
+    "materialsNeeded": "Nødvendige materialer",
     "recovery": "Forventet bedring",
     "saveBtn": "Lagre i samling",
     "savedBtn": "Lagret i samling",
     "step": "Steg",
     "noPlant": {
       "title": "Ingen plante oppdaget",
-      "text": "Bildet ser ikke ut til ГҐ inneholde en plante. Ta et tydelig bilde av planten du vil diagnostisere."
+      "text": "Bildet ser ikke ut til å inneholde en plante. Ta et tydelig bilde av planten du vil diagnostisere."
     },
     "healthy": {
       "title": "Planten din ser frisk ut!",
-      "text": "Ingen problemer oppdaget. FГёlg forebyggingstipsene nedenfor."
+      "text": "Ingen problemer oppdaget. Følg forebyggingstipsene nedenfor."
     },
     "error": {
       "title": "Diagnose mislyktes",
-      "retry": "PrГёv igjen"
+      "retry": "Prøv igjen"
     },
     "disclaimer": "Kun AI-generert veiledning. Konsulter en profesjonell hagebruker ved alvorlige plantesjukdommer."
+  },
+  "guide": {
+    "loading": "Laster guide…",
+    "errorTitle": "Lasting mislyktes",
+    "retry": "Prøv igjen",
+    "keyFacts": "Nøkkelfakta",
+    "benefits": "Fordeler",
+    "detailedGuide": "Detaljert guide",
+    "tips": "Tips"
   }
 }

@@ -66,7 +66,23 @@
     "savedTitle": "Gestoor! 🌿",
     "savedMessage": "is by jou versameling gevoeg.",
     "shareMessage": "Ek het pas {{name}} ({{scientific}}) met PlantLens geïdentifiseer! 🌿\n\nHet jy geweet: {{funFact}}",
-    "shareTitle": "PlantLens – {{name}}"
+    "shareTitle": "PlantLens – {{name}}",
+    "basicInfoTitle": "Basiese Inligting",
+    "toxicityHumans": "Toksisiteit (Mense)",
+    "toxicityPets": "Toksisiteit (Troeteldiere)",
+    "weedRisk": "Onkruirisiko",
+    "nativeRange": "Oorspronklike Verspreiding",
+    "plantType": "Planttipe",
+    "lifespan": "Lewensduur",
+    "characteristicsTitle": "Kenmerke",
+    "matureHeight": "Volwasse Hoogte",
+    "matureWidth": "Volwasse Breedte",
+    "leafColor": "Blaarkleur",
+    "leafType": "Blaartipe",
+    "plantingTime": "Planttyd",
+    "bloomTime": "Bloeityd",
+    "fruitInfo": "Vrug",
+    "guidesTitle": "Versorginggidse"
   },
   "collection": {
     "title": "My versameling",
@@ -182,5 +198,14 @@
       "retry": "Probeer weer"
     },
     "disclaimer": "Slegs KI-gegenereerde leiding. Raadpleeg 'n professionele tuinman vir ernstige plantsiekte."
+  },
+  "guide": {
+    "loading": "Gids laai…",
+    "errorTitle": "Kon nie laai nie",
+    "retry": "Probeer weer",
+    "keyFacts": "Sleutelfeite",
+    "benefits": "Voordele",
+    "detailedGuide": "Gedetailleerde Gids",
+    "tips": "Wenke"
   }
 }

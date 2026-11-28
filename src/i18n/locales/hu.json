@@ -66,7 +66,23 @@
     "savedTitle": "Elmentve! 🌿",
     "savedMessage": "hozzáadva a gyűjteményedhez.",
     "shareMessage": "Épp azonosítottam egy {{name}} ({{scientific}}) növényt a PlantLens segítségével! 🌿\n\nTudtad: {{funFact}}",
-    "shareTitle": "PlantLens – {{name}}"
+    "shareTitle": "PlantLens – {{name}}",
+    "basicInfoTitle": "Alapvető információk",
+    "toxicityHumans": "Toxicitás (emberek)",
+    "toxicityPets": "Toxicitás (háziállatok)",
+    "weedRisk": "Gyomveszély",
+    "nativeRange": "Természetes elterjedés",
+    "plantType": "Növénytípus",
+    "lifespan": "Életciklus",
+    "characteristicsTitle": "Jellemzők",
+    "matureHeight": "Felnőtt magasság",
+    "matureWidth": "Felnőtt szélesség",
+    "leafColor": "Levél színe",
+    "leafType": "Levél típusa",
+    "plantingTime": "Ültetési idő",
+    "bloomTime": "Virágzási idő",
+    "fruitInfo": "Gyümölcs",
+    "guidesTitle": "Gondozási útmutatók"
   },
   "collection": {
     "title": "Saját gyűjtemény",
@@ -139,48 +155,57 @@
     "poweredBy": "Powered by Claude AI"
   },
   "diagnose": {
-    "title": "NГ¶vГ©nydiagnГіzis",
-    "buttonLabel": "EgГ©szsГ©g diagnosztizГЎlГЎsa",
-    "uploadLabel": "DiagnosztizГЎlГЎs galГ©riГЎbГіl",
-    "scanningLeaves": "Levelek szkennelГ©se...",
-    "checkingSymptoms": "TГјnetek ellenЕ‘rzГ©se...",
-    "buildingPlan": "KezelГ©si terv kГ©szГ­tГ©se...",
-    "previewHint": "Az egГ©sz nГ¶vГ©ny megmutatГЎsa adja a legjobb diagnГіzist",
-    "analyzeButton": "Ezt a nГ¶vГ©nyt diagnosztizГЎlja",
-    "retake": "FotГі ГєjrakГ©szГ­tГ©se",
-    "healthScore": "EgГ©szsГ©gi pontszГЎm",
-    "severityLabel": "SГєlyossГЎg",
+    "title": "Növénydiagnózis",
+    "buttonLabel": "Egészség diagnosztizálása",
+    "uploadLabel": "Diagnosztizálás galériából",
+    "scanningLeaves": "Levelek szkennelése...",
+    "checkingSymptoms": "Tünetek ellenőrzése...",
+    "buildingPlan": "Kezelési terv készítése...",
+    "previewHint": "Az egész növény megmutatása adja a legjobb diagnózist",
+    "analyzeButton": "Ezt a növényt diagnosztizálja",
+    "retake": "Fotó újrakészítése",
+    "healthScore": "Egészségi pontszám",
+    "severityLabel": "Súlyosság",
     "severity": {
-      "none": "EgГ©szsГ©ges",
+      "none": "Egészséges",
       "mild": "Enyhe",
-      "moderate": "KГ¶zepes",
-      "severe": "SГєlyos"
+      "moderate": "Közepes",
+      "severe": "Súlyos"
     },
     "diagnosisCard": "Mi a baj",
-    "causeCard": "MiГ©rt tГ¶rtГ©nt",
+    "causeCard": "Miért történt",
     "treatmentCard": "Hogyan kell kezelni",
-    "preventionCard": "Hogyan lehet megelЕ‘zni",
-    "confidence": "BiztonsГЎg",
-    "symptoms": "LГЎthatГі tГјnetek",
-    "factors": "HozzГЎjГЎrulГі tГ©nyezЕ‘k",
-    "urgency": "SГјrgЕ‘ssГ©g",
-    "materialsNeeded": "SzГјksГ©ges anyagok",
-    "recovery": "VГЎrhatГі felГ©pГјlГ©s",
-    "saveBtn": "MentГ©s gyЕ±jtemГ©nybe",
-    "savedBtn": "Elmentve a gyЕ±jtemГ©nybe",
-    "step": "LГ©pГ©s",
+    "preventionCard": "Hogyan lehet megelőzni",
+    "confidence": "Biztonság",
+    "symptoms": "Látható tünetek",
+    "factors": "Hozzájáruló tényezők",
+    "urgency": "Sürgősség",
+    "materialsNeeded": "Szükséges anyagok",
+    "recovery": "Várható felépülés",
+    "saveBtn": "Mentés gyűjteménybe",
+    "savedBtn": "Elmentve a gyűjteménybe",
+    "step": "Lépés",
     "noPlant": {
-      "title": "Nem Г©szlelhetЕ‘ nГ¶vГ©ny",
-      "text": "A fotГі Гєgy tЕ±nik, nem tartalmaz nГ¶vГ©nyt. KГ©szГ­tsen tiszta fotГіt a diagnosztizГЎlandГі nГ¶vГ©nyrЕ‘l."
+      "title": "Nem észlelhető növény",
+      "text": "A fotó úgy tűnik, nem tartalmaz növényt. Készítsen tiszta fotót a diagnosztizálandó növényről."
     },
     "healthy": {
-      "title": "A nГ¶vГ©nye egГ©szsГ©gesnek tЕ±nik!",
-      "text": "Nem Г©szlelhetЕ‘ problГ©ma. KГ¶vesse az alГЎbbi megelЕ‘zГ©si tippeket."
+      "title": "A növénye egészségesnek tűnik!",
+      "text": "Nem észlelhető probléma. Kövesse az alábbi megelőzési tippeket."
     },
     "error": {
-      "title": "A diagnГіzis sikertelen",
-      "retry": "PrГіbГЎlja Гєjra"
+      "title": "A diagnózis sikertelen",
+      "retry": "Próbálja újra"
     },
-    "disclaimer": "Csak mestersГ©ges intelligencia ГЎltal generГЎlt ГєtmutatГЎs. SГєlyos nГ¶vГ©nybetegsГ©gek esetГ©n konzultГЎljon szakember kertГ©sszel."
+    "disclaimer": "Csak mesterséges intelligencia által generált útmutatás. Súlyos növénybetegségek esetén konzultáljon szakember kertésszel."
+  },
+  "guide": {
+    "loading": "Útmutató betöltése…",
+    "errorTitle": "Betöltés sikertelen",
+    "retry": "Próbáld újra",
+    "keyFacts": "Kulcstények",
+    "benefits": "Előnyök",
+    "detailedGuide": "Részletes útmutató",
+    "tips": "Tippek"
   }
 }

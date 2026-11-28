@@ -66,7 +66,23 @@
     "savedTitle": "Salvo! 🌿",
     "savedMessage": "foi adicionado à sua coleção.",
     "shareMessage": "Acabei de identificar um {{name}} ({{scientific}}) com o PlantLens! 🌿\n\nVocê sabia: {{funFact}}",
-    "shareTitle": "PlantLens – {{name}}"
+    "shareTitle": "PlantLens – {{name}}",
+    "basicInfoTitle": "Informações básicas",
+    "toxicityHumans": "Toxicidade (humanos)",
+    "toxicityPets": "Toxicidade (animais)",
+    "weedRisk": "Risco de erva daninha",
+    "nativeRange": "Distribuição nativa",
+    "plantType": "Tipo de planta",
+    "lifespan": "Ciclo de vida",
+    "characteristicsTitle": "Características",
+    "matureHeight": "Altura adulta",
+    "matureWidth": "Largura adulta",
+    "leafColor": "Cor das folhas",
+    "leafType": "Tipo de folhas",
+    "plantingTime": "Época de plantio",
+    "bloomTime": "Época de floração",
+    "fruitInfo": "Fruto",
+    "guidesTitle": "Guias de cuidado"
   },
   "collection": {
     "title": "Minha coleção",
@@ -139,48 +155,57 @@
     "poweredBy": "Powered by Claude AI"
   },
   "diagnose": {
-    "title": "DiagnГіstico da planta",
-    "buttonLabel": "Diagnosticar saГєde",
+    "title": "Diagnóstico da planta",
+    "buttonLabel": "Diagnosticar saúde",
     "uploadLabel": "Diagnosticar da galeria",
     "scanningLeaves": "Escaneando folhas...",
     "checkingSymptoms": "Verificando sintomas...",
     "buildingPlan": "Elaborando plano de tratamento...",
-    "previewHint": "Mostrar a planta inteira dГЎ o melhor diagnГіstico",
+    "previewHint": "Mostrar a planta inteira dá o melhor diagnóstico",
     "analyzeButton": "Diagnosticar esta planta",
     "retake": "Refazer foto",
-    "healthScore": "PontuaГ§ГЈo de saГєde",
+    "healthScore": "Pontuação de saúde",
     "severityLabel": "Gravidade",
     "severity": {
-      "none": "SaudГЎvel",
+      "none": "Saudável",
       "mild": "Leve",
       "moderate": "Moderada",
       "severe": "Grave"
     },
-    "diagnosisCard": "O que estГЎ errado",
+    "diagnosisCard": "O que está errado",
     "causeCard": "Por que aconteceu",
     "treatmentCard": "Como tratar",
     "preventionCard": "Como prevenir",
-    "confidence": "ConfianГ§a",
-    "symptoms": "Sintomas visГ­veis",
+    "confidence": "Confiança",
+    "symptoms": "Sintomas visíveis",
     "factors": "Fatores contribuintes",
-    "urgency": "UrgГЄncia",
-    "materialsNeeded": "Materiais necessГЎrios",
-    "recovery": "RecuperaГ§ГЈo esperada",
-    "saveBtn": "Salvar na coleГ§ГЈo",
-    "savedBtn": "Salvo na coleГ§ГЈo",
+    "urgency": "Urgência",
+    "materialsNeeded": "Materiais necessários",
+    "recovery": "Recuperação esperada",
+    "saveBtn": "Salvar na coleção",
+    "savedBtn": "Salvo na coleção",
     "step": "Passo",
     "noPlant": {
       "title": "Nenhuma planta detectada",
-      "text": "A foto nГЈo parece conter uma planta. Tire uma foto clara da planta."
+      "text": "A foto não parece conter uma planta. Tire uma foto clara da planta."
     },
     "healthy": {
-      "title": "Sua planta parece saudГЎvel!",
-      "text": "Nenhum problema detectado. Siga as dicas de prevenГ§ГЈo abaixo."
+      "title": "Sua planta parece saudável!",
+      "text": "Nenhum problema detectado. Siga as dicas de prevenção abaixo."
     },
     "error": {
-      "title": "DiagnГіstico falhou",
+      "title": "Diagnóstico falhou",
       "retry": "Tentar novamente"
     },
-    "disclaimer": "Apenas orientaГ§ГЈo de IA. Para doenГ§as graves, consulte um horticultor profissional."
+    "disclaimer": "Apenas orientação de IA. Para doenças graves, consulte um horticultor profissional."
+  },
+  "guide": {
+    "loading": "Carregando guia…",
+    "errorTitle": "Falha ao carregar",
+    "retry": "Tentar novamente",
+    "keyFacts": "Fatos principais",
+    "benefits": "Benefícios",
+    "detailedGuide": "Guia detalhado",
+    "tips": "Dicas"
   }
 }

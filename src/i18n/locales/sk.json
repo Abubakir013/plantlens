@@ -66,7 +66,23 @@
     "savedTitle": "Uložené! 🌿",
     "savedMessage": "bolo pridané do vašej kolekcie.",
     "shareMessage": "Práve som identifikoval/a {{name}} ({{scientific}}) pomocou PlantLens! 🌿\n\nVedeli ste: {{funFact}}",
-    "shareTitle": "PlantLens – {{name}}"
+    "shareTitle": "PlantLens – {{name}}",
+    "basicInfoTitle": "Základné informácie",
+    "toxicityHumans": "Toxicita (ľudia)",
+    "toxicityPets": "Toxicita (domáce zvieratá)",
+    "weedRisk": "Riziko buriny",
+    "nativeRange": "Pôvodný výskyt",
+    "plantType": "Typ rastliny",
+    "lifespan": "Životný cyklus",
+    "characteristicsTitle": "Charakteristiky",
+    "matureHeight": "Dospelá výška",
+    "matureWidth": "Dospelá šírka",
+    "leafColor": "Farba listov",
+    "leafType": "Typ listov",
+    "plantingTime": "Čas výsadby",
+    "bloomTime": "Čas kvitnutia",
+    "fruitInfo": "Plod",
+    "guidesTitle": "Sprievodcovia starostlivosti"
   },
   "collection": {
     "title": "Moja kolekcia",
@@ -139,48 +155,57 @@
     "poweredBy": "Powered by Claude AI"
   },
   "diagnose": {
-    "title": "DiagnГіza rastliny",
-    "buttonLabel": "DiagnostikovaЕҐ zdravie",
-    "uploadLabel": "DiagnostikovaЕҐ z galГ©rie",
+    "title": "Diagnóza rastliny",
+    "buttonLabel": "Diagnostikovať zdravie",
+    "uploadLabel": "Diagnostikovať z galérie",
     "scanningLeaves": "Skenovanie listov...",
-    "checkingSymptoms": "Kontrola prГ­znakov...",
-    "buildingPlan": "Zostavovanie lieДЌebnГ©ho plГЎnu...",
-    "previewHint": "Zobrazenie celej rastliny poskytuje najlepЕЎiu diagnГіzu",
-    "analyzeButton": "DiagnostikovaЕҐ tГєto rastlinu",
-    "retake": "OdfotiЕҐ znova",
-    "healthScore": "SkГіre zdravia",
-    "severityLabel": "ZГЎvaЕѕnosЕҐ",
+    "checkingSymptoms": "Kontrola príznakov...",
+    "buildingPlan": "Zostavovanie liečebného plánu...",
+    "previewHint": "Zobrazenie celej rastliny poskytuje najlepšiu diagnózu",
+    "analyzeButton": "Diagnostikovať túto rastlinu",
+    "retake": "Odfotiť znova",
+    "healthScore": "Skóre zdravia",
+    "severityLabel": "Závažnosť",
     "severity": {
-      "none": "ZdravГЎ",
+      "none": "Zdravá",
       "mild": "Mierna",
-      "moderate": "StrednГЎ",
-      "severe": "ZГЎvaЕѕnГЎ"
+      "moderate": "Stredná",
+      "severe": "Závažná"
     },
-    "diagnosisCard": "ДЊo je zlГ©",
-    "causeCard": "PreДЌo sa to stalo",
-    "treatmentCard": "Ako lieДЌiЕҐ",
-    "preventionCard": "Ako predchГЎdzaЕҐ",
+    "diagnosisCard": "Čo je zlé",
+    "causeCard": "Prečo sa to stalo",
+    "treatmentCard": "Ako liečiť",
+    "preventionCard": "Ako predchádzať",
     "confidence": "Istota",
-    "symptoms": "ViditeДѕnГ© prГ­znaky",
-    "factors": "PrispievajГєce faktory",
-    "urgency": "NaliehavosЕҐ",
-    "materialsNeeded": "PotrebnГ© materiГЎly",
-    "recovery": "OДЌakГЎvanГ© zotavenie",
-    "saveBtn": "UloЕѕiЕҐ do zbierky",
-    "savedBtn": "UloЕѕenГ© do zbierky",
+    "symptoms": "Viditeľné príznaky",
+    "factors": "Prispievajúce faktory",
+    "urgency": "Naliehavosť",
+    "materialsNeeded": "Potrebné materiály",
+    "recovery": "Očakávané zotavenie",
+    "saveBtn": "Uložiť do zbierky",
+    "savedBtn": "Uložené do zbierky",
     "step": "Krok",
     "noPlant": {
-      "title": "Rastlina nebola zistenГЎ",
-      "text": "Fotografia zrejme neobsahuje rastlinu. Urobte jasnГЅ zГЎber rastliny."
+      "title": "Rastlina nebola zistená",
+      "text": "Fotografia zrejme neobsahuje rastlinu. Urobte jasný záber rastliny."
     },
     "healthy": {
-      "title": "VaЕЎa rastlina vyzerГЎ zdravo!",
-      "text": "Neboli zistenГ© Еѕiadne problГ©my. Postupujte podДѕa tipov na prevenciu."
+      "title": "Vaša rastlina vyzerá zdravo!",
+      "text": "Neboli zistené žiadne problémy. Postupujte podľa tipov na prevenciu."
     },
     "error": {
-      "title": "DiagnГіza zlyhala",
-      "retry": "SkГєsiЕҐ znova"
+      "title": "Diagnóza zlyhala",
+      "retry": "Skúsiť znova"
     },
-    "disclaimer": "Iba usmernenia generovanГ© umelou inteligenciou. Pri zГЎvaЕѕnГЅch chorobГЎch rastlГ­n sa poraДЏte s odbornГЅm zГЎhradnГ­kom."
+    "disclaimer": "Iba usmernenia generované umelou inteligenciou. Pri závažných chorobách rastlín sa poraďte s odborným záhradníkom."
+  },
+  "guide": {
+    "loading": "Načítanie sprievodcu…",
+    "errorTitle": "Načítanie zlyhalo",
+    "retry": "Skúste znova",
+    "keyFacts": "Kľúčové fakty",
+    "benefits": "Výhody",
+    "detailedGuide": "Podrobný sprievodca",
+    "tips": "Tipy"
   }
 }

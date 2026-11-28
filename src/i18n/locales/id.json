@@ -66,7 +66,23 @@
     "savedTitle": "Tersimpan! 🌿",
     "savedMessage": "telah ditambahkan ke koleksimu.",
     "shareMessage": "Saya baru saja mengidentifikasi {{name}} ({{scientific}}) dengan PlantLens! 🌿\n\nTahukah kamu: {{funFact}}",
-    "shareTitle": "PlantLens – {{name}}"
+    "shareTitle": "PlantLens – {{name}}",
+    "basicInfoTitle": "Informasi Dasar",
+    "toxicityHumans": "Toksisitas (Manusia)",
+    "toxicityPets": "Toksisitas (Hewan Peliharaan)",
+    "weedRisk": "Risiko Gulma",
+    "nativeRange": "Sebaran Asli",
+    "plantType": "Jenis Tanaman",
+    "lifespan": "Siklus Hidup",
+    "characteristicsTitle": "Karakteristik",
+    "matureHeight": "Tinggi Dewasa",
+    "matureWidth": "Lebar Dewasa",
+    "leafColor": "Warna Daun",
+    "leafType": "Jenis Daun",
+    "plantingTime": "Waktu Tanam",
+    "bloomTime": "Waktu Berbunga",
+    "fruitInfo": "Buah",
+    "guidesTitle": "Panduan Perawatan"
   },
   "collection": {
     "title": "Koleksiku",
@@ -182,5 +198,14 @@
       "retry": "Coba Lagi"
     },
     "disclaimer": "Hanya panduan yang dihasilkan AI. Untuk penyakit tanaman serius, konsultasikan dengan ahli hortikultura profesional."
+  },
+  "guide": {
+    "loading": "Memuat panduan…",
+    "errorTitle": "Gagal memuat",
+    "retry": "Coba lagi",
+    "keyFacts": "Fakta Utama",
+    "benefits": "Manfaat",
+    "detailedGuide": "Panduan Lengkap",
+    "tips": "Tips"
   }
 }

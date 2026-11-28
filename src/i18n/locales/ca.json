@@ -66,7 +66,23 @@
     "savedTitle": "Desat! 🌿",
     "savedMessage": "s'ha afegit a la teva col·lecció.",
     "shareMessage": "Acabo d'identificar {{name}} ({{scientific}}) amb PlantLens! 🌿\n\nSabies que: {{funFact}}",
-    "shareTitle": "PlantLens – {{name}}"
+    "shareTitle": "PlantLens – {{name}}",
+    "basicInfoTitle": "Informació bàsica",
+    "toxicityHumans": "Toxicitat (humans)",
+    "toxicityPets": "Toxicitat (mascotes)",
+    "weedRisk": "Risc de mala herba",
+    "nativeRange": "Distribució nativa",
+    "plantType": "Tipus de planta",
+    "lifespan": "Cicle de vida",
+    "characteristicsTitle": "Característiques",
+    "matureHeight": "Alçada adulta",
+    "matureWidth": "Amplada adulta",
+    "leafColor": "Color de les fulles",
+    "leafType": "Tipus de fulles",
+    "plantingTime": "Època de plantació",
+    "bloomTime": "Època de floració",
+    "fruitInfo": "Fruit",
+    "guidesTitle": "Guies de cura"
   },
   "collection": {
     "title": "La meva col·lecció",
@@ -143,12 +159,12 @@
     "buttonLabel": "Diagnostica la salut",
     "uploadLabel": "Diagnostica des de la galeria",
     "scanningLeaves": "Escanejant fulles...",
-    "checkingSymptoms": "Comprovant sГ­mptomes...",
+    "checkingSymptoms": "Comprovant símptomes...",
     "buildingPlan": "Elaborant pla de tractament...",
-    "previewHint": "Mostrar tota la planta dona el millor diagnГІstic",
+    "previewHint": "Mostrar tota la planta dona el millor diagnòstic",
     "analyzeButton": "Diagnostica aquesta planta",
     "retake": "Torna a fer la foto",
-    "healthScore": "PuntuaciГі de salut",
+    "healthScore": "Puntuació de salut",
     "severityLabel": "Gravetat",
     "severity": {
       "none": "Sana",
@@ -156,18 +172,18 @@
       "moderate": "Moderada",
       "severe": "Greu"
     },
-    "diagnosisCard": "QuГЁ hi ha de mal",
-    "causeCard": "Per quГЁ ha passat",
+    "diagnosisCard": "Què hi ha de mal",
+    "causeCard": "Per què ha passat",
     "treatmentCard": "Com tractar",
     "preventionCard": "Com prevenir",
-    "confidence": "ConfianГ§a",
-    "symptoms": "SГ­mptomes visibles",
+    "confidence": "Confiança",
+    "symptoms": "Símptomes visibles",
     "factors": "Factors contribuents",
-    "urgency": "UrgГЁncia",
+    "urgency": "Urgència",
     "materialsNeeded": "Materials necessaris",
-    "recovery": "RecuperaciГі esperada",
-    "saveBtn": "Desa a la colВ·lecciГі",
-    "savedBtn": "Desat a la colВ·lecciГі",
+    "recovery": "Recuperació esperada",
+    "saveBtn": "Desa a la col·lecció",
+    "savedBtn": "Desat a la col·lecció",
     "step": "Pas",
     "noPlant": {
       "title": "No s'ha detectat cap planta",
@@ -175,12 +191,21 @@
     },
     "healthy": {
       "title": "La teva planta sembla sana!",
-      "text": "No s'han detectat problemes. Segueix els consells de prevenciГі a continuaciГі."
+      "text": "No s'han detectat problemes. Segueix els consells de prevenció a continuació."
     },
     "error": {
-      "title": "El diagnГІstic ha fallat",
+      "title": "El diagnòstic ha fallat",
       "retry": "Torna-ho a intentar"
     },
-    "disclaimer": "NomГ©s orientaciГі generada per IA. Per a malalties greus, consulteu un horticultor professional."
+    "disclaimer": "Només orientació generada per IA. Per a malalties greus, consulteu un horticultor professional."
+  },
+  "guide": {
+    "loading": "Carregant la guia…",
+    "errorTitle": "No s'ha pogut carregar",
+    "retry": "Torna-ho a intentar",
+    "keyFacts": "Dades clau",
+    "benefits": "Beneficis",
+    "detailedGuide": "Guia detallada",
+    "tips": "Consells"
   }
 }

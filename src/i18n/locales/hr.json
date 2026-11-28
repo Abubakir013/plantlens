@@ -66,7 +66,23 @@
     "savedTitle": "Spremljeno! 🌿",
     "savedMessage": "dodano je u vašu kolekciju.",
     "shareMessage": "Upravo sam identificirao/la {{name}} ({{scientific}}) uz PlantLens! 🌿\n\nJeste li znali: {{funFact}}",
-    "shareTitle": "PlantLens – {{name}}"
+    "shareTitle": "PlantLens – {{name}}",
+    "basicInfoTitle": "Osnovne informacije",
+    "toxicityHumans": "Toksičnost (ljudi)",
+    "toxicityPets": "Toksičnost (kućni ljubimci)",
+    "weedRisk": "Rizik od korova",
+    "nativeRange": "Prirodno stanište",
+    "plantType": "Vrsta biljke",
+    "lifespan": "Životni ciklus",
+    "characteristicsTitle": "Karakteristike",
+    "matureHeight": "Odrasla visina",
+    "matureWidth": "Odrasla širina",
+    "leafColor": "Boja lišća",
+    "leafType": "Vrsta lišća",
+    "plantingTime": "Vrijeme sadnje",
+    "bloomTime": "Vrijeme cvatnje",
+    "fruitInfo": "Plod",
+    "guidesTitle": "Vodiči za njegu"
   },
   "collection": {
     "title": "Moja kolekcija",
@@ -144,7 +160,7 @@
     "uploadLabel": "Dijagnosticiraj iz galerije",
     "scanningLeaves": "Skeniranje listova...",
     "checkingSymptoms": "Provjera simptoma...",
-    "buildingPlan": "Izrada plana lijeДЌenja...",
+    "buildingPlan": "Izrada plana liječenja...",
     "previewHint": "Prikazivanje cijele biljke daje najbolju dijagnozu",
     "analyzeButton": "Dijagnosticiraj ovu biljku",
     "retake": "Ponovi fotografiju",
@@ -154,33 +170,42 @@
       "none": "Zdrava",
       "mild": "Blaga",
       "moderate": "Umjerena",
-      "severe": "TeЕЎka"
+      "severe": "Teška"
     },
-    "diagnosisCard": "Е to nije u redu",
-    "causeCard": "ZaЕЎto se dogodilo",
-    "treatmentCard": "Kako lijeДЌiti",
-    "preventionCard": "Kako sprijeДЌiti",
+    "diagnosisCard": "Što nije u redu",
+    "causeCard": "Zašto se dogodilo",
+    "treatmentCard": "Kako liječiti",
+    "preventionCard": "Kako spriječiti",
     "confidence": "Pouzdanost",
     "symptoms": "Vidljivi simptomi",
-    "factors": "DoprinoseД‡i ДЌimbenici",
+    "factors": "Doprinoseći čimbenici",
     "urgency": "Hitnost",
     "materialsNeeded": "Potrebni materijali",
-    "recovery": "OДЌekivani oporavak",
+    "recovery": "Očekivani oporavak",
     "saveBtn": "Spremi u kolekciju",
     "savedBtn": "Spremljeno u kolekciju",
     "step": "Korak",
     "noPlant": {
       "title": "Nije otkrivena biljka",
-      "text": "Fotografija ne izgleda kao da sadrЕѕi biljku. Napravite jasnu fotografiju biljke."
+      "text": "Fotografija ne izgleda kao da sadrži biljku. Napravite jasnu fotografiju biljke."
     },
     "healthy": {
-      "title": "VaЕЎa biljka izgleda zdravo!",
+      "title": "Vaša biljka izgleda zdravo!",
       "text": "Nisu otkriveni problemi. Slijedite savjete za prevenciju ispod."
     },
     "error": {
       "title": "Dijagnoza nije uspjela",
-      "retry": "PokuЕЎajte ponovo"
+      "retry": "Pokušajte ponovo"
     },
     "disclaimer": "Samo smjernice generirane AI-jem. Za ozbiljne bolesti biljaka posavjetujte se s profesionalnim hortikulturistom."
+  },
+  "guide": {
+    "loading": "Učitavanje vodiča…",
+    "errorTitle": "Učitavanje nije uspjelo",
+    "retry": "Pokušaj ponovo",
+    "keyFacts": "Ključne činjenice",
+    "benefits": "Prednosti",
+    "detailedGuide": "Detaljni vodič",
+    "tips": "Savjeti"
   }
 }

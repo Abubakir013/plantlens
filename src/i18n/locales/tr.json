@@ -66,7 +66,23 @@
     "savedTitle": "Kaydedildi! 🌿",
     "savedMessage": "koleksiyonuna eklendi.",
     "shareMessage": "PlantLens ile {{name}} ({{scientific}}) tanımladım! 🌿\n\nİlginç bilgi: {{funFact}}",
-    "shareTitle": "PlantLens – {{name}}"
+    "shareTitle": "PlantLens – {{name}}",
+    "basicInfoTitle": "Temel Bilgiler",
+    "toxicityHumans": "Toksisite (İnsanlar)",
+    "toxicityPets": "Toksisite (Evcil Hayvanlar)",
+    "weedRisk": "Yabancı Ot Riski",
+    "nativeRange": "Doğal Yayılım",
+    "plantType": "Bitki Türü",
+    "lifespan": "Yaşam Döngüsü",
+    "characteristicsTitle": "Özellikler",
+    "matureHeight": "Olgun Boy",
+    "matureWidth": "Olgun Genişlik",
+    "leafColor": "Yaprak Rengi",
+    "leafType": "Yaprak Türü",
+    "plantingTime": "Ekim Zamanı",
+    "bloomTime": "Çiçeklenme Zamanı",
+    "fruitInfo": "Meyve",
+    "guidesTitle": "Bakım Kılavuzları"
   },
   "collection": {
     "title": "Koleksiyonum",
@@ -139,48 +155,57 @@
     "poweredBy": "Powered by Claude AI"
   },
   "diagnose": {
-    "title": "Bitki TeЕџhisi",
-    "buttonLabel": "SaДџlД±ДџД± teЕџhis et",
-    "uploadLabel": "Galeriden teЕџhis et",
-    "scanningLeaves": "Yapraklar taranД±yor...",
+    "title": "Bitki Teşhisi",
+    "buttonLabel": "Sağlığı teşhis et",
+    "uploadLabel": "Galeriden teşhis et",
+    "scanningLeaves": "Yapraklar taranıyor...",
     "checkingSymptoms": "Belirtiler kontrol ediliyor...",
-    "buildingPlan": "Tedavi planД± hazД±rlanД±yor...",
-    "previewHint": "Bitkinin tamamД±nД± gГ¶stermek en iyi teЕџhisi saДџlar",
-    "analyzeButton": "Bu bitkiyi teЕџhis et",
-    "retake": "FotoДџrafД± yeniden Г§ek",
-    "healthScore": "SaДџlД±k Skoru",
-    "severityLabel": "Ећiddet",
+    "buildingPlan": "Tedavi planı hazırlanıyor...",
+    "previewHint": "Bitkinin tamamını göstermek en iyi teşhisi sağlar",
+    "analyzeButton": "Bu bitkiyi teşhis et",
+    "retake": "Fotoğrafı yeniden çek",
+    "healthScore": "Sağlık Skoru",
+    "severityLabel": "Şiddet",
     "severity": {
-      "none": "SaДџlД±klД±",
+      "none": "Sağlıklı",
       "mild": "Hafif",
       "moderate": "Orta",
-      "severe": "AДџД±r"
+      "severe": "Ağır"
     },
-    "diagnosisCard": "Ne yanlД±Еџ",
+    "diagnosisCard": "Ne yanlış",
     "causeCard": "Neden oldu",
-    "treatmentCard": "NasД±l tedavi edilir",
-    "preventionCard": "NasД±l Г¶nlenir",
-    "confidence": "GГјven",
-    "symptoms": "GГ¶rГјnГјr belirtiler",
-    "factors": "KatkД±da bulunan faktГ¶rler",
+    "treatmentCard": "Nasıl tedavi edilir",
+    "preventionCard": "Nasıl önlenir",
+    "confidence": "Güven",
+    "symptoms": "Görünür belirtiler",
+    "factors": "Katkıda bulunan faktörler",
     "urgency": "Aciliyet",
     "materialsNeeded": "Gerekli malzemeler",
-    "recovery": "Beklenen iyileЕџme",
+    "recovery": "Beklenen iyileşme",
     "saveBtn": "Koleksiyona kaydet",
     "savedBtn": "Koleksiyona kaydedildi",
-    "step": "AdД±m",
+    "step": "Adım",
     "noPlant": {
       "title": "Bitki tespit edilmedi",
-      "text": "FotoДџrafta bitki gГ¶rГјnmГјyor. TeЕџhis etmek istediДџiniz bitkinin net bir fotoДџrafД±nД± Г§ekin."
+      "text": "Fotoğrafta bitki görünmüyor. Teşhis etmek istediğiniz bitkinin net bir fotoğrafını çekin."
     },
     "healthy": {
-      "title": "Bitkini saДџlД±klД± gГ¶rГјnГјyor!",
-      "text": "Sorun tespit edilmedi. AЕџaДџД±daki Г¶nleme ipuГ§larД±nД± takip edin."
+      "title": "Bitkini sağlıklı görünüyor!",
+      "text": "Sorun tespit edilmedi. Aşağıdaki önleme ipuçlarını takip edin."
     },
     "error": {
-      "title": "TeЕџhis baЕџarД±sД±z",
+      "title": "Teşhis başarısız",
       "retry": "Tekrar dene"
     },
-    "disclaimer": "YalnД±zca yapay zeka tarafД±ndan oluЕџturulan rehberlik. Ciddi bitki hastalД±klarД± iГ§in uzman bir bahГ§eciye danД±ЕџД±n."
+    "disclaimer": "Yalnızca yapay zeka tarafından oluşturulan rehberlik. Ciddi bitki hastalıkları için uzman bir bahçeciye danışın."
+  },
+  "guide": {
+    "loading": "Kılavuz yükleniyor…",
+    "errorTitle": "Yükleme başarısız",
+    "retry": "Tekrar dene",
+    "keyFacts": "Temel Bilgiler",
+    "benefits": "Faydalar",
+    "detailedGuide": "Ayrıntılı Kılavuz",
+    "tips": "İpuçları"
   }
 }

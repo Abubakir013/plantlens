@@ -66,7 +66,23 @@
     "savedTitle": "Salvat! 🌿",
     "savedMessage": "a fost adăugat în colecția dvs.",
     "shareMessage": "Tocmai am identificat un {{name}} ({{scientific}}) cu PlantLens! 🌿\n\nȘtiați că: {{funFact}}",
-    "shareTitle": "PlantLens – {{name}}"
+    "shareTitle": "PlantLens – {{name}}",
+    "basicInfoTitle": "Informații de bază",
+    "toxicityHumans": "Toxicitate (oameni)",
+    "toxicityPets": "Toxicitate (animale de companie)",
+    "weedRisk": "Risc de buruieni",
+    "nativeRange": "Areal nativ",
+    "plantType": "Tip de plantă",
+    "lifespan": "Ciclu de viață",
+    "characteristicsTitle": "Caracteristici",
+    "matureHeight": "Înălțime la maturitate",
+    "matureWidth": "Lățime la maturitate",
+    "leafColor": "Culoarea frunzelor",
+    "leafType": "Tip de frunze",
+    "plantingTime": "Perioadă de plantare",
+    "bloomTime": "Perioadă de înflorire",
+    "fruitInfo": "Fruct",
+    "guidesTitle": "Ghiduri de îngrijire"
   },
   "collection": {
     "title": "Colecția mea",
@@ -140,47 +156,56 @@
   },
   "diagnose": {
     "title": "Diagnosticul plantei",
-    "buttonLabel": "DiagnosticheazДѓ sДѓnДѓtatea",
-    "uploadLabel": "DiagnosticheazДѓ din galerie",
+    "buttonLabel": "Diagnostichează sănătatea",
+    "uploadLabel": "Diagnostichează din galerie",
     "scanningLeaves": "Scanare frunze...",
     "checkingSymptoms": "Verificare simptome...",
     "buildingPlan": "Elaborare plan de tratament...",
-    "previewHint": "ArДѓtГўnd toatДѓ planta obИ›ii cel mai bun diagnostic",
-    "analyzeButton": "DiagnosticheazДѓ aceastДѓ plantДѓ",
-    "retake": "RefДѓ fotografia",
-    "healthScore": "Scor sДѓnДѓtate",
+    "previewHint": "Arătând toată planta obții cel mai bun diagnostic",
+    "analyzeButton": "Diagnostichează această plantă",
+    "retake": "Refă fotografia",
+    "healthScore": "Scor sănătate",
     "severityLabel": "Gravitate",
     "severity": {
-      "none": "SДѓnДѓtoasДѓ",
-      "mild": "UИ™oarДѓ",
-      "moderate": "ModeratДѓ",
-      "severe": "GravДѓ"
+      "none": "Sănătoasă",
+      "mild": "Ușoară",
+      "moderate": "Moderată",
+      "severe": "Gravă"
     },
-    "diagnosisCard": "Ce este Г®n neregulДѓ",
-    "causeCard": "De ce s-a Г®ntГўmplat",
-    "treatmentCard": "Cum sДѓ tratezi",
-    "preventionCard": "Cum sДѓ previi",
-    "confidence": "ГЋncredere",
+    "diagnosisCard": "Ce este în neregulă",
+    "causeCard": "De ce s-a întâmplat",
+    "treatmentCard": "Cum să tratezi",
+    "preventionCard": "Cum să previi",
+    "confidence": "Încredere",
     "symptoms": "Simptome vizibile",
     "factors": "Factori contribuitori",
-    "urgency": "UrgenИ›Дѓ",
+    "urgency": "Urgență",
     "materialsNeeded": "Materiale necesare",
-    "recovery": "Recuperare aИ™teptatДѓ",
-    "saveBtn": "SalveazДѓ Г®n colecИ›ie",
-    "savedBtn": "Salvat Г®n colecИ›ie",
+    "recovery": "Recuperare așteptată",
+    "saveBtn": "Salvează în colecție",
+    "savedBtn": "Salvat în colecție",
     "step": "Pas",
     "noPlant": {
-      "title": "Nicio plantДѓ detectatДѓ",
-      "text": "Fotografia nu pare sДѓ conИ›inДѓ o plantДѓ. FДѓ o fotografie clarДѓ a plantei."
+      "title": "Nicio plantă detectată",
+      "text": "Fotografia nu pare să conțină o plantă. Fă o fotografie clară a plantei."
     },
     "healthy": {
-      "title": "Planta ta aratДѓ sДѓnДѓtoasДѓ!",
-      "text": "Nu au fost detectate probleme. UrmeazДѓ sfaturile de prevenИ›ie de mai jos."
+      "title": "Planta ta arată sănătoasă!",
+      "text": "Nu au fost detectate probleme. Urmează sfaturile de prevenție de mai jos."
     },
     "error": {
-      "title": "Diagnosticul a eИ™uat",
-      "retry": "ГЋncearcДѓ din nou"
+      "title": "Diagnosticul a eșuat",
+      "retry": "Încearcă din nou"
     },
-    "disclaimer": "Numai Г®ndrumДѓri generate de AI. Pentru boli grave ale plantelor, consultaИ›i un horticultor profesionist."
+    "disclaimer": "Numai îndrumări generate de AI. Pentru boli grave ale plantelor, consultați un horticultor profesionist."
+  },
+  "guide": {
+    "loading": "Se încarcă ghidul…",
+    "errorTitle": "Încărcare eșuată",
+    "retry": "Încearcă din nou",
+    "keyFacts": "Fapte cheie",
+    "benefits": "Beneficii",
+    "detailedGuide": "Ghid detaliat",
+    "tips": "Sfaturi"
   }
 }

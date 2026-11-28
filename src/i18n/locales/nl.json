@@ -66,7 +66,23 @@
     "savedTitle": "Opgeslagen! 🌿",
     "savedMessage": "is toegevoegd aan je collectie.",
     "shareMessage": "Ik heb zojuist een {{name}} ({{scientific}}) geïdentificeerd met PlantLens! 🌿\n\nWeetje: {{funFact}}",
-    "shareTitle": "PlantLens – {{name}}"
+    "shareTitle": "PlantLens – {{name}}",
+    "basicInfoTitle": "Basisinformatie",
+    "toxicityHumans": "Toxiciteit (mensen)",
+    "toxicityPets": "Toxiciteit (huisdieren)",
+    "weedRisk": "Onkruidrisico",
+    "nativeRange": "Oorspronkelijk verspreidingsgebied",
+    "plantType": "Plantentype",
+    "lifespan": "Levenscyclus",
+    "characteristicsTitle": "Kenmerken",
+    "matureHeight": "Volwassen hoogte",
+    "matureWidth": "Volwassen breedte",
+    "leafColor": "Bladkleur",
+    "leafType": "Bladtype",
+    "plantingTime": "Planttijd",
+    "bloomTime": "Bloeitijd",
+    "fruitInfo": "Vrucht",
+    "guidesTitle": "Verzorgingsgidsen"
   },
   "collection": {
     "title": "Mijn collectie",
@@ -182,5 +198,14 @@
       "retry": "Opnieuw proberen"
     },
     "disclaimer": "Alleen AI-gegenereerde adviezen. Raadpleeg voor ernstige plantenziekten een professionele tuinman."
+  },
+  "guide": {
+    "loading": "Gids laden…",
+    "errorTitle": "Laden mislukt",
+    "retry": "Opnieuw proberen",
+    "keyFacts": "Kernfeiten",
+    "benefits": "Voordelen",
+    "detailedGuide": "Gedetailleerde gids",
+    "tips": "Tips"
   }
 }

@@ -66,7 +66,23 @@
     "savedTitle": "Tallennettu! 🌿",
     "savedMessage": "on lisätty kokoelmaasi.",
     "shareMessage": "Tunnistin juuri {{name}} ({{scientific}}) PlantLensin avulla! 🌿\n\nTiesitkö: {{funFact}}",
-    "shareTitle": "PlantLens – {{name}}"
+    "shareTitle": "PlantLens – {{name}}",
+    "basicInfoTitle": "Perustiedot",
+    "toxicityHumans": "Myrkyllisyys (ihmiset)",
+    "toxicityPets": "Myrkyllisyys (lemmikit)",
+    "weedRisk": "Rikkakasviriski",
+    "nativeRange": "Luontainen levinneisyys",
+    "plantType": "Kasvilaji",
+    "lifespan": "Elinkaari",
+    "characteristicsTitle": "Ominaisuudet",
+    "matureHeight": "Aikuiskorkeus",
+    "matureWidth": "Aikuisleveys",
+    "leafColor": "Lehtien väri",
+    "leafType": "Lehtityyppi",
+    "plantingTime": "Istutusaika",
+    "bloomTime": "Kukintoaika",
+    "fruitInfo": "Hedelmä",
+    "guidesTitle": "Hoito-oppaat"
   },
   "collection": {
     "title": "Oma kokoelma",
@@ -142,27 +158,27 @@
     "title": "Kasvidiagnoosi",
     "buttonLabel": "Diagnosoi terveys",
     "uploadLabel": "Diagnosoi galleriasta",
-    "scanningLeaves": "Skannataan lehtiГ¤...",
+    "scanningLeaves": "Skannataan lehtiä...",
     "checkingSymptoms": "Tarkistetaan oireita...",
     "buildingPlan": "Laaditaan hoitosuunnitelmaa...",
-    "previewHint": "Koko kasvin nГ¤yttГ¤minen antaa parhaan diagnoosin",
-    "analyzeButton": "Diagnosoi tГ¤mГ¤ kasvi",
+    "previewHint": "Koko kasvin näyttäminen antaa parhaan diagnoosin",
+    "analyzeButton": "Diagnosoi tämä kasvi",
     "retake": "Ota kuva uudelleen",
     "healthScore": "Terveyspisteet",
     "severityLabel": "Vakavuus",
     "severity": {
       "none": "Terve",
-      "mild": "LievГ¤",
+      "mild": "Lievä",
       "moderate": "Kohtalainen",
       "severe": "Vakava"
     },
-    "diagnosisCard": "MikГ¤ on vialla",
+    "diagnosisCard": "Mikä on vialla",
     "causeCard": "Miksi se tapahtui",
     "treatmentCard": "Kuinka hoitaa",
-    "preventionCard": "Kuinka ehkГ¤istГ¤",
+    "preventionCard": "Kuinka ehkäistä",
     "confidence": "Luotettavuus",
-    "symptoms": "NГ¤kyvГ¤t oireet",
-    "factors": "MyГ¶tГ¤vaikuttavat tekijГ¤t",
+    "symptoms": "Näkyvät oireet",
+    "factors": "Myötävaikuttavat tekijät",
     "urgency": "Kiireellisyys",
     "materialsNeeded": "Tarvittavat materiaalit",
     "recovery": "Odotettu toipuminen",
@@ -171,16 +187,25 @@
     "step": "Vaihe",
     "noPlant": {
       "title": "Kasvia ei havaittu",
-      "text": "Kuvassa ei nГ¤ytГ¤ olevan kasvia. Ota selkeГ¤ kuva diagnosoitavasta kasvista."
+      "text": "Kuvassa ei näytä olevan kasvia. Ota selkeä kuva diagnosoitavasta kasvista."
     },
     "healthy": {
-      "title": "Kasvisi nГ¤yttГ¤Г¤ terveeltГ¤!",
-      "text": "Ongelmia ei havaittu. Noudata alla olevia ehkГ¤isyvinkkejГ¤."
+      "title": "Kasvisi näyttää terveeltä!",
+      "text": "Ongelmia ei havaittu. Noudata alla olevia ehkäisyvinkkejä."
     },
     "error": {
-      "title": "Diagnoosi epГ¤onnistui",
-      "retry": "YritГ¤ uudelleen"
+      "title": "Diagnoosi epäonnistui",
+      "retry": "Yritä uudelleen"
     },
-    "disclaimer": "Vain tekoГ¤lyn luomia ohjeita. Vakavissa kasvitaudeissa ota yhteyttГ¤ ammattipuutarhurin."
+    "disclaimer": "Vain tekoälyn luomia ohjeita. Vakavissa kasvitaudeissa ota yhteyttä ammattipuutarhurin."
+  },
+  "guide": {
+    "loading": "Ladataan opasta…",
+    "errorTitle": "Lataus epäonnistui",
+    "retry": "Yritä uudelleen",
+    "keyFacts": "Avaintiedot",
+    "benefits": "Hyödyt",
+    "detailedGuide": "Yksityiskohtainen opas",
+    "tips": "Vinkit"
   }
 }

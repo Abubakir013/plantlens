@@ -66,7 +66,23 @@
     "savedTitle": "保存しました！🌿",
     "savedMessage": "がコレクションに追加されました。",
     "shareMessage": "PlantLensで{{name}}（{{scientific}}）を識別しました！🌿\n\n豆知識：{{funFact}}",
-    "shareTitle": "PlantLens – {{name}}"
+    "shareTitle": "PlantLens – {{name}}",
+    "basicInfoTitle": "基本情報",
+    "toxicityHumans": "毒性（人間）",
+    "toxicityPets": "毒性（ペット）",
+    "weedRisk": "雑草リスク",
+    "nativeRange": "原産地",
+    "plantType": "植物の種類",
+    "lifespan": "生育サイクル",
+    "characteristicsTitle": "特徴",
+    "matureHeight": "成熟時の高さ",
+    "matureWidth": "成熟時の幅",
+    "leafColor": "葉の色",
+    "leafType": "葉の種類",
+    "plantingTime": "植え付け時期",
+    "bloomTime": "開花時期",
+    "fruitInfo": "果実",
+    "guidesTitle": "ケアガイド"
   },
   "collection": {
     "title": "マイコレクション",
@@ -139,48 +155,57 @@
     "poweredBy": "Powered by Claude AI"
   },
   "diagnose": {
-    "title": "ж¤Ќз‰©иЁєж–­",
-    "buttonLabel": "еЃҐеє·г‚’иЁєж–­гЃ™г‚‹",
-    "uploadLabel": "г‚®гѓЈгѓ©гѓЄгѓјгЃ‹г‚‰иЁєж–­",
-    "scanningLeaves": "и‘‰г‚’г‚№г‚­гѓЈгѓідё­...",
-    "checkingSymptoms": "з—‡зЉ¶г‚’зўєиЄЌдё­...",
-    "buildingPlan": "жІ»з™‚иЁ€з”»г‚’дЅњж€ђдё­...",
-    "previewHint": "ж¤Ќз‰©е…ЁдЅ“г‚’е†™гЃ™гЃЁжњЂи‰ЇгЃ®иЁєж–­гЃЊеѕ—г‚‰г‚ЊгЃѕгЃ™",
-    "analyzeButton": "гЃ“гЃ®ж¤Ќз‰©г‚’иЁєж–­гЃ™г‚‹",
-    "retake": "е†™зњџг‚’ж’®г‚Љз›ґгЃ™",
-    "healthScore": "еЃҐеє·г‚№г‚іг‚ў",
-    "severityLabel": "й‡Ќз—‡еє¦",
+    "title": "植物診断",
+    "buttonLabel": "健康を診断する",
+    "uploadLabel": "ギャラリーから診断",
+    "scanningLeaves": "葉をスキャン中...",
+    "checkingSymptoms": "症状を確認中...",
+    "buildingPlan": "治療計画を作成中...",
+    "previewHint": "植物全体を写すと最良の診断が得られます",
+    "analyzeButton": "この植物を診断する",
+    "retake": "写真を撮り直す",
+    "healthScore": "健康スコア",
+    "severityLabel": "重症度",
     "severity": {
-      "none": "еЃҐеє·",
-      "mild": "и»Ѕеє¦",
-      "moderate": "дё­зЁ‹еє¦",
-      "severe": "й‡Ќеє¦"
+      "none": "健康",
+      "mild": "軽度",
+      "moderate": "中程度",
+      "severe": "重度"
     },
-    "diagnosisCard": "дЅ•гЃЊе•ЏйЎЊгЃ‹",
-    "causeCard": "гЃЄгЃњиµ·гЃЌгЃџгЃ‹",
-    "treatmentCard": "жІ»з™‚ж–№жі•",
+    "diagnosisCard": "何が問題か",
+    "causeCard": "なぜ起きたか",
+    "treatmentCard": "治療方法",
     "preventionCard": "дє€йІж–№жі•",
-    "confidence": "дїЎй јеє¦",
-    "symptoms": "з›®гЃ«и¦‹гЃ€г‚‹з—‡зЉ¶",
-    "factors": "и¦Ѓе› ",
-    "urgency": "з·ЉжЂҐжЂ§",
-    "materialsNeeded": "еї…и¦ЃгЃЄжќђж–™",
-    "recovery": "е›ћеѕ©гЃ®и¦‹иѕјгЃї",
+    "confidence": "信頼度",
+    "symptoms": "目に見える症状",
+    "factors": "要因",
+    "urgency": "緊急性",
+    "materialsNeeded": "必要な材料",
+    "recovery": "回復の見込み",
     "saveBtn": "г‚ігѓ¬г‚Їг‚·гѓ§гѓігЃ«дїќе­",
     "savedBtn": "г‚ігѓ¬г‚Їг‚·гѓ§гѓігЃ«дїќе­жё€гЃї",
-    "step": "г‚№гѓ†гѓѓгѓ—",
+    "step": "ステップ",
     "noPlant": {
-      "title": "ж¤Ќз‰©гЃЊж¤ње‡єгЃ•г‚ЊгЃѕгЃ›г‚“",
-      "text": "е†™зњџгЃ«ж¤Ќз‰©гЃЊе†™гЃЈгЃ¦гЃ„гЃЄгЃ„г‚€гЃ†гЃ§гЃ™гЂ‚иЁєж–­гЃ—гЃџгЃ„ж¤Ќз‰©гЃ®е†™зњџг‚’ж’®гЃЈгЃ¦гЃЏгЃ гЃ•гЃ„гЂ‚"
+      "title": "植物が検出されません",
+      "text": "写真に植物が写っていないようです。診断したい植物の写真を撮ってください。"
     },
     "healthy": {
-      "title": "ж¤Ќз‰©гЃЇеЃҐеє·гЃќгЃ†гЃ§гЃ™пјЃ",
+      "title": "植物は健康そうです！",
       "text": "е•ЏйЎЊгЃЇж¤ње‡єгЃ•г‚ЊгЃѕгЃ›г‚“гЃ§гЃ—гЃџгЂ‚д»Ґдё‹гЃ®дє€йІгѓ’гѓігѓ€гЃ«еѕ“гЃЈгЃ¦гЃЏгЃ гЃ•гЃ„гЂ‚"
     },
     "error": {
-      "title": "иЁєж–­гЃ«е¤±ж•—гЃ—гЃѕгЃ—гЃџ",
-      "retry": "е†Ќи©¦иЎЊ"
+      "title": "診断に失敗しました",
+      "retry": "再試行"
     },
-    "disclaimer": "AIгЃ«г‚€г‚‹жЏђжЎ€гЃ®гЃїгЃ§гЃ™гЂ‚ж·±е€»гЃЄж¤Ќз‰©з—…е®ігЃ«гЃ¤гЃ„гЃ¦гЃЇгЂЃе°‚й–ЂгЃ®ењ’иЉёе®¶гЃ«гЃ”з›ёи«‡гЃЏгЃ гЃ•гЃ„гЂ‚"
+    "disclaimer": "AIによる提案のみです。深刻な植物病害については、専門の園芸家にご相談ください。"
+  },
+  "guide": {
+    "loading": "ガイドを読み込み中…",
+    "errorTitle": "読み込みに失敗",
+    "retry": "もう一度試す",
+    "keyFacts": "重要な事実",
+    "benefits": "効果・用途",
+    "detailedGuide": "詳細ガイド",
+    "tips": "ヒント"
   }
 }
