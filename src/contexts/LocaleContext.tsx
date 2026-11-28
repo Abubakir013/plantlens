@@ -1,12 +1,12 @@
 import React, { createContext, useState, useEffect, useCallback } from 'react';
 import { DevSettings, I18nManager } from 'react-native';
 import * as Localization from 'expo-localization';
-import * as Updates from 'expo-updates';
+import { reloadAppAsync } from 'expo';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { translations, RTL_CODES, fallback, TranslationSchema } from '@/i18n/i18n';
 
 function reloadApp() {
-  Updates.reloadAsync().catch(() => {
+  reloadAppAsync().catch(() => {
     if (__DEV__) DevSettings.reload();
   });
 }
