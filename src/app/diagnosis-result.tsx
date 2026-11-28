@@ -30,10 +30,21 @@ import {
   Wrench,
 } from 'lucide-react-native';
 
+import * as FileSystem from 'expo-file-system/legacy';
+
 import { Colors } from '@/constants/colors';
 import { usePlantCollection } from '@/hooks/usePlantCollection';
 import { useLocale } from '@/hooks/useLocale';
 import { diagnosisStore } from '@/stores/diagnosisStore';
+
+async function copyPhotoToPermanent(srcUri: string): Promise<string> {
+  const dir = `${FileSystem.documentDirectory}plantlens/`;
+  await FileSystem.makeDirectoryAsync(dir, { intermediates: true });
+  const ext = srcUri.split('?')[0].split('.').pop() ?? 'jpg';
+  const dest = `${dir}${Date.now()}_${Math.random().toString(36).slice(2)}.${ext}`;
+  await FileSystem.copyAsync({ from: srcUri, to: dest });
+  return dest;
+}
 
 // Enable LayoutAnimation on Android
 if (Platform.OS === 'android' && UIManager.setLayoutAnimationEnabledExperimental) {
@@ -340,12 +351,14 @@ export default function DiagnosisResultScreen() {
   const handleSave = async () => {
     if (saved || !imageUri) return;
     try {
+      const permanentUri = await copyPhotoToPermanent(imageUri).catch(() => imageUri);
       await savePlant({
         id: `diag_${Date.now()}`,
         name: result.plantName || t('diagnose.title'),
-        scientificName: diagnosis.problemName,
+        scientificName: '',
+        diagnosisName: diagnosis.problemName,
         confidence: diagnosis.confidence,
-        imageUri,
+        imageUri: permanentUri,
         dateIdentified: new Date().toISOString(),
         watering: '',
         light: '',

@@ -1,13 +1,16 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import Svg, { Path } from 'react-native-svg';
 
 import { Colors } from '@/constants/colors';
 import { useLocale } from '@/hooks/useLocale';
+import { formatDate } from '@/utils/formatDate';
 import { InfoChip } from './InfoChip';
 
 interface Props {
   name: string;
   scientificName?: string;
+  diagnosisName?: string;
   imageUri: string;
   confidence?: number;
   dateIdentified?: string;
@@ -15,16 +18,41 @@ interface Props {
   onLongPress?: () => void;
 }
 
+function LeafPlaceholder() {
+  return (
+    <View style={styles.placeholder}>
+      <Svg width={40} height={40} viewBox="0 0 28 28">
+        <Path
+          d="M14 3 C10 5 6 9 6 13 C6 17 9 20 13 21 C13 19 11 15 12 12 C14 16 17 19 20 19 C22 17 23 14 23 11 C23 8 21 5 14 3 Z"
+          fill={Colors.primaryGreen}
+          opacity={0.35}
+        />
+        <Path
+          d="M13 21 C13.5 17 14.5 13 16 10"
+          stroke={Colors.darkGreen}
+          strokeWidth={1.5}
+          fill="none"
+          strokeLinecap="round"
+          opacity={0.3}
+        />
+      </Svg>
+    </View>
+  );
+}
+
 export function PlantCard({
   name,
   scientificName,
+  diagnosisName,
   imageUri,
   confidence,
   dateIdentified,
   onPress,
   onLongPress,
 }: Props) {
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
+  const [imgError, setImgError] = useState(false);
+
   return (
     <TouchableOpacity
       style={styles.card}
@@ -32,7 +60,16 @@ export function PlantCard({
       onLongPress={onLongPress}
       activeOpacity={0.87}
     >
-      <Image source={{ uri: imageUri }} style={styles.image} resizeMode="cover" />
+      {imgError ? (
+        <LeafPlaceholder />
+      ) : (
+        <Image
+          source={{ uri: imageUri }}
+          style={styles.image}
+          resizeMode="cover"
+          onError={() => setImgError(true)}
+        />
+      )}
       <View style={styles.content}>
         <Text style={styles.name} numberOfLines={1}>
           {name}
@@ -42,12 +79,19 @@ export function PlantCard({
             {scientificName}
           </Text>
         ) : null}
+        {diagnosisName ? (
+          <View style={styles.diagnosisBadge}>
+            <Text style={styles.diagnosisText} numberOfLines={1}>
+              {diagnosisName}
+            </Text>
+          </View>
+        ) : null}
         <View style={styles.footer}>
           {confidence !== undefined && (
             <InfoChip label={`${confidence}${t('result.match')}`} color={Colors.darkGreen} />
           )}
           {dateIdentified ? (
-            <Text style={styles.date}>{dateIdentified}</Text>
+            <Text style={styles.date}>{formatDate(dateIdentified, locale)}</Text>
           ) : null}
         </View>
       </View>
@@ -72,6 +116,13 @@ const styles = StyleSheet.create({
     height: 140,
     backgroundColor: Colors.lightMintBg,
   },
+  placeholder: {
+    width: '100%',
+    height: 140,
+    backgroundColor: Colors.lightMintBg,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   content: {
     padding: 12,
     gap: 4,
@@ -85,6 +136,19 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontStyle: 'italic',
     color: Colors.textMuted,
+  },
+  diagnosisBadge: {
+    alignSelf: 'flex-start',
+    backgroundColor: '#FEF3C7',
+    borderRadius: 6,
+    paddingHorizontal: 7,
+    paddingVertical: 2,
+    marginTop: 2,
+  },
+  diagnosisText: {
+    fontSize: 11,
+    color: '#B45309',
+    fontWeight: '600',
   },
   footer: {
     flexDirection: 'row',

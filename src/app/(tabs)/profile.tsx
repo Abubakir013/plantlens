@@ -52,6 +52,7 @@ function StatCard({
   iconBg,
   iconColor,
   accentColor,
+  multiline = false,
 }: {
   Icon: React.ComponentType<{ size?: number; color?: string }>;
   value: string;
@@ -59,13 +60,21 @@ function StatCard({
   iconBg: string;
   iconColor: string;
   accentColor: string;
+  multiline?: boolean;
 }) {
   return (
     <View style={[styles.statCard, { borderTopColor: accentColor }]}>
       <View style={[styles.statIconCircle, { backgroundColor: iconBg }]}>
         <Icon size={18} color={iconColor} />
       </View>
-      <Text style={styles.statValue}>{value}</Text>
+      <Text
+        style={styles.statValue}
+        numberOfLines={multiline ? 2 : 1}
+        adjustsFontSizeToFit={multiline}
+        minimumFontScale={0.6}
+      >
+        {value}
+      </Text>
       <Text style={styles.statLabel}>{label}</Text>
     </View>
   );
@@ -175,11 +184,12 @@ export default function ProfileScreen() {
             />
             <StatCard
               Icon={Flower}
-              value={rarest.split(' ')[0]}
+              value={rarest}
               label={t('profile.rarestFind')}
               iconBg="rgba(45, 106, 79, 0.12)"
               iconColor={Colors.forestMid}
               accentColor={Colors.forestMid}
+              multiline
             />
           </View>
         </Animated.View>
@@ -365,6 +375,7 @@ const styles = StyleSheet.create({
     color: Colors.textPrimary,
     fontFamily: 'Inter_700Bold',
     letterSpacing: -0.5,
+    textAlign: 'center',
   },
   statLabel: {
     fontSize: 11.5,

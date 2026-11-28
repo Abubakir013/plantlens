@@ -17,6 +17,8 @@ import Svg, { Circle, Path } from 'react-native-svg';
 
 import { Droplet, Skull, Sparkles, Sun, Thermometer } from 'lucide-react-native';
 
+import * as FileSystem from 'expo-file-system/legacy';
+
 import { FloralDivider } from '@/components/FloralDivider';
 import { GreenButton } from '@/components/GreenButton';
 import { InfoChip } from '@/components/InfoChip';
@@ -27,6 +29,15 @@ import { useLocale } from '@/hooks/useLocale';
 import { snapshotCachedGuides } from '@/hooks/usePlantGuide';
 import { updateStreak } from '@/hooks/useStreak';
 import { plantResultStore } from '@/stores/plantResultStore';
+
+async function copyPhotoToPermanent(srcUri: string): Promise<string> {
+  const dir = `${FileSystem.documentDirectory}plantlens/`;
+  await FileSystem.makeDirectoryAsync(dir, { intermediates: true });
+  const ext = srcUri.split('?')[0].split('.').pop() ?? 'jpg';
+  const dest = `${dir}${Date.now()}_${Math.random().toString(36).slice(2)}.${ext}`;
+  await FileSystem.copyAsync({ from: srcUri, to: dest });
+  return dest;
+}
 
 function LeafAccent() {
   return (
@@ -125,16 +136,13 @@ export default function ResultScreen() {
 
   const handleSave = async () => {
     if (saved || alreadySaved) return;
+    const permanentUri = await copyPhotoToPermanent(imageUri).catch(() => imageUri);
     const plant = {
       id: `${Date.now()}-${Math.random().toString(36).slice(2)}`,
       name: result.name,
       scientificName: result.scientificName,
-      imageUri,
-      dateIdentified: new Date().toLocaleDateString('en-US', {
-        month: 'short',
-        day: 'numeric',
-        year: 'numeric',
-      }),
+      imageUri: permanentUri,
+      dateIdentified: new Date().toISOString(),
       confidence: result.confidence,
       watering: result.watering,
       light: result.light,

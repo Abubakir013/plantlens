@@ -1,8 +1,15 @@
 import React, { createContext, useState, useEffect, useCallback } from 'react';
-import { I18nManager } from 'react-native';
+import { DevSettings, I18nManager } from 'react-native';
 import * as Localization from 'expo-localization';
+import * as Updates from 'expo-updates';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { translations, RTL_CODES, fallback, TranslationSchema } from '@/i18n/i18n';
+
+function reloadApp() {
+  Updates.reloadAsync().catch(() => {
+    if (__DEV__) DevSettings.reload();
+  });
+}
 
 const LOCALE_KEY = 'plantlens_locale';
 
@@ -84,7 +91,9 @@ export function LocaleProvider({ children }: { children: React.ReactNode }) {
     setLocaleState(code);
     const shouldBeRTL = RTL_CODES.has(code);
     if (I18nManager.isRTL !== shouldBeRTL) {
+      I18nManager.allowRTL(shouldBeRTL);
       I18nManager.forceRTL(shouldBeRTL);
+      reloadApp();
     }
   }, []);
 

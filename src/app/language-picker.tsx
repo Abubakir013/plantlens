@@ -7,7 +7,6 @@ import {
   TextInput,
   StyleSheet,
   SafeAreaView,
-  Alert,
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { LANGUAGES } from '@/constants/languages';
@@ -36,15 +35,10 @@ export default function LanguagePickerScreen() {
     const wasRTL = RTL_CODES.has(locale);
     const willBeRTL = RTL_CODES.has(code);
     await setLocale(code);
-    if (wasRTL !== willBeRTL) {
-      Alert.alert(
-        t('languagePicker.restartTitle'),
-        t('languagePicker.restartText'),
-        [{ text: t('common.ok'), onPress: () => router.back() }]
-      );
-    } else {
+    if (wasRTL === willBeRTL) {
       router.back();
     }
+    // RTL direction changed → applyLocale triggers reloadApp() automatically
   };
 
   return (

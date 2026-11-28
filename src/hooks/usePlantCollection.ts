@@ -7,6 +7,8 @@ export interface SavedPlant {
   id: string;
   name: string;
   scientificName: string;
+  /** Disease/issue name when saved from a diagnosis result. */
+  diagnosisName?: string;
   imageUri: string;
   dateIdentified: string;
   confidence: number;
