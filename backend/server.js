@@ -18,6 +18,50 @@ try {
 
 const http = require('http');
 const https = require('https');
+const fs = require('fs');
+const path = require('path');
+
+const PUBLIC_DIR = path.join(__dirname, 'public');
+
+const MIME = {
+  '.html': 'text/html; charset=utf-8',
+  '.css':  'text/css; charset=utf-8',
+  '.js':   'application/javascript; charset=utf-8',
+  '.json': 'application/json',
+  '.png':  'image/png',
+  '.webp': 'image/webp',
+  '.svg':  'image/svg+xml',
+  '.ico':  'image/x-icon',
+};
+
+function serveStatic(req, res) {
+  // "/" → index.html; everything else mapped directly into public/
+  const urlPath = req.url === '/' ? '/index.html' : req.url.split('?')[0];
+  const resolved = path.resolve(PUBLIC_DIR, '.' + urlPath);
+
+  // Path-traversal guard: resolved path must stay inside PUBLIC_DIR
+  if (!resolved.startsWith(PUBLIC_DIR + path.sep) && resolved !== PUBLIC_DIR) {
+    res.writeHead(403, { 'Content-Type': 'text/plain' });
+    return res.end('Forbidden');
+  }
+
+  fs.readFile(resolved, (err, data) => {
+    if (err) {
+      res.writeHead(404, { 'Content-Type': 'text/plain' });
+      return res.end('Not found');
+    }
+    const ext = path.extname(resolved).toLowerCase();
+    const mime = MIME[ext] ?? 'application/octet-stream';
+    const isImage = /^\.(png|webp|svg|ico)$/.test(ext);
+    const headers = {
+      'Content-Type': mime,
+      'Content-Length': data.length,
+    };
+    if (isImage) headers['Cache-Control'] = 'public, max-age=86400';
+    res.writeHead(200, headers);
+    res.end(data);
+  });
+}
 
 const PORT = parseInt(process.env.PORT ?? '3000', 10);
 const API_KEY =
@@ -511,6 +555,8 @@ const server = http.createServer(async (req, res) => {
   if (req.method === 'POST' && req.url === '/identify') return handleIdentify(req, res);
   if (req.method === 'POST' && req.url === '/guide') return handleGuide(req, res);
   if (req.method === 'POST' && req.url === '/diagnose') return handleDiagnose(req, res);
+  // Static marketing site — serves "/" (index.html) and assets in public/
+  if (req.method === 'GET') return serveStatic(req, res);
   send(res, 404, { error: 'Not found' });
 });
 
