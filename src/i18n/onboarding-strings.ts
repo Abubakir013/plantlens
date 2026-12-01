@@ -106,6 +106,14 @@ export interface OStr {
   rv_sol_default: string; rv_sol_default_desc: string;
   rv_cta: string;
 
+  // Plan Building loading screen
+  plan_s1: string;
+  plan_s2: string;
+  plan_s3: string;
+  plan_s3_n: string;
+  plan_s4: string;
+  plan_s5: string;
+
   // PW: Paywall
   pw_skip: string;
   pw_title: string; pw_sub: string;
@@ -297,6 +305,13 @@ const en: OStr = {
   rv_sol_default: 'Full AI Care System',
   rv_sol_default_desc: 'Continuous monitoring and expert guidance for every plant.',
   rv_cta: 'Start My Free Trial →',
+
+  plan_s1: 'Analyzing your answers',
+  plan_s2: 'Matching care tips to your experience',
+  plan_s3: 'Preparing your personalized plant guides',
+  plan_s3_n: 'Preparing guides for your {{n}} plants',
+  plan_s4: 'Setting up your plant collection',
+  plan_s5: 'Your plan is ready',
 
   pw_skip: 'Maybe later',
   pw_title: 'Unlock Plantify Premium',
@@ -503,6 +518,13 @@ const ru: OStr = {
   rv_sol_default: 'Полная ИИ-система ухода',
   rv_sol_default_desc: 'Постоянный мониторинг и экспертные советы для каждого растения.',
   rv_cta: 'Начать бесплатный период →',
+
+  plan_s1: 'Анализируем ваши ответы',
+  plan_s2: 'Подбираем советы по уходу для вашего уровня',
+  plan_s3: 'Готовим персональные руководства',
+  plan_s3_n: 'Готовим руководства для ваших {{n}} растений',
+  plan_s4: 'Настраиваем вашу коллекцию растений',
+  plan_s5: 'Ваш план готов',
 
   pw_skip: 'Позже',
   pw_title: 'Открыть Plantify Premium',

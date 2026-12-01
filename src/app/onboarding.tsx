@@ -3,6 +3,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import React, { useCallback, useEffect, useState } from 'react';
 import {
+  AccessibilityInfo,
   Dimensions,
   Image,
   KeyboardAvoidingView,
@@ -591,6 +592,288 @@ function A7_Complete({ t, data, onNext }: { t: TFn; data: OData; onNext: () => v
   );
 }
 
+// ─── Plan Building Screen (replaces steps 10–16) ─────────────────────────────
+
+const VISUAL_SIZE = 280;
+const SCAN_RANGE  = VISUAL_SIZE - 20; // 260 px sweep range
+const BRACKET_L   = 24;
+const BRACKET_I   = 16;
+
+const DOT_POS = [
+  { x: 110, y: 70  },
+  { x: 170, y: 90  },
+  { x: 190, y: 140 },
+  { x: 160, y: 190 },
+  { x: 110, y: 200 },
+  { x: 75,  y: 155 },
+  { x: 95,  y: 110 },
+];
+
+function dotDelay(y: number) { return Math.round((y / SCAN_RANGE) * 1800); }
+
+function MiniSpinner() {
+  const rot = useSharedValue(0);
+  useEffect(() => {
+    rot.value = withRepeat(withTiming(360, { duration: 1000, easing: Easing.linear }), -1, false);
+  }, []);
+  const spinStyle = useAnimatedStyle(() => ({ transform: [{ rotate: `${rot.value}deg` }] }));
+  const r = 7; const circ = 2 * Math.PI * r;
+  return (
+    <Animated.View style={spinStyle}>
+      <Svg width={18} height={18} viewBox="0 0 18 18">
+        <Circle cx={9} cy={9} r={r} stroke={OB.sageLight} strokeWidth={2} fill="none" />
+        <Circle cx={9} cy={9} r={r} stroke={OB.forest} strokeWidth={2} fill="none"
+          strokeDasharray={`${circ * 0.75} ${circ * 0.25}`} strokeLinecap="round" />
+      </Svg>
+    </Animated.View>
+  );
+}
+
+function PlanStep({ label, state }: { label: string; state: 'pending' | 'active' | 'done' }) {
+  const doneScale = useSharedValue(0);
+  const doneOp    = useSharedValue(0);
+  useEffect(() => {
+    if (state === 'done') {
+      doneOp.value    = withTiming(1, { duration: 220 });
+      doneScale.value = withSequence(withSpring(1.25, { damping: 7 }), withSpring(1, { damping: 10 }));
+    }
+  }, [state]);
+  const doneStyle = useAnimatedStyle(() => ({ opacity: doneOp.value, transform: [{ scale: doneScale.value }] }));
+  return (
+    <View style={pbSS.stepRow}>
+      <View style={pbSS.stepIcon}>
+        {state === 'active'  && <MiniSpinner />}
+        {state === 'pending' && <View style={pbSS.stepDot} />}
+        {state === 'done' && (
+          <Animated.View style={[{ position: 'absolute' }, doneStyle]}>
+            <Svg width={22} height={22} viewBox="0 0 22 22">
+              <Circle cx={11} cy={11} r={10} fill={OB.forest} />
+              <Path d="M 6 11.5 L 9.5 15 L 16 8" stroke="#FFF" strokeWidth={2.2}
+                fill="none" strokeLinecap="round" strokeLinejoin="round" />
+            </Svg>
+          </Animated.View>
+        )}
+      </View>
+      <Text style={[pbSS.stepLabel, state === 'pending' && { opacity: 0.3 }, state === 'done' && { opacity: 0.65 }]}>
+        {label}
+      </Text>
+    </View>
+  );
+}
+
+function PlanBuilding({ t, data, onNext, reduceMotion }: {
+  t: TFn; data: OData; onNext: () => void; reduceMotion: boolean;
+}) {
+  const [activeStep, setActiveStep] = useState(0);
+  const [doneSteps,  setDoneSteps]  = useState<number[]>([]);
+
+  // Shared animation values
+  const flowerScale  = useSharedValue(1);
+  const scanY        = useSharedValue(0);
+  const scanOp       = useSharedValue(1);
+  const bracketAnim  = useSharedValue(1);
+  const progW        = useSharedValue(0);
+  const checkOp      = useSharedValue(0);
+  const checkScale   = useSharedValue(0);
+
+  // 7 dot opacity values (must be top-level hooks)
+  const d0 = useSharedValue(0); const d1 = useSharedValue(0);
+  const d2 = useSharedValue(0); const d3 = useSharedValue(0);
+  const d4 = useSharedValue(0); const d5 = useSharedValue(0);
+  const d6 = useSharedValue(0);
+
+  const ds0 = useAnimatedStyle(() => ({ opacity: d0.value }));
+  const ds1 = useAnimatedStyle(() => ({ opacity: d1.value }));
+  const ds2 = useAnimatedStyle(() => ({ opacity: d2.value }));
+  const ds3 = useAnimatedStyle(() => ({ opacity: d3.value }));
+  const ds4 = useAnimatedStyle(() => ({ opacity: d4.value }));
+  const ds5 = useAnimatedStyle(() => ({ opacity: d5.value }));
+  const ds6 = useAnimatedStyle(() => ({ opacity: d6.value }));
+  const dotStyles = [ds0, ds1, ds2, ds3, ds4, ds5, ds6];
+  const dots       = [d0,  d1,  d2,  d3,  d4,  d5,  d6];
+
+  const plantCountNum: Record<string, string> = { few: '1–5', many: '6–20', lots: '20+' };
+  const n = plantCountNum[data.plantCount] ?? '';
+  const steps = [
+    t('plan_s1'),
+    t('plan_s2'),
+    n ? t('plan_s3_n', { n }) : t('plan_s3'),
+    t('plan_s4'),
+    t('plan_s5'),
+  ];
+
+  useEffect(() => {
+    if (!reduceMotion) {
+      // Flower breathing: scale 1 → 1.04 → 1, 3 s loop
+      flowerScale.value = withRepeat(
+        withSequence(
+          withTiming(1.04, { duration: 1500, easing: Easing.inOut(Easing.sin) }),
+          withTiming(1.0,  { duration: 1500, easing: Easing.inOut(Easing.sin) }),
+        ), -1, false,
+      );
+
+      // Scan line sweeps top→bottom 1.8 s per pass
+      scanY.value = withRepeat(
+        withSequence(
+          withTiming(SCAN_RANGE, { duration: 1800, easing: Easing.linear }),
+          withTiming(0,          { duration: 1800, easing: Easing.linear }),
+        ), -1, false,
+      );
+
+      // Bracket pulse
+      bracketAnim.value = withRepeat(
+        withSequence(
+          withTiming(0.97, { duration: 1200, easing: Easing.inOut(Easing.sin) }),
+          withTiming(1.0,  { duration: 1200, easing: Easing.inOut(Easing.sin) }),
+        ), -1, false,
+      );
+
+      // Detection dots appear as scan line passes (first sweep timing)
+      DOT_POS.forEach((pos, i) => {
+        dots[i].value = withDelay(dotDelay(pos.y), withSequence(
+          withTiming(1, { duration: 150 }),
+          withTiming(1, { duration: 450 }),
+          withTiming(0, { duration: 300 }),
+        ));
+      });
+    }
+
+    // Progress bar fills over 4.6 s
+    progW.value = withTiming(1, { duration: 4600, easing: Easing.out(Easing.quad) });
+
+    // Checklist step timers
+    const t0 = setTimeout(() => { setDoneSteps([0]);          setActiveStep(1); }, 800);
+    const t1 = setTimeout(() => { setDoneSteps([0,1]);        setActiveStep(2); }, 1600);
+    const t2 = setTimeout(() => { setDoneSteps([0,1,2]);      setActiveStep(3); }, 2600);
+    const t3 = setTimeout(() => { setDoneSteps([0,1,2,3]);    setActiveStep(4); }, 3600);
+    const t4 = setTimeout(() => {
+      setDoneSteps([0,1,2,3,4]);
+      if (!reduceMotion) {
+        scanOp.value      = withTiming(0, { duration: 300 });
+        bracketAnim.value = withSpring(0.88, { damping: 14 });
+        checkOp.value     = withDelay(200, withTiming(1, { duration: 350 }));
+        checkScale.value  = withDelay(200, withSequence(
+          withSpring(1.18, { damping: 7 }),
+          withSpring(1.0,  { damping: 12 }),
+        ));
+      }
+    }, 4400);
+    const t5 = setTimeout(onNext, 5100);
+
+    return () => { [t0,t1,t2,t3,t4,t5].forEach(clearTimeout); };
+  }, []);
+
+  const flowerStyle  = useAnimatedStyle(() => ({ transform: [{ scale: flowerScale.value }] }));
+  const scanLineStyle = useAnimatedStyle(() => ({
+    opacity: scanOp.value,
+    transform: [{ translateY: scanY.value }],
+  }));
+  const bracketStyle = useAnimatedStyle(() => ({ transform: [{ scale: bracketAnim.value }] }));
+  const progStyle    = useAnimatedStyle(() => ({ width: `${progW.value * 100}%` as any }));
+  const checkStyle   = useAnimatedStyle(() => ({
+    opacity: checkOp.value,
+    transform: [{ scale: checkScale.value }],
+  }));
+
+  return (
+    <View style={pbSS.wrap}>
+      {/* ── Visual ── */}
+      <View style={pbSS.visual}>
+        {/* Soft pink radial glow */}
+        <View style={pbSS.glow} />
+
+        {/* Flower image — breathing */}
+        <Animated.View style={flowerStyle}>
+          <Image
+            source={require('../../../assets/images/flower-lily-pink.png')}
+            style={pbSS.flowerImg}
+            resizeMode="contain"
+          />
+        </Animated.View>
+
+        {/* Scan line with glow trail */}
+        {!reduceMotion && (
+          <Animated.View style={[pbSS.scanLineWrap, scanLineStyle]}>
+            <LinearGradient
+              colors={[
+                'rgba(82,183,136,0)',
+                'rgba(82,183,136,0.45)',
+                'rgba(82,183,136,1)',
+                'rgba(82,183,136,0.45)',
+                'rgba(82,183,136,0)',
+              ]}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 0, y: 1 }}
+              style={{ flex: 1, borderRadius: 1 }}
+            />
+          </Animated.View>
+        )}
+
+        {/* Detection dots */}
+        {!reduceMotion && DOT_POS.map((pos, i) => (
+          <Animated.View
+            key={i}
+            style={[pbSS.dot, { left: pos.x - 4, top: pos.y - 4 }, dotStyles[i]]}
+          />
+        ))}
+
+        {/* Scanner corner brackets */}
+        <Animated.View style={[pbSS.bracketContainer, bracketStyle]}>
+          <Svg width={VISUAL_SIZE} height={VISUAL_SIZE} style={{ position: 'absolute' }}>
+            {/* Top-left */}
+            <Path
+              d={`M ${BRACKET_I} ${BRACKET_I+BRACKET_L} L ${BRACKET_I} ${BRACKET_I} L ${BRACKET_I+BRACKET_L} ${BRACKET_I}`}
+              stroke={OB.forestMid} strokeWidth={3} fill="none" strokeLinecap="round" strokeLinejoin="round"
+            />
+            {/* Top-right */}
+            <Path
+              d={`M ${VISUAL_SIZE-BRACKET_I-BRACKET_L} ${BRACKET_I} L ${VISUAL_SIZE-BRACKET_I} ${BRACKET_I} L ${VISUAL_SIZE-BRACKET_I} ${BRACKET_I+BRACKET_L}`}
+              stroke={OB.forestMid} strokeWidth={3} fill="none" strokeLinecap="round" strokeLinejoin="round"
+            />
+            {/* Bottom-left */}
+            <Path
+              d={`M ${BRACKET_I} ${VISUAL_SIZE-BRACKET_I-BRACKET_L} L ${BRACKET_I} ${VISUAL_SIZE-BRACKET_I} L ${BRACKET_I+BRACKET_L} ${VISUAL_SIZE-BRACKET_I}`}
+              stroke={OB.forestMid} strokeWidth={3} fill="none" strokeLinecap="round" strokeLinejoin="round"
+            />
+            {/* Bottom-right */}
+            <Path
+              d={`M ${VISUAL_SIZE-BRACKET_I-BRACKET_L} ${VISUAL_SIZE-BRACKET_I} L ${VISUAL_SIZE-BRACKET_I} ${VISUAL_SIZE-BRACKET_I} L ${VISUAL_SIZE-BRACKET_I} ${VISUAL_SIZE-BRACKET_I-BRACKET_L}`}
+              stroke={OB.forestMid} strokeWidth={3} fill="none" strokeLinecap="round" strokeLinejoin="round"
+            />
+          </Svg>
+        </Animated.View>
+
+        {/* Success checkmark badge */}
+        {!reduceMotion && (
+          <Animated.View style={[pbSS.successBadge, checkStyle]}>
+            <Svg width={76} height={76} viewBox="0 0 76 76">
+              <Circle cx={38} cy={38} r={36} fill={OB.forest} />
+              <Path d="M 20 38 L 32 50 L 56 26" stroke="#FFF" strokeWidth={5}
+                fill="none" strokeLinecap="round" strokeLinejoin="round" />
+            </Svg>
+          </Animated.View>
+        )}
+      </View>
+
+      {/* ── Checklist ── */}
+      <View style={pbSS.checklist}>
+        {steps.map((label, i) => (
+          <PlanStep
+            key={i}
+            label={label}
+            state={doneSteps.includes(i) ? 'done' : activeStep === i ? 'active' : 'pending'}
+          />
+        ))}
+      </View>
+
+      {/* ── Progress bar ── */}
+      <View style={pbSS.progressTrack}>
+        <Animated.View style={[pbSS.progressFill, progStyle]} />
+      </View>
+    </View>
+  );
+}
+
 // ─── Screens 18–23: Data & Statistics ────────────────────────────────────────
 
 function D0_BarChart({ t, onNext, step }: { t: TFn; onNext: () => void; step: number }) {
@@ -929,7 +1212,12 @@ export default function OnboardingScreen() {
 
   const [step, setStep] = useState(0);
   const [data, setData] = useState<OData>(DEFAULT);
+  const [reduceMotion, setReduceMotion] = useState(false);
   const opacity = useSharedValue(1);
+
+  useEffect(() => {
+    AccessibilityInfo.isReduceMotionEnabled().then(setReduceMotion).catch(() => {});
+  }, []);
 
   const changeStep = useCallback((next: number) => {
     opacity.value = withTiming(0, { duration: 180 }, () => {
@@ -949,9 +1237,11 @@ export default function OnboardingScreen() {
   const goNext = useCallback(() => {
     let next = step + 1;
     if (!PAYMENTS_ENABLED) {
-      if (next === 20) next = 21; // skip price-comparison screen
-      if (next === 28) { finish(); return; } // skip paywall → finish directly
+      if (next === 20) next = 21;
+      if (next === 28) { finish(); return; }
     }
+    // PlanBuilding at step 10 calls goNext once; skip old individual steps 11-16 → go to 17
+    if (next >= 11 && next <= 16) next = 17;
     if (next < TOTAL) changeStep(next);
   }, [step, changeStep, finish]);
 
@@ -973,14 +1263,11 @@ export default function OnboardingScreen() {
     }));
   }, []);
 
-  // Auto-advance analysis screens — runs in the parent so it reliably re-fires
-  // on every step change rather than relying on child component mount/unmount.
+  // Safety fallback: steps 11-16 are normally never reached (PlanBuilding at step 10
+  // calls goNext which jumps to 17). If somehow they are reached, skip through quickly.
   useEffect(() => {
-    if (step < 10 || step > 16) return;
-    const durations: Record<number, number> = {
-      10: 2000, 11: 2200, 12: 2200, 13: 2200, 14: 2200, 15: 2200, 16: 2200,
-    };
-    const timer = setTimeout(() => changeStep(step + 1), durations[step]);
+    if (step < 11 || step > 16) return;
+    const timer = setTimeout(() => changeStep(step + 1), 50);
     return () => clearTimeout(timer);
   }, [step]);
 
@@ -1087,14 +1374,18 @@ export default function OnboardingScreen() {
         />
       );
 
-      // Analysis — auto-advance (timer lives in parent useEffect above)
-      case 10: return <AnalysisAutoStep key={10} title={t('a0_title')} sub={t('a0_sub')} duration={2000} />;
-      case 11: return <AnalysisAutoStep key={11} title={t('a1_title')} sub={t('a1_sub')} duration={2200} />;
-      case 12: return <AnalysisAutoStep key={12} title={t('a2_title')} sub={t('a2_sub')} duration={2200} />;
-      case 13: return <AnalysisAutoStep key={13} title={t('a3_title')} sub={t('a3_sub')} duration={2200} />;
-      case 14: return <AnalysisAutoStep key={14} title={t('a4_title')} sub={t('a4_sub')} duration={2200} />;
-      case 15: return <AnalysisAutoStep key={15} title={t('a5_title')} sub={t('a5_sub')} duration={2200} />;
-      case 16: return <AnalysisAutoStep key={16} title={t('a6_title')} sub={t('a6_sub')} duration={2200} />;
+      // Plan Building (replaces old individual analysis loading steps)
+      case 10:
+      case 11: case 12: case 13: case 14: case 15: case 16:
+        return (
+          <PlanBuilding
+            key="plan-building"
+            t={t}
+            data={data}
+            onNext={goNext}
+            reduceMotion={reduceMotion}
+          />
+        );
       case 17: return <A7_Complete t={t} data={data} onNext={goNext} />;
 
       // Data / Statistics
@@ -1334,5 +1625,115 @@ const ss = StyleSheet.create({
   pwHeroImg: {
     width: SW - 48,
     height: 200,
+  },
+});
+
+// ─── Plan Building StyleSheet ─────────────────────────────────────────────────
+
+const pbSS = StyleSheet.create({
+  wrap: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'flex-start',
+    paddingTop: 20,
+    paddingHorizontal: 24,
+    paddingBottom: 24,
+  },
+  visual: {
+    width: VISUAL_SIZE,
+    height: VISUAL_SIZE,
+    alignItems: 'center',
+    justifyContent: 'center',
+    overflow: 'hidden',
+  },
+  glow: {
+    position: 'absolute',
+    width: 180,
+    height: 180,
+    borderRadius: 90,
+    backgroundColor: 'rgba(255, 182, 193, 0.28)',
+    shadowColor: '#FF69B4',
+    shadowRadius: 32,
+    shadowOpacity: 0.5,
+    shadowOffset: { width: 0, height: 0 },
+  },
+  flowerImg: {
+    width: 220,
+    height: 220,
+  },
+  scanLineWrap: {
+    position: 'absolute',
+    left: 8,
+    right: 8,
+    top: 0,
+    height: 24,
+    zIndex: 10,
+  },
+  dot: {
+    position: 'absolute',
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: OB.sageMid,
+    shadowColor: OB.sage,
+    shadowRadius: 5,
+    shadowOpacity: 0.9,
+    shadowOffset: { width: 0, height: 0 },
+  },
+  bracketContainer: {
+    position: 'absolute',
+    width: VISUAL_SIZE,
+    height: VISUAL_SIZE,
+  },
+  successBadge: {
+    position: 'absolute',
+    shadowColor: OB.forest,
+    shadowRadius: 18,
+    shadowOpacity: 0.35,
+    shadowOffset: { width: 0, height: 4 },
+  },
+  checklist: {
+    width: SW - 48,
+    marginTop: 20,
+  },
+  stepRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    paddingVertical: 5,
+    minHeight: 32,
+  },
+  stepIcon: {
+    width: 22,
+    height: 22,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  stepDot: {
+    width: 14,
+    height: 14,
+    borderRadius: 7,
+    borderWidth: 1.5,
+    borderColor: OB.border,
+  },
+  stepLabel: {
+    flex: 1,
+    fontSize: 14,
+    color: OB.textDark,
+    fontWeight: '500',
+    lineHeight: 20,
+  },
+  progressTrack: {
+    width: SW - 48,
+    height: 3,
+    backgroundColor: OB.sageLight,
+    borderRadius: 2,
+    overflow: 'hidden',
+    marginTop: 14,
+  },
+  progressFill: {
+    height: '100%',
+    backgroundColor: OB.forest,
+    borderRadius: 2,
   },
 });
