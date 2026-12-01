@@ -35,31 +35,51 @@ const MIME = {
 };
 
 function serveStatic(req, res) {
-  // "/" → index.html; everything else mapped directly into public/
-  const urlPath = req.url === '/' ? '/index.html' : req.url.split('?')[0];
-  const resolved = path.resolve(PUBLIC_DIR, '.' + urlPath);
+  // Strip query string with URL parser; decode percent-encoding
+  let pathname;
+  try {
+    pathname = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+  } catch {
+    res.writeHead(400, { 'Content-Type': 'text/plain' });
+    return res.end('Bad request');
+  }
+
+  // "/" or trailing slash → resolve to index.html in that directory
+  const filePath = (pathname === '/' || pathname.endsWith('/'))
+    ? pathname + 'index.html'
+    : pathname;
+
+  const resolved = path.resolve(PUBLIC_DIR, '.' + filePath);
 
   // Path-traversal guard: resolved path must stay inside PUBLIC_DIR
-  if (!resolved.startsWith(PUBLIC_DIR + path.sep) && resolved !== PUBLIC_DIR) {
+  if (!resolved.startsWith(PUBLIC_DIR + path.sep)) {
     res.writeHead(403, { 'Content-Type': 'text/plain' });
     return res.end('Forbidden');
   }
 
-  fs.readFile(resolved, (err, data) => {
-    if (err) {
-      res.writeHead(404, { 'Content-Type': 'text/plain' });
-      return res.end('Not found');
-    }
-    const ext = path.extname(resolved).toLowerCase();
-    const mime = MIME[ext] ?? 'application/octet-stream';
-    const isImage = /^\.(png|webp|svg|ico)$/.test(ext);
-    const headers = {
-      'Content-Type': mime,
-      'Content-Length': data.length,
-    };
-    if (isImage) headers['Cache-Control'] = 'public, max-age=86400';
-    res.writeHead(200, headers);
-    res.end(data);
+  // If the resolved path is a directory, serve its index.html
+  fs.stat(resolved, (statErr, stats) => {
+    const target = (!statErr && stats.isDirectory())
+      ? path.join(resolved, 'index.html')
+      : resolved;
+
+    fs.readFile(target, (err, data) => {
+      if (err) {
+        console.log(`[static 404] requested=${pathname} resolved=${target}`);
+        res.writeHead(404, { 'Content-Type': 'text/plain' });
+        return res.end('Not found');
+      }
+      const ext = path.extname(target).toLowerCase();
+      const mime = MIME[ext] ?? 'application/octet-stream';
+      const isImage = /^\.(png|webp|svg|ico)$/.test(ext);
+      const headers = {
+        'Content-Type': mime,
+        'Content-Length': data.length,
+      };
+      if (isImage) headers['Cache-Control'] = 'public, max-age=86400';
+      res.writeHead(200, headers);
+      res.end(data);
+    });
   });
 }
 
