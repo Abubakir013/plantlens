@@ -2,6 +2,22 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useState, useEffect, useCallback } from 'react';
 import type { GuideTopic } from '@/hooks/useClaudeVision';
 import type { PlantGuide } from '@/hooks/usePlantGuide';
+import { toRelativeImagePath } from '@/utils/resolveImageUri';
+
+/** Convert any absolute documentDirectory path to a portable relative path. */
+function migrateUri(uri: string): string {
+  return toRelativeImagePath(uri);
+}
+
+function migratePlants(raw: SavedPlant[]): { data: SavedPlant[]; changed: boolean } {
+  let changed = false;
+  const data = raw.map((p) => {
+    const rel = migrateUri(p.imageUri);
+    if (rel !== p.imageUri) { changed = true; return { ...p, imageUri: rel }; }
+    return p;
+  });
+  return { data, changed };
+}
 
 export interface SavedPlant {
   id: string;
@@ -33,7 +49,10 @@ export function usePlantCollection() {
   useEffect(() => {
     AsyncStorage.getItem(STORAGE_KEY)
       .then((raw) => {
-        if (raw) setPlants(JSON.parse(raw) as SavedPlant[]);
+        if (!raw) return;
+        const { data, changed } = migratePlants(JSON.parse(raw) as SavedPlant[]);
+        setPlants(data);
+        if (changed) AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(data)).catch(console.error);
       })
       .catch(console.error)
       .finally(() => setLoading(false));
@@ -42,7 +61,10 @@ export function usePlantCollection() {
   const reload = useCallback(async () => {
     try {
       const raw = await AsyncStorage.getItem(STORAGE_KEY);
-      setPlants(raw ? (JSON.parse(raw) as SavedPlant[]) : []);
+      if (!raw) { setPlants([]); return; }
+      const { data, changed } = migratePlants(JSON.parse(raw) as SavedPlant[]);
+      setPlants(data);
+      if (changed) await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(data));
     } catch (e) {
       console.error('usePlantCollection reload error:', e);
     }

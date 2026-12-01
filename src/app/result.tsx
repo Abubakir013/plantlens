@@ -34,9 +34,10 @@ async function copyPhotoToPermanent(srcUri: string): Promise<string> {
   const dir = `${FileSystem.documentDirectory}plantlens/`;
   await FileSystem.makeDirectoryAsync(dir, { intermediates: true });
   const ext = srcUri.split('?')[0].split('.').pop() ?? 'jpg';
-  const dest = `${dir}${Date.now()}_${Math.random().toString(36).slice(2)}.${ext}`;
-  await FileSystem.copyAsync({ from: srcUri, to: dest });
-  return dest;
+  const filename = `${Date.now()}_${Math.random().toString(36).slice(2)}.${ext}`;
+  await FileSystem.copyAsync({ from: srcUri, to: `${dir}${filename}` });
+  // Store relative path so it survives iOS container path changes after updates
+  return `plantlens/${filename}`;
 }
 
 function LeafAccent() {

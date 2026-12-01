@@ -1,10 +1,12 @@
-import React, { useState } from 'react';
+import * as FileSystem from 'expo-file-system/legacy';
+import React, { useEffect, useState } from 'react';
 import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
 import { Colors } from '@/constants/colors';
 import { useLocale } from '@/hooks/useLocale';
 import { formatDate } from '@/utils/formatDate';
+import { resolveImageUri } from '@/utils/resolveImageUri';
 import { InfoChip } from './InfoChip';
 
 interface Props {
@@ -21,11 +23,11 @@ interface Props {
 function LeafPlaceholder() {
   return (
     <View style={styles.placeholder}>
-      <Svg width={40} height={40} viewBox="0 0 28 28">
+      <Svg width={64} height={64} viewBox="0 0 28 28">
         <Path
           d="M14 3 C10 5 6 9 6 13 C6 17 9 20 13 21 C13 19 11 15 12 12 C14 16 17 19 20 19 C22 17 23 14 23 11 C23 8 21 5 14 3 Z"
           fill={Colors.primaryGreen}
-          opacity={0.35}
+          opacity={0.7}
         />
         <Path
           d="M13 21 C13.5 17 14.5 13 16 10"
@@ -33,7 +35,7 @@ function LeafPlaceholder() {
           strokeWidth={1.5}
           fill="none"
           strokeLinecap="round"
-          opacity={0.3}
+          opacity={0.6}
         />
       </Svg>
     </View>
@@ -51,7 +53,15 @@ export function PlantCard({
   onLongPress,
 }: Props) {
   const { t, locale } = useLocale();
-  const [imgError, setImgError] = useState(false);
+  const resolved = resolveImageUri(imageUri);
+  const [imgMissing, setImgMissing] = useState(false);
+
+  useEffect(() => {
+    if (!resolved) { setImgMissing(true); return; }
+    FileSystem.getInfoAsync(resolved)
+      .then((info) => { if (!info.exists) setImgMissing(true); })
+      .catch(() => {});
+  }, [resolved]);
 
   return (
     <TouchableOpacity
@@ -60,14 +70,14 @@ export function PlantCard({
       onLongPress={onLongPress}
       activeOpacity={0.87}
     >
-      {imgError ? (
+      {imgMissing ? (
         <LeafPlaceholder />
       ) : (
         <Image
-          source={{ uri: imageUri }}
+          source={{ uri: resolved }}
           style={styles.image}
           resizeMode="cover"
-          onError={() => setImgError(true)}
+          onError={() => setImgMissing(true)}
         />
       )}
       <View style={styles.content}>
@@ -119,7 +129,7 @@ const styles = StyleSheet.create({
   placeholder: {
     width: '100%',
     height: 140,
-    backgroundColor: Colors.lightMintBg,
+    backgroundColor: '#C8EDDA',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -154,6 +164,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    flexWrap: 'wrap',
+    gap: 4,
     marginTop: 6,
   },
   date: {

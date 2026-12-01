@@ -1,6 +1,6 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { router, useLocalSearchParams } from 'expo-router';
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Alert,
   Image,
@@ -16,6 +16,8 @@ import Svg, { Circle, Path } from 'react-native-svg';
 
 import { Droplet, Skull, Sparkles, Sun, Thermometer } from 'lucide-react-native';
 
+import * as FileSystem from 'expo-file-system/legacy';
+
 import { FloralDivider } from '@/components/FloralDivider';
 import { GreenButton } from '@/components/GreenButton';
 import { InfoChip } from '@/components/InfoChip';
@@ -24,6 +26,7 @@ import { Colors } from '@/constants/colors';
 import { usePlantCollection } from '@/hooks/usePlantCollection';
 import { useLocale } from '@/hooks/useLocale';
 import { seedCacheFromSavedPlant } from '@/hooks/usePlantGuide';
+import { resolveImageUri } from '@/utils/resolveImageUri';
 
 function LeafAccent() {
   return (
@@ -84,8 +87,10 @@ export default function PlantDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { plants, loading, deletePlant } = usePlantCollection();
   const { t, locale } = useLocale();
+  const [heroMissing, setHeroMissing] = useState(false);
 
   const plant = plants.find((p) => p.id === id);
+  const heroUri = plant ? resolveImageUri(plant.imageUri) : '';
 
   useEffect(() => {
     console.log('[PlantDetail] loaded id:', id, 'found:', !!plant, 'loading:', loading);
@@ -95,6 +100,13 @@ export default function PlantDetailScreen() {
     if (!plant) return;
     seedCacheFromSavedPlant(plant, locale);
   }, [plant?.id, locale]);
+
+  useEffect(() => {
+    if (!heroUri) return;
+    FileSystem.getInfoAsync(heroUri)
+      .then((info) => { if (!info.exists) setHeroMissing(true); })
+      .catch(() => {});
+  }, [heroUri]);
 
   if (loading) {
     return <View style={styles.safeArea} />;
@@ -149,7 +161,32 @@ export default function PlantDetailScreen() {
       <ScrollView showsVerticalScrollIndicator={false} bounces>
         {/* Hero image */}
         <View style={styles.imageWrapper}>
-          <Image source={{ uri: plant.imageUri }} style={styles.heroImage} resizeMode="cover" />
+          {heroMissing ? (
+            <View style={[styles.heroImage, styles.heroPlaceholder]}>
+              <Svg width={72} height={72} viewBox="0 0 28 28">
+                <Path
+                  d="M14 3 C10 5 6 9 6 13 C6 17 9 20 13 21 C13 19 11 15 12 12 C14 16 17 19 20 19 C22 17 23 14 23 11 C23 8 21 5 14 3 Z"
+                  fill={Colors.primaryGreen}
+                  opacity={0.6}
+                />
+                <Path
+                  d="M13 21 C13.5 17 14.5 13 16 10"
+                  stroke={Colors.darkGreen}
+                  strokeWidth={1.5}
+                  fill="none"
+                  strokeLinecap="round"
+                  opacity={0.5}
+                />
+              </Svg>
+            </View>
+          ) : (
+            <Image
+              source={{ uri: heroUri }}
+              style={styles.heroImage}
+              resizeMode="cover"
+              onError={() => setHeroMissing(true)}
+            />
+          )}
           <LinearGradient
             colors={['transparent', 'rgba(243,246,241,0.97)']}
             style={styles.imageGradient}
@@ -308,6 +345,11 @@ const styles = StyleSheet.create({
   heroImage: {
     width: '100%',
     height: '100%',
+  },
+  heroPlaceholder: {
+    backgroundColor: '#C8EDDA',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   imageGradient: {
     position: 'absolute',
