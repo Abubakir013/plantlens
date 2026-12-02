@@ -41,7 +41,7 @@ import Svg, {
 } from 'react-native-svg';
 import { Bug, Droplet, Leaf, Ruler, Trophy } from 'lucide-react-native';
 
-import { PAYMENTS_ENABLED } from '@/constants/config';
+import { PAYMENTS_ENABLED, PREVIEW_REVIEWS, REAL_REVIEWS } from '@/constants/config';
 import { useLocale } from '@/hooks/useLocale';
 import { getOnboardingT, OStr } from '@/i18n/onboarding-strings';
 
@@ -1270,42 +1270,87 @@ function D5_Risk({ t, onNext, step }: { t: TFn; onNext: () => void; step: number
 
 // ─── Screens 24–26: Trust & Social Proof ─────────────────────────────────────
 
-function TR0_Testimonials({ t, onNext, step }: { t: TFn; onNext: () => void; step: number }) {
-  const reviews = [
-    { name: t('tr0_r1n'), text: t('tr0_r1t'), stars: t('tr0_r1s') },
-    { name: t('tr0_r2n'), text: t('tr0_r2t'), stars: t('tr0_r2s') },
-    { name: t('tr0_r3n'), text: t('tr0_r3t'), stars: t('tr0_r3s') },
-  ];
-  const [idx, setIdx] = useState(0);
-  const op = useSharedValue(1);
-  const goTo = (next: number) => {
-    op.value = withTiming(0, { duration: 200 }, () => {
-      runOnJS(setIdx)(next);
-      op.value = withTiming(1, { duration: 300 });
-    });
-  };
+function TR0_Testimonials({ t, onNext }: { t: TFn; onNext: () => void; step: number }) {
+  const { locale } = useLocale();
+  const [reduceMotion, setReduceMotion] = useState(false);
+
+  const cards: { icon?: string; text: string; author?: string }[] = (() => {
+    if (REAL_REVIEWS.length > 0) return REAL_REVIEWS.slice(0, 2);
+    if (__DEV__) {
+      const src = locale === 'ru'
+        ? [
+            { text: 'Спасла мой 10-летний фикус, который сбрасывал каждый лист. Три недели с PlantLens — и он снова цветёт.', author: 'Эмма Л.' },
+            { text: 'Наконец поняла, почему желтели листья у монстеры. Одно фото — и через пару секунд ясно, что делать.', author: 'Алина К.' },
+          ]
+        : PREVIEW_REVIEWS.slice(0, 2);
+      return src;
+    }
+    return [
+      { icon: '🌿', text: t('tr0_feat1') },
+      { icon: '🩺', text: t('tr0_feat2') },
+    ];
+  })();
+
+  const isFeatureMode = !cards[0]?.author;
+
+  const transY0 = useSharedValue(40); const op0 = useSharedValue(0); const sc0 = useSharedValue(0.4);
+  const transY1 = useSharedValue(40); const op1 = useSharedValue(0); const sc1 = useSharedValue(0.4);
+
   useEffect(() => {
-    const id = setInterval(() => goTo((idx + 1) % reviews.length), 4000);
-    return () => clearInterval(id);
-  }, [idx]);
-  const cardOp = useAnimatedStyle(() => ({ opacity: op.value }));
+    AccessibilityInfo.isReduceMotionEnabled().then(rm => {
+      setReduceMotion(rm);
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
+      if (rm) {
+        transY0.value = 0; op0.value = 1; sc0.value = 1;
+        transY1.value = 0; op1.value = 1; sc1.value = 1;
+        return;
+      }
+      transY0.value = withTiming(0, { duration: 400, easing: Easing.out(Easing.quad) });
+      op0.value     = withTiming(1, { duration: 300 });
+      sc0.value     = withDelay(280, withSpring(1, { damping: 8, stiffness: 180 }));
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+      transY1.value = withDelay(150, withTiming(0, { duration: 400, easing: Easing.out(Easing.quad) }));
+      op1.value     = withDelay(150, withTiming(1, { duration: 300 }));
+      sc1.value     = withDelay(430, withSpring(1, { damping: 8, stiffness: 180 }));
+      setTimeout(() => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {}), 150);
+    });
+  }, []);
+
+  const style0 = useAnimatedStyle(() => ({ opacity: op0.value, transform: [{ translateY: transY0.value }] }));
+  const star0  = useAnimatedStyle(() => ({ transform: [{ scale: sc0.value }] }));
+  const style1 = useAnimatedStyle(() => ({ opacity: op1.value, transform: [{ translateY: transY1.value }] }));
+  const star1  = useAnimatedStyle(() => ({ transform: [{ scale: sc1.value }] }));
+
+  const cardStyles = [style0, style1];
+  const starStyles = [star0,  star1];
+
   return (
     <View style={ss.qCenter}>
-      <QHeader title={t('tr0_title')} />
-      <Animated.View style={[ss.testimonialCard, cardOp]}>
-        <Text style={ss.testimonialStars}>{reviews[idx].stars}</Text>
-        <Text style={ss.testimonialText}>{reviews[idx].text}</Text>
-        <Text style={ss.testimonialName}>— {reviews[idx].name}</Text>
-      </Animated.View>
-      <View style={ss.dotRow}>
-        {reviews.map((_, i) => (
-          <Pressable key={i} onPress={() => goTo(i)}>
-            <View style={[ss.dot, i === idx && ss.dotActive]} />
-          </Pressable>
+      <QHeader title={isFeatureMode ? t('tr0_feat_title') : t('tr0_title')} />
+      <View style={{ gap: 12 }}>
+        {cards.map((card, i) => (
+          <Animated.View key={i} style={[ss.testimonialCard, cardStyles[i]]}>
+            {card.icon ? (
+              <Text style={tr0SS.featureIcon}>{card.icon}</Text>
+            ) : (
+              <Animated.View style={starStyles[i]}>
+                <Text style={tr0SS.stars}>★★★★★</Text>
+              </Animated.View>
+            )}
+            <Text style={ss.testimonialText}>{card.text}</Text>
+            {card.author && <Text style={ss.testimonialName}>— {card.author}</Text>}
+          </Animated.View>
         ))}
       </View>
       <View style={{ height: 24 }} />
-      <BouncyBtn label={t('tr0_cta')} onPress={onNext} style={{ width: SW - 64 }} />
+      <BouncyBtn
+        label={t('tr0_cta')}
+        onPress={() => {
+          Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {});
+          onNext();
+        }}
+        style={{ width: SW - 64 }}
+      />
     </View>
   );
 }
@@ -2007,4 +2052,9 @@ const d0SS = StyleSheet.create({
 const d1SS = StyleSheet.create({
   axisY: { fontSize: 10, color: OB.textMid, marginBottom: 2 },
   note:  { fontSize: 10, color: OB.textMid, textAlign: 'center', paddingHorizontal: 16, marginBottom: 4 },
+});
+
+const tr0SS = StyleSheet.create({
+  stars:       { fontSize: 20, color: '#FFC107', letterSpacing: 2, marginBottom: 10 },
+  featureIcon: { fontSize: 28, marginBottom: 10 },
 });

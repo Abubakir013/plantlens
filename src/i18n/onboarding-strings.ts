@@ -82,11 +82,11 @@ export interface OStr {
   d5_cta: string;
 
   // TR0: Testimonials
-  tr0_title: string;
+  tr0_title: string; tr0_cta: string;
+  tr0_feat_title: string; tr0_feat1: string; tr0_feat2: string;
   tr0_r1n: string; tr0_r1t: string; tr0_r1s: string;
   tr0_r2n: string; tr0_r2t: string; tr0_r2s: string;
   tr0_r3n: string; tr0_r3t: string; tr0_r3s: string;
-  tr0_cta: string;
 
   // TR1: Awards & ratings
   tr1_title: string; tr1_sub: string;
@@ -273,6 +273,10 @@ const en: OStr = {
   d5_cta: 'See How We Fix This →',
 
   tr0_title: 'What Plant Lovers Say',
+  tr0_cta: 'Join them →',
+  tr0_feat_title: 'What PlantLens helps with',
+  tr0_feat1: 'Snap a photo — get the plant\'s name and care basics.',
+  tr0_feat2: 'Yellow leaves or spots? Find the likely cause and what to do.',
   tr0_r1n: 'Emma L.',
   tr0_r1t: '"Saved my 10-year old Ficus that was dropping every leaf. Three weeks with PlantLens and it\'s thriving again."',
   tr0_r1s: '★★★★★',
@@ -282,7 +286,6 @@ const en: OStr = {
   tr0_r3n: 'Sofia R.',
   tr0_r3t: '"I had no idea I was overwatering until PlantLens told me. Complete game-changer for my monstera collection."',
   tr0_r3s: '★★★★★',
-  tr0_cta: 'Join them →',
 
   tr1_title: 'Recognised Worldwide',
   tr1_sub: 'The trust of millions of plant lovers.',
@@ -490,6 +493,10 @@ const ru: OStr = {
   d5_cta: 'Узнать, как это исправить →',
 
   tr0_title: 'Что говорят любители растений',
+  tr0_cta: 'Присоединиться →',
+  tr0_feat_title: 'Чем помогает PlantLens',
+  tr0_feat1: 'Сфотографируйте — и получите название растения и основные советы по уходу.',
+  tr0_feat2: 'Жёлтые листья или пятна? Узнайте вероятную причину и что делать.',
   tr0_r1n: 'Эмма Л.',
   tr0_r1t: '"Спасла мой 10-летний фикус, который сбрасывал каждый лист. Три недели с PlantLens — и он снова цветёт."',
   tr0_r1s: '★★★★★',
@@ -499,7 +506,6 @@ const ru: OStr = {
   tr0_r3n: 'София Р.',
   tr0_r3t: '"Не знала, что переливаю, пока PlantLens не показал. Полная революция для моей коллекции монстер."',
   tr0_r3s: '★★★★★',
-  tr0_cta: 'Присоединиться →',
 
   tr1_title: 'Признание по всему миру',
   tr1_sub: 'Доверие миллионов любителей растений.',
