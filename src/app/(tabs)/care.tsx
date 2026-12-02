@@ -43,7 +43,9 @@ import { formatTime, getAmLabel, getPmLabel, uses12h } from '@/utils/timeFormat'
 
 // ─── Watering Scene ──────────────────────────────────────────────────────────
 
-const ANIM_DURATION_MS = 7200; // animation plays for 7.2s then swaps to static
+// Preload both assets on module load so they are in the memory-disk cache
+ExpoImage.prefetch(require('../../../assets/images/care-scene-final.png') as number);
+ExpoImage.prefetch(require('../../../assets/images/care-watering.webp') as number);
 
 function WateringScene({
   sceneKey,
@@ -54,20 +56,25 @@ function WateringScene({
   reduced?: boolean;
   style?: object;
 }) {
-  const [showStatic, setShowStatic] = useState(reduced);
+  // staticVisible: static PNG is on top (opacity 1); animated webp shown when false
+  const [staticVisible, setStaticVisible] = useState(reduced);
+  // animMounted: keep the animated layer in the tree until static is confirmed visible
+  const [animMounted, setAnimMounted] = useState(!reduced);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
 
   useEffect(() => {
-    // Clear previous timers
     timers.current.forEach(clearTimeout);
     timers.current = [];
 
     if (reduced) {
-      setShowStatic(true);
+      setStaticVisible(true);
+      setAnimMounted(false);
       return;
     }
 
-    setShowStatic(false);
+    // Replay sequence: hide static first, then show animated in the same frame
+    setStaticVisible(false);
+    setAnimMounted(true);
 
     // Haptics in sync with animation
     const t1 = setTimeout(() => {
@@ -76,10 +83,12 @@ function WateringScene({
     const t2 = setTimeout(() => {
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
     }, 5300);
-    // Swap to static frame after animation completes
-    const t3 = setTimeout(() => setShowStatic(true), ANIM_DURATION_MS);
+    // At 6.4s: static PNG becomes visible (already decoded, no blank flash)
+    const t3 = setTimeout(() => setStaticVisible(true), 6400);
+    // 150ms later: unmount animated layer (static is confirmed visible)
+    const t4 = setTimeout(() => setAnimMounted(false), 6550);
 
-    timers.current = [t1, t2, t3];
+    timers.current = [t1, t2, t3, t4];
 
     return () => {
       timers.current.forEach(clearTimeout);
@@ -87,24 +96,29 @@ function WateringScene({
     };
   }, [sceneKey, reduced]);
 
-  if (showStatic) {
-    return (
-      <Image
-        source={require('../../../assets/images/care-scene-final.png')}
-        style={[ss.sceneImg, style as object]}
-        resizeMode="contain"
-      />
-    );
-  }
-
   return (
-    <ExpoImage
-      key={sceneKey}
-      source={require('../../../assets/images/care-watering.webp')}
-      style={[ss.sceneImg, style as object]}
-      contentFit="contain"
-      autoplay
-    />
+    <View style={[ss.sceneBox, style as object]}>
+      {/* Static final frame — always mounted, hidden behind animated until swap */}
+      <ExpoImage
+        source={require('../../../assets/images/care-scene-final.png')}
+        style={[ss.sceneImg, { opacity: staticVisible ? 1 : 0 }]}
+        contentFit="contain"
+        transition={0}
+        cachePolicy="memory-disk"
+      />
+      {/* Animated webp — on top while playing, unmounted after static is visible */}
+      {animMounted && (
+        <ExpoImage
+          key={sceneKey}
+          source={require('../../../assets/images/care-watering.webp')}
+          style={[ss.sceneImg, ss.sceneImgAbsolute]}
+          contentFit="contain"
+          autoplay
+          transition={0}
+          cachePolicy="memory-disk"
+        />
+      )}
+    </View>
   );
 }
 
@@ -1309,10 +1323,19 @@ const ss = StyleSheet.create({
   cardTime: { fontSize: 11, color: Colors.textMuted, fontFamily: 'Inter_400Regular' },
 
   // Watering scene
-  sceneImg: {
+  sceneBox: {
     width: 300,
     height: 260,
     alignSelf: 'center',
+  },
+  sceneImg: {
+    width: 300,
+    height: 260,
+  },
+  sceneImgAbsolute: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
   },
   // Celebration scene in ring area (scaled down, no layout growth)
   celebrationWrap: {
