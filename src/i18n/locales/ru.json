@@ -248,6 +248,8 @@
     "mySchedule": "Моё расписание",
     "hasReminder": "✓ Напоминание установлено",
     "wateredTodayCount": "{done} из {total} полито сегодня",
-    "tomorrow": "Завтра"
+    "tomorrow": "Завтра",
+    "watering": "Полив",
+    "viewAll": "Смотреть все"
   }
 }

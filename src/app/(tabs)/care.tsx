@@ -25,7 +25,6 @@ import { Image as ExpoImage } from 'expo-image';
 import { Asset } from 'expo-asset';
 import { GestureDetector, Gesture } from 'react-native-gesture-handler';
 import { Check, ChevronLeft, ChevronRight, Droplets, Plus } from 'lucide-react-native';
-import { HeaderIconButton } from '@/components/HeaderIconButton';
 import * as Haptics from 'expo-haptics';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 
@@ -133,6 +132,8 @@ function MonthCalendar({
   selectedDate,
   viewMonth,
   locale,
+  doneCount,
+  totalCount,
   onSelectDate,
   onPrevMonth,
   onNextMonth,
@@ -142,6 +143,8 @@ function MonthCalendar({
   selectedDate: Date;
   viewMonth: Date;
   locale: string;
+  doneCount: number;
+  totalCount: number;
   onSelectDate: (d: Date) => void;
   onPrevMonth: () => void;
   onNextMonth: () => void;
@@ -199,8 +202,10 @@ function MonthCalendar({
   };
 
   const monthTitle = (() => {
-    const raw = new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric' }).format(viewMonth);
-    return raw.charAt(0).toUpperCase() + raw.slice(1);
+    const monthStr = new Intl.DateTimeFormat(locale, { month: 'long' }).format(viewMonth);
+    const yearNum = viewMonth.getFullYear();
+    const capitalized = monthStr.charAt(0).toUpperCase() + monthStr.slice(1);
+    return `${capitalized} ${yearNum}`;
   })();
 
   const selD = new Date(selectedDate);
@@ -216,8 +221,12 @@ function MonthCalendar({
             <Text style={ss.calMonthTitle}>{monthTitle}</Text>
           </View>
           <View style={ss.calNavRow}>
-            <HeaderIconButton icon={ChevronLeft} onPress={onPrevMonth} accessibilityLabel="Previous month" />
-            <HeaderIconButton icon={ChevronRight} onPress={onNextMonth} accessibilityLabel="Next month" />
+            <TouchableOpacity style={ss.calNavBtn} onPress={onPrevMonth} activeOpacity={0.7}>
+              <ChevronLeft size={16} color={Colors.darkGreen} strokeWidth={2} />
+            </TouchableOpacity>
+            <TouchableOpacity style={ss.calNavBtn} onPress={onNextMonth} activeOpacity={0.7}>
+              <ChevronRight size={16} color={Colors.darkGreen} strokeWidth={2} />
+            </TouchableOpacity>
           </View>
         </View>
 
@@ -228,43 +237,54 @@ function MonthCalendar({
           ))}
         </View>
 
-        {/* Day grid */}
-        <View style={ss.calGrid}>
-          {cells.map((d, i) => {
-            if (!d) return <View key={i} style={ss.calCell} />;
-            const dc = new Date(d);
-            dc.setHours(0, 0, 0, 0);
-            const isToday = dc.getTime() === today.getTime();
-            const isSelected = dc.getTime() === selD.getTime() && !isToday;
-            const isPast = dc < today && !isToday;
-            const dot = dotColor(d);
-            return (
-              <TouchableOpacity
-                key={i}
-                style={ss.calCell}
-                onPress={() => {
-                  onSelectDate(dc);
-                  Haptics.selectionAsync().catch(() => {});
-                }}
-                activeOpacity={0.7}
-              >
-                <View style={[ss.calDayInner, isToday && ss.calDayToday, isSelected && ss.calDaySelected]}>
-                  <Text style={[
-                    ss.calDayNum,
-                    isToday && ss.calDayNumToday,
-                    isSelected && ss.calDayNumSelected,
-                    isPast && !isToday && ss.calDayNumPast,
-                  ]}>
-                    {d.getDate()}
-                  </Text>
-                </View>
-                {dot === 'done' && <Text style={ss.calDotDone}>✓</Text>}
-                {dot === 'green' && <View style={ss.calDot} />}
-                {dot === 'amber' && <View style={[ss.calDot, ss.calDotAmber]} />}
-              </TouchableOpacity>
-            );
-          })}
-        </View>
+        {/* Day grid — one row per week */}
+        {(() => {
+          const weeks: (Date | null)[][] = [];
+          for (let i = 0; i < cells.length; i += 7) weeks.push(cells.slice(i, i + 7));
+          return weeks.map((week, wi) => (
+            <View key={wi} style={ss.calWeekRowGrid}>
+              {week.map((d, ci) => {
+                if (!d) return <View key={ci} style={ss.calCell} />;
+                const dc = new Date(d); dc.setHours(0, 0, 0, 0);
+                const isToday = dc.getTime() === today.getTime();
+                const isSelected = dc.getTime() === selD.getTime() && !isToday;
+                const isPast = dc < today && !isToday;
+                const dot = dotColor(d);
+                return (
+                  <TouchableOpacity
+                    key={ci}
+                    style={ss.calCell}
+                    onPress={() => { onSelectDate(dc); Haptics.selectionAsync().catch(() => {}); }}
+                    activeOpacity={0.7}
+                  >
+                    <View style={[ss.calDayInner, isToday && ss.calDayToday, isSelected && ss.calDaySelected]}>
+                      <Text style={[
+                        ss.calDayNum,
+                        isToday && ss.calDayNumToday,
+                        isSelected && ss.calDayNumSelected,
+                        isPast && !isToday && ss.calDayNumPast,
+                      ]}>
+                        {d.getDate()}
+                      </Text>
+                    </View>
+                    {dot === 'done' && <Text style={ss.calDotDone}>✓</Text>}
+                    {dot === 'green' && <View style={ss.calDot} />}
+                    {dot === 'amber' && <View style={[ss.calDot, ss.calDotAmber]} />}
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
+          ));
+        })()}
+
+        {/* Watered summary inside card */}
+        {totalCount > 0 && (
+          <Text style={ss.calWateredLine}>
+            {t('care.wateredTodayCount')
+              .replace('{done}', String(doneCount))
+              .replace('{total}', String(totalCount))}
+          </Text>
+        )}
       </View>
     </GestureDetector>
   );
@@ -358,9 +378,9 @@ function TaskCard({
   );
 }
 
-// ─── Upcoming Row ────────────────────────────────────────────────────────────
+// ─── Upcoming Card ───────────────────────────────────────────────────────────
 
-function UpcomingRow({
+function UpcomingCard({
   task,
   plant,
   locale,
@@ -372,28 +392,36 @@ function UpcomingRow({
   t: (k: string, p?: Record<string, unknown>) => string;
 }) {
   const due = nextDueDate(task);
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
+  const today = new Date(); today.setHours(0, 0, 0, 0);
   due.setHours(0, 0, 0, 0);
-  const daysUntil = Math.round((due.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
+  const od = overdueDays(task);
+  const isOverdue = od > 0;
+  const accentColor = isOverdue ? '#E8A33D' : '#3FAE7A';
   const imageUri = plant ? resolveImageUri(plant.imageUri) : null;
+  const [imgError, setImgError] = useState(false);
 
-  const dueLabel =
-    daysUntil === 1
-      ? t('care.in1Day')
-      : t('care.inNDays').replace('{n}', String(daysUntil));
+  const shortDate = new Intl.DateTimeFormat(locale, { weekday: 'short', day: 'numeric', month: 'short' }).format(due);
 
   return (
-    <View style={ss.upcomingRow}>
-      {imageUri ? (
-        <Image source={{ uri: imageUri }} style={ss.upcomingImg} resizeMode="cover" />
+    <View style={ss.upcomingCardNew}>
+      <View style={[ss.upcomingAccent, { backgroundColor: accentColor }]} />
+      {!imgError && imageUri ? (
+        <Image source={{ uri: imageUri }} style={ss.upcomingCardImg} resizeMode="cover" onError={() => setImgError(true)} />
       ) : (
-        <View style={[ss.upcomingImg, ss.plantImgPlaceholder]}>
-          <Text style={{ fontSize: 14 }}>🌿</Text>
+        <View style={[ss.upcomingCardImg, ss.plantImgPlaceholder]}>
+          <Text style={{ fontSize: 16 }}>🌿</Text>
         </View>
       )}
-      <Text style={ss.upcomingName} numberOfLines={1}>{plant?.name ?? '—'}</Text>
-      <Text style={ss.upcomingDue} numberOfLines={1}>{dueLabel} · {formatTime(task.reminderHour, task.reminderMinute, locale)}</Text>
+      <View style={ss.upcomingCardMid}>
+        <Text style={ss.upcomingCardName} numberOfLines={1}>{plant?.name ?? '—'}</Text>
+        <Text style={ss.upcomingCardSub}>
+          {t('care.watering')} · {t('care.everyNDays').replace('{n}', String(task.intervalDays))}
+        </Text>
+      </View>
+      <View style={ss.upcomingCardRight}>
+        <Text style={ss.upcomingCardTime}>{formatTime(task.reminderHour, task.reminderMinute, locale)}</Text>
+        <Text style={ss.upcomingCardDate}>{shortDate}</Text>
+      </View>
     </View>
   );
 }
@@ -747,6 +775,7 @@ export default function CareScreen() {
     return new Date(d.getFullYear(), d.getMonth(), 1);
   });
   const [sheetVisible, setSheetVisible] = useState(false);
+  const [showAllUpcoming, setShowAllUpcoming] = useState(false);
   const [preselectedPlantId, setPreselectedPlantId] = useState<string | undefined>();
   const [undoToast, setUndoToast] = useState<{
     taskId: string;
@@ -797,15 +826,16 @@ export default function CareScreen() {
     });
   })();
 
+  const future30 = new Date(today);
+  future30.setDate(future30.getDate() + 31);
   const upcomingTasks = isViewingToday
     ? tasks.filter((task) => {
         const due = nextDueDate(task);
         due.setHours(0, 0, 0, 0);
-        const future = new Date(today);
-        future.setDate(future.getDate() + 8);
-        return due > today && due < future;
+        return due > today && due < future30;
       })
     : [];
+  const visibleUpcoming = showAllUpcoming ? upcomingTasks : upcomingTasks.slice(0, 3);
 
   const doneCount = tasks.filter((tk) => isWateredToday(tk)).length;
   const totalCount = todayTasks.length;
@@ -907,20 +937,13 @@ export default function CareScreen() {
             selectedDate={selectedDate}
             viewMonth={viewMonth}
             locale={locale}
+            doneCount={doneCount}
+            totalCount={totalCount}
             onSelectDate={setSelectedDate}
             onPrevMonth={handlePrevMonth}
             onNextMonth={handleNextMonth}
             t={t}
           />
-        )}
-
-        {/* Progress summary line */}
-        {tasks.length > 0 && totalCount > 0 && (
-          <Text style={ss.wateredSummary}>
-            {t('care.wateredTodayCount')
-              .replace('{done}', String(doneCount))
-              .replace('{total}', String(totalCount))}
-          </Text>
         )}
 
         {/* All-done celebration (above task list) */}
@@ -954,15 +977,17 @@ export default function CareScreen() {
         {/* Upcoming section */}
         {isViewingToday && upcomingTasks.length > 0 && (
           <View style={ss.section}>
-            <Text style={ss.sectionTitle}>{t('care.upcomingSection')}</Text>
-            <View style={ss.upcomingCard}>
-              {upcomingTasks.map((task, i) => (
-                <View key={task.id}>
-                  {i > 0 && <View style={ss.upcomingDivider} />}
-                  <UpcomingRow task={task} plant={getPlant(task.plantId)} locale={locale} t={t} />
-                </View>
-              ))}
+            <View style={ss.upcomingSectionHeader}>
+              <Text style={ss.sectionTitle}>{t('care.upcomingSection')}</Text>
+              {upcomingTasks.length > 3 && !showAllUpcoming && (
+                <TouchableOpacity onPress={() => setShowAllUpcoming(true)} activeOpacity={0.7}>
+                  <Text style={ss.viewAllText}>{t('care.viewAll')}</Text>
+                </TouchableOpacity>
+              )}
             </View>
+            {visibleUpcoming.map((task) => (
+              <UpcomingCard key={task.id} task={task} plant={getPlant(task.plantId)} locale={locale} t={t} />
+            ))}
           </View>
         )}
 
@@ -1059,11 +1084,9 @@ const ss = StyleSheet.create({
   },
   calHeaderLeft: { flex: 1 },
   calScheduleLabel: {
-    fontSize: 11,
+    fontSize: 13,
     color: Colors.textMuted,
-    fontFamily: 'Inter_600SemiBold',
-    textTransform: 'uppercase',
-    letterSpacing: 0.5,
+    fontFamily: 'Inter_400Regular',
     marginBottom: 2,
   },
   calMonthTitle: {
@@ -1073,8 +1096,19 @@ const ss = StyleSheet.create({
     fontFamily: 'Inter_700Bold',
     letterSpacing: -0.3,
   },
-  calNavRow: { flexDirection: 'row', gap: 4 },
-  calWeekRow: { flexDirection: 'row', marginBottom: 4 },
+  calNavRow: { flexDirection: 'row', gap: 8 },
+  calNavBtn: {
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    backgroundColor: Colors.white,
+    borderWidth: 1,
+    borderColor: '#E6ECE8',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  calWeekRow: { flexDirection: 'row', marginTop: 14, marginBottom: 6 },
+  calWeekRowGrid: { flexDirection: 'row' },
   calWeekLabel: {
     flex: 1,
     textAlign: 'center',
@@ -1083,17 +1117,16 @@ const ss = StyleSheet.create({
     fontFamily: 'Inter_600SemiBold',
     letterSpacing: 0.3,
   },
-  calGrid: { flexDirection: 'row', flexWrap: 'wrap' },
   calCell: {
-    width: `${100 / 7}%` as unknown as number,
-    aspectRatio: 1,
+    flex: 1,
+    height: 40,
     alignItems: 'center',
     justifyContent: 'flex-start',
-    paddingTop: 4,
+    paddingTop: 2,
   },
   calDayInner: {
-    width: 32,
-    height: 32,
+    width: 36,
+    height: 36,
     borderRadius: 10,
     alignItems: 'center',
     justifyContent: 'center',
@@ -1113,10 +1146,10 @@ const ss = StyleSheet.create({
     width: 5,
     height: 5,
     borderRadius: 3,
-    backgroundColor: Colors.primaryGreen,
-    marginTop: 2,
+    backgroundColor: '#3FAE7A',
+    marginTop: 3,
   },
-  calDotAmber: { backgroundColor: '#F59E0B' },
+  calDotAmber: { backgroundColor: '#E8A33D' },
   calDotDone: {
     fontSize: 9,
     color: Colors.primaryGreen,
@@ -1125,14 +1158,13 @@ const ss = StyleSheet.create({
     lineHeight: 10,
   },
 
-  // Progress summary and celebration
-  wateredSummary: {
+  // Progress summary inside calendar card
+  calWateredLine: {
     fontSize: 13,
     color: Colors.textMuted,
     fontFamily: 'Inter_400Regular',
     textAlign: 'center',
-    marginBottom: 8,
-    marginTop: -4,
+    marginTop: 10,
   },
   celebrationScene: { width: 240, height: 210, alignSelf: 'center' },
   celebrationText: {
@@ -1211,10 +1243,22 @@ const ss = StyleSheet.create({
     borderColor: Colors.primaryGreen,
   },
 
-  // Upcoming
-  upcomingCard: {
+  // Upcoming section header
+  upcomingSectionHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 10,
+  },
+  viewAllText: { fontSize: 14, fontWeight: '600', color: Colors.darkGreen, fontFamily: 'Inter_600SemiBold' },
+
+  // Upcoming card (new design)
+  upcomingCardNew: {
     backgroundColor: Colors.white,
-    borderRadius: 20,
+    borderRadius: 16,
+    marginBottom: 10,
+    flexDirection: 'row',
+    alignItems: 'center',
     overflow: 'hidden',
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
@@ -1222,13 +1266,21 @@ const ss = StyleSheet.create({
     shadowRadius: 8,
     elevation: 3,
   },
-  upcomingRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    paddingHorizontal: 16,
-    paddingVertical: 12,
+  upcomingAccent: {
+    width: 3,
+    alignSelf: 'stretch',
+    borderTopLeftRadius: 16,
+    borderBottomLeftRadius: 16,
   },
+  upcomingCardImg: { width: 44, height: 44, borderRadius: 12, margin: 12 },
+  upcomingCardMid: { flex: 1, paddingVertical: 12, gap: 2 },
+  upcomingCardName: { fontSize: 15, fontWeight: '600', color: Colors.textPrimary, fontFamily: 'Inter_600SemiBold' },
+  upcomingCardSub: { fontSize: 12, color: Colors.textMuted, fontFamily: 'Inter_400Regular' },
+  upcomingCardRight: { paddingRight: 14, alignItems: 'flex-end', gap: 2 },
+  upcomingCardTime: { fontSize: 14, fontWeight: '700', color: Colors.textPrimary, fontFamily: 'Inter_700Bold' },
+  upcomingCardDate: { fontSize: 12, color: Colors.textMuted, fontFamily: 'Inter_400Regular' },
+
+  // Legacy (kept for divider ref if needed)
   upcomingImg: { width: 36, height: 36, borderRadius: 10 },
   upcomingName: {
     flex: 1,

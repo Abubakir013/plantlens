@@ -248,6 +248,8 @@
     "mySchedule": "My schedule",
     "hasReminder": "✓ Reminder set",
     "wateredTodayCount": "{done} of {total} watered today",
-    "tomorrow": "Tomorrow"
+    "tomorrow": "Tomorrow",
+    "watering": "Watering",
+    "viewAll": "View all"
   }
 }
