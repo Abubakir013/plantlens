@@ -23,8 +23,9 @@ import Reanimated, {
 } from 'react-native-reanimated';
 import { Image as ExpoImage } from 'expo-image';
 import { Asset } from 'expo-asset';
-import Svg, { Circle, Path } from 'react-native-svg';
-import { Check, Droplets, Plus } from 'lucide-react-native';
+import { GestureDetector, Gesture } from 'react-native-gesture-handler';
+import { Check, ChevronLeft, ChevronRight, Droplets, Plus } from 'lucide-react-native';
+import { HeaderIconButton } from '@/components/HeaderIconButton';
 import * as Haptics from 'expo-haptics';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 
@@ -125,142 +126,147 @@ function WateringScene({
   );
 }
 
-// ─── Progress Ring ─────────────────────────────────────────────────────────
+// ─── Month Calendar ──────────────────────────────────────────────────────────
 
-const RING_SIZE = 140;
-const RING_STROKE = 14;
-const RING_R = (RING_SIZE - RING_STROKE) / 2;
-const RING_CIRCUMFERENCE = 2 * Math.PI * RING_R;
-const AnimatedCircle = Animated.createAnimatedComponent(Circle);
-
-function ProgressRing({
-  done, total, reduced, sceneKey, t,
-}: {
-  done: number; total: number; reduced: boolean; sceneKey: number;
-  t: (k: string, p?: Record<string, unknown>) => string;
-}) {
-  const anim = useRef(new Animated.Value(0)).current;
-  const allDone = total > 0 && done >= total;
-
-  useEffect(() => {
-    Animated.timing(anim, {
-      toValue: total > 0 ? done / total : 0,
-      duration: 600,
-      useNativeDriver: false,
-    }).start();
-  }, [done, total]);
-
-  const dashOffset = anim.interpolate({
-    inputRange: [0, 1],
-    outputRange: [RING_CIRCUMFERENCE, 0],
-  });
-
-  if (allDone) {
-    return (
-      <View style={ss.ringWrap}>
-        <WateringScene sceneKey={sceneKey} reduced={reduced} style={ss.celebrationScene} />
-        <Text style={ss.ringLabel}>{t('care.allHappy')}</Text>
-      </View>
-    );
-  }
-
-  return (
-    <View style={ss.ringWrap}>
-      <View style={ss.ringSvgWrap}>
-        <Svg width={RING_SIZE} height={RING_SIZE}>
-          <Circle
-            cx={RING_SIZE / 2}
-            cy={RING_SIZE / 2}
-            r={RING_R}
-            stroke="#E3EEE7"
-            strokeWidth={RING_STROKE}
-            fill="none"
-          />
-          <AnimatedCircle
-            cx={RING_SIZE / 2}
-            cy={RING_SIZE / 2}
-            r={RING_R}
-            stroke={Colors.darkGreen}
-            strokeWidth={RING_STROKE}
-            fill="none"
-            strokeDasharray={RING_CIRCUMFERENCE}
-            strokeDashoffset={dashOffset}
-            strokeLinecap="round"
-            rotation={-90}
-            origin={`${RING_SIZE / 2}, ${RING_SIZE / 2}`}
-          />
-        </Svg>
-        <View style={ss.ringCenter}>
-          <Text style={ss.ringEmoji}>🌿</Text>
-          <Text style={ss.ringCount}>{done}/{total}</Text>
-        </View>
-      </View>
-      <Text style={ss.ringLabel}>
-        {t('care.progressRing')
-          .replace('{done}', String(done))
-          .replace('{total}', String(total))}
-      </Text>
-    </View>
-  );
-}
-
-// ─── Week Strip ─────────────────────────────────────────────────────────────
-
-function WeekStrip({
-  weekDays,
-  selectedDay,
+function MonthCalendar({
   tasks,
+  selectedDate,
+  viewMonth,
   locale,
-  onSelect,
+  onSelectDate,
+  onPrevMonth,
+  onNextMonth,
+  t,
 }: {
-  weekDays: Date[];
-  selectedDay: number;
   tasks: CareTask[];
+  selectedDate: Date;
+  viewMonth: Date;
   locale: string;
-  onSelect: (offset: number) => void;
+  onSelectDate: (d: Date) => void;
+  onPrevMonth: () => void;
+  onNextMonth: () => void;
+  t: (k: string) => string;
 }) {
   const today = new Date();
   today.setHours(0, 0, 0, 0);
 
-  const hasTasks = (d: Date) => {
+  const swipe = Gesture.Pan()
+    .runOnJS(true)
+    .onEnd((e) => {
+      if (Math.abs(e.translationX) > 60 && Math.abs(e.translationX) > Math.abs(e.translationY)) {
+        if (e.translationX < 0) onNextMonth();
+        else onPrevMonth();
+      }
+    });
+
+  // Week starts Monday for all except English → Sunday
+  const weekStartsMonday = !locale.startsWith('en');
+  const DOW_OFFSET = weekStartsMonday ? 1 : 0;
+
+  // Short weekday labels (2 chars max)
+  const weekdayLabels = Array.from({ length: 7 }, (_, i) => {
+    const dayIdx = (i + DOW_OFFSET) % 7;
+    // Jan 7 2024 was a Sunday (index 0)
+    const ref = new Date(2024, 0, 7 + dayIdx);
+    return new Intl.DateTimeFormat(locale, { weekday: 'short' }).format(ref).slice(0, 2);
+  });
+
+  // Build grid: 6 rows × 7 cols
+  const year = viewMonth.getFullYear();
+  const month = viewMonth.getMonth();
+  const firstDay = new Date(year, month, 1).getDay();
+  const startOffset = (firstDay - DOW_OFFSET + 7) % 7;
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  const cells: (Date | null)[] = [];
+  for (let i = 0; i < startOffset; i++) cells.push(null);
+  for (let d = 1; d <= daysInMonth; d++) cells.push(new Date(year, month, d));
+  while (cells.length % 7 !== 0) cells.push(null);
+
+  const dotColor = (d: Date): 'done' | 'green' | 'amber' | null => {
     const dc = new Date(d);
     dc.setHours(0, 0, 0, 0);
-    return tasks.some((task) => {
+    const dayTasks = tasks.filter((task) => {
       const due = nextDueDate(task);
       due.setHours(0, 0, 0, 0);
       return due.getTime() === dc.getTime();
     });
+    if (dayTasks.length === 0) return null;
+    const dateStr = `${dc.getFullYear()}-${String(dc.getMonth() + 1).padStart(2, '0')}-${String(dc.getDate()).padStart(2, '0')}`;
+    const allWatered = dayTasks.every((task) => task.history.some((e) => e.startsWith(dateStr)));
+    if (allWatered) return 'done';
+    const isOverdue = dayTasks.some((task) => overdueDays(task) > 0 && dc < today);
+    return isOverdue ? 'amber' : 'green';
   };
 
+  const monthTitle = (() => {
+    const raw = new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric' }).format(viewMonth);
+    return raw.charAt(0).toUpperCase() + raw.slice(1);
+  })();
+
+  const selD = new Date(selectedDate);
+  selD.setHours(0, 0, 0, 0);
+
   return (
-    <View style={ss.weekStrip}>
-      {weekDays.map((d, i) => {
-        const offset = i - 3;
-        const isSelected = offset === selectedDay;
-        const isToday = d.getTime() === today.getTime();
-        const dayLabel = new Intl.DateTimeFormat(locale, { weekday: 'short' }).format(d);
-        const dot = hasTasks(d);
-        return (
-          <TouchableOpacity
-            key={i}
-            style={[ss.dayBtn, isSelected && ss.dayBtnSelected]}
-            onPress={() => {
-              onSelect(offset);
-              Haptics.selectionAsync().catch(() => {});
-            }}
-            activeOpacity={0.7}
-          >
-            <Text style={[ss.dayLetter, isSelected && ss.dayLetterSelected]}>
-              {dayLabel.slice(0, 2)}
-            </Text>
-            <Text style={[ss.dayNum, isSelected && ss.dayNumSelected, isToday && !isSelected && ss.dayNumToday]}>
-              {d.getDate()}
-            </Text>
-            {dot ? <View style={ss.dayDot} /> : <View style={ss.dayDotSpacer} />}
-          </TouchableOpacity>
-        );
-      })}
-    </View>
+    <GestureDetector gesture={swipe}>
+      <View style={ss.calCard}>
+        {/* Header row */}
+        <View style={ss.calHeader}>
+          <View style={ss.calHeaderLeft}>
+            <Text style={ss.calScheduleLabel}>{t('care.mySchedule')}</Text>
+            <Text style={ss.calMonthTitle}>{monthTitle}</Text>
+          </View>
+          <View style={ss.calNavRow}>
+            <HeaderIconButton icon={ChevronLeft} onPress={onPrevMonth} accessibilityLabel="Previous month" />
+            <HeaderIconButton icon={ChevronRight} onPress={onNextMonth} accessibilityLabel="Next month" />
+          </View>
+        </View>
+
+        {/* Weekday row */}
+        <View style={ss.calWeekRow}>
+          {weekdayLabels.map((lbl, i) => (
+            <Text key={i} style={ss.calWeekLabel}>{lbl}</Text>
+          ))}
+        </View>
+
+        {/* Day grid */}
+        <View style={ss.calGrid}>
+          {cells.map((d, i) => {
+            if (!d) return <View key={i} style={ss.calCell} />;
+            const dc = new Date(d);
+            dc.setHours(0, 0, 0, 0);
+            const isToday = dc.getTime() === today.getTime();
+            const isSelected = dc.getTime() === selD.getTime() && !isToday;
+            const isPast = dc < today && !isToday;
+            const dot = dotColor(d);
+            return (
+              <TouchableOpacity
+                key={i}
+                style={ss.calCell}
+                onPress={() => {
+                  onSelectDate(dc);
+                  Haptics.selectionAsync().catch(() => {});
+                }}
+                activeOpacity={0.7}
+              >
+                <View style={[ss.calDayInner, isToday && ss.calDayToday, isSelected && ss.calDaySelected]}>
+                  <Text style={[
+                    ss.calDayNum,
+                    isToday && ss.calDayNumToday,
+                    isSelected && ss.calDayNumSelected,
+                    isPast && !isToday && ss.calDayNumPast,
+                  ]}>
+                    {d.getDate()}
+                  </Text>
+                </View>
+                {dot === 'done' && <Text style={ss.calDotDone}>✓</Text>}
+                {dot === 'green' && <View style={ss.calDot} />}
+                {dot === 'amber' && <View style={[ss.calDot, ss.calDotAmber]} />}
+              </TouchableOpacity>
+            );
+          })}
+        </View>
+      </View>
+    </GestureDetector>
   );
 }
 
@@ -465,17 +471,23 @@ function UndoToast({ plantName, onUndo, t }: { plantName: string; onUndo: () => 
 function PlantPickCard({
   item,
   selected,
+  hasReminder,
   onPress,
 }: {
   item: SavedPlant;
   selected: boolean;
+  hasReminder?: boolean;
   onPress: () => void;
 }) {
   const [imgError, setImgError] = useState(false);
   const uri = resolveImageUri(item.imageUri);
   return (
     <TouchableOpacity
-      style={[ss.plantPickCard, selected && ss.plantPickCardSel]}
+      style={[
+        ss.plantPickCard,
+        selected && ss.plantPickCardSel,
+        hasReminder && !selected && ss.plantPickCardHasReminder,
+      ]}
       onPress={onPress}
       activeOpacity={0.8}
     >
@@ -492,6 +504,7 @@ function PlantPickCard({
         />
       )}
       <Text style={ss.plantPickName} numberOfLines={2}>{item.name}</Text>
+      {hasReminder && <Text style={ss.hasReminderBadge}>✓</Text>}
     </TouchableOpacity>
   );
 }
@@ -501,17 +514,21 @@ function PlantPickCard({
 function AddReminderSheet({
   visible,
   plants,
+  existingTasks,
   preselectedPlantId,
   onClose,
   onSave,
+  onEditExisting,
   locale,
   t,
 }: {
   visible: boolean;
   plants: SavedPlant[];
+  existingTasks: CareTask[];
   preselectedPlantId?: string;
   onClose: () => void;
   onSave: (task: Omit<CareTask, 'id' | 'history' | 'notificationId'>, plantName: string) => Promise<void>;
+  onEditExisting: (taskId: string) => void;
   locale: string;
   t: (k: string, p?: Record<string, unknown>) => string;
 }) {
@@ -592,17 +609,25 @@ function AddReminderSheet({
             keyExtractor={(p) => p.id}
             style={{ marginBottom: 16 }}
             contentContainerStyle={{ gap: 10, paddingHorizontal: 2 }}
-            renderItem={({ item }) => (
-              <PlantPickCard
-                item={item}
-                selected={item.id === selectedPlantId}
-                onPress={() => {
-                  setSelectedPlantId(item.id);
-                  setIntervalDays(parseSuggestedInterval(item.watering ?? ''));
-                  Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
-                }}
-              />
-            )}
+            renderItem={({ item }) => {
+              const existingTask = existingTasks.find((et) => et.plantId === item.id);
+              return (
+                <PlantPickCard
+                  item={item}
+                  selected={item.id === selectedPlantId}
+                  hasReminder={!!existingTask}
+                  onPress={() => {
+                    if (existingTask) {
+                      onEditExisting(existingTask.id);
+                      return;
+                    }
+                    setSelectedPlantId(item.id);
+                    setIntervalDays(parseSuggestedInterval(item.watering ?? ''));
+                    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+                  }}
+                />
+              );
+            }}
           />
         )}
 
@@ -700,6 +725,7 @@ export default function CareScreen() {
     tasks,
     loading,
     addTask,
+    updateTask,
     markWatered,
     revertWatered,
     deleteTask,
@@ -711,7 +737,15 @@ export default function CareScreen() {
   const { openFor } = useLocalSearchParams<{ openFor?: string }>();
   const [reducedMotion, setReducedMotion] = useState(false);
   const [sceneKey, setSceneKey] = useState(0);
-  const [selectedDay, setSelectedDay] = useState(0);
+  const [selectedDate, setSelectedDate] = useState<Date>(() => {
+    const d = new Date();
+    d.setHours(0, 0, 0, 0);
+    return d;
+  });
+  const [viewMonth, setViewMonth] = useState<Date>(() => {
+    const d = new Date();
+    return new Date(d.getFullYear(), d.getMonth(), 1);
+  });
   const [sheetVisible, setSheetVisible] = useState(false);
   const [preselectedPlantId, setPreselectedPlantId] = useState<string | undefined>();
   const [undoToast, setUndoToast] = useState<{
@@ -744,32 +778,26 @@ export default function CareScreen() {
   const today = new Date();
   today.setHours(0, 0, 0, 0);
 
-  const weekDays = Array.from({ length: 7 }, (_, i) => {
-    const d = new Date(today);
-    d.setDate(today.getDate() + (i - 3));
-    return d;
-  });
-
-  const selectedDate = weekDays[selectedDay + 3];
+  const selD = new Date(selectedDate);
+  selD.setHours(0, 0, 0, 0);
+  const isViewingToday = selD.getTime() === today.getTime();
 
   const todayTasks = (() => {
-    if (selectedDay !== 0) {
-      const selD = new Date(selectedDate);
-      selD.setHours(0, 0, 0, 0);
+    if (isViewingToday) {
       return tasks.filter((task) => {
         const due = nextDueDate(task);
         due.setHours(0, 0, 0, 0);
-        return due.getTime() === selD.getTime();
+        return due <= today;
       });
     }
     return tasks.filter((task) => {
       const due = nextDueDate(task);
       due.setHours(0, 0, 0, 0);
-      return due <= today;
+      return due.getTime() === selD.getTime();
     });
   })();
 
-  const upcomingTasks = selectedDay === 0
+  const upcomingTasks = isViewingToday
     ? tasks.filter((task) => {
         const due = nextDueDate(task);
         due.setHours(0, 0, 0, 0);
@@ -779,8 +807,10 @@ export default function CareScreen() {
       })
     : [];
 
-  const doneCount = tasks.filter((t) => isWateredToday(t)).length;
+  const doneCount = tasks.filter((tk) => isWateredToday(tk)).length;
   const totalCount = todayTasks.length;
+  const allDoneToday = totalCount > 0 && doneCount >= totalCount;
+
   // Sort: not-yet-watered first, watered to bottom
   const sortedTodayTasks = [...todayTasks].sort(
     (a, b) => (isWateredToday(a) ? 1 : 0) - (isWateredToday(b) ? 1 : 0)
@@ -793,6 +823,21 @@ export default function CareScreen() {
   }).format(selectedDate);
   // Capitalize only the first letter — avoids all-caps months in Russian etc.
   const headerDate = rawDate.charAt(0).toUpperCase() + rawDate.slice(1);
+
+  const tomorrowD = new Date(today);
+  tomorrowD.setDate(tomorrowD.getDate() + 1);
+  const isViewingTomorrow = selD.getTime() === tomorrowD.getTime();
+
+  const sectionTitle = isViewingToday
+    ? t('care.todaySection')
+    : isViewingTomorrow
+      ? t('care.tomorrow')
+      : headerDate;
+
+  const handlePrevMonth = () =>
+    setViewMonth((vm) => new Date(vm.getFullYear(), vm.getMonth() - 1, 1));
+  const handleNextMonth = () =>
+    setViewMonth((vm) => new Date(vm.getFullYear(), vm.getMonth() + 1, 1));
 
   const handleWater = useCallback(
     async (task: CareTask, plantName: string) => {
@@ -855,28 +900,41 @@ export default function CareScreen() {
           <Text style={ss.headerDate}>{headerDate}</Text>
         </View>
 
-        {/* Progress ring / all-done scene */}
+        {/* Month calendar */}
         {tasks.length > 0 && (
-          <ProgressRing done={doneCount} total={totalCount} reduced={reducedMotion} sceneKey={sceneKey} t={t} />
+          <MonthCalendar
+            tasks={tasks}
+            selectedDate={selectedDate}
+            viewMonth={viewMonth}
+            locale={locale}
+            onSelectDate={setSelectedDate}
+            onPrevMonth={handlePrevMonth}
+            onNextMonth={handleNextMonth}
+            t={t}
+          />
         )}
 
-        {/* Week strip */}
-        {tasks.length > 0 && (
-          <WeekStrip
-            weekDays={weekDays}
-            selectedDay={selectedDay}
-            tasks={tasks}
-            locale={locale}
-            onSelect={setSelectedDay}
-          />
+        {/* Progress summary line */}
+        {tasks.length > 0 && totalCount > 0 && (
+          <Text style={ss.wateredSummary}>
+            {t('care.wateredTodayCount')
+              .replace('{done}', String(doneCount))
+              .replace('{total}', String(totalCount))}
+          </Text>
+        )}
+
+        {/* All-done celebration (above task list) */}
+        {allDoneToday && sortedTodayTasks.length > 0 && (
+          <>
+            <WateringScene sceneKey={sceneKey} reduced={reducedMotion} style={ss.celebrationScene} />
+            <Text style={ss.celebrationText}>{t('care.allHappy')}</Text>
+          </>
         )}
 
         {/* Today / selected day section */}
         {sortedTodayTasks.length > 0 && (
           <View style={ss.section}>
-            <Text style={ss.sectionTitle}>
-              {selectedDay === 0 ? t('care.todaySection') : headerDate}
-            </Text>
+            <Text style={ss.sectionTitle}>{sectionTitle}</Text>
             {sortedTodayTasks.map((task, i) => (
               <TaskCard
                 key={task.id}
@@ -894,7 +952,7 @@ export default function CareScreen() {
         )}
 
         {/* Upcoming section */}
-        {selectedDay === 0 && upcomingTasks.length > 0 && (
+        {isViewingToday && upcomingTasks.length > 0 && (
           <View style={ss.section}>
             <Text style={ss.sectionTitle}>{t('care.upcomingSection')}</Text>
             <View style={ss.upcomingCard}>
@@ -937,12 +995,20 @@ export default function CareScreen() {
       <AddReminderSheet
         visible={sheetVisible}
         plants={plants}
+        existingTasks={tasks}
         preselectedPlantId={preselectedPlantId}
         onClose={() => setSheetVisible(false)}
         onSave={async (taskData, plantName) => {
           await requestPermission();
           await addTask(taskData, plantName);
           setSheetVisible(false);
+        }}
+        onEditExisting={(taskId) => {
+          const task = tasks.find((tk) => tk.id === taskId);
+          if (task) {
+            setSheetVisible(false);
+            setTimeout(() => openAddSheet(task.plantId), 300);
+          }
         }}
         locale={locale}
         t={t}
@@ -972,83 +1038,111 @@ const ss = StyleSheet.create({
     marginTop: 2,
   },
 
-  // Progress ring
-  ringWrap: { alignItems: 'center', paddingVertical: 16 },
-  ringSvgWrap: { width: RING_SIZE, height: RING_SIZE },
-  ringCenter: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-    alignItems: 'center',
-    justifyContent: 'center',
+  // Month calendar card
+  calCard: {
+    marginHorizontal: 16,
+    marginBottom: 12,
+    backgroundColor: Colors.white,
+    borderRadius: 24,
+    padding: 16,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.07,
+    shadowRadius: 10,
+    elevation: 3,
   },
-  ringEmoji: { fontSize: 32, lineHeight: 36 },
-  ringCount: {
+  calHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 12,
+  },
+  calHeaderLeft: { flex: 1 },
+  calScheduleLabel: {
+    fontSize: 11,
+    color: Colors.textMuted,
+    fontFamily: 'Inter_600SemiBold',
+    textTransform: 'uppercase',
+    letterSpacing: 0.5,
+    marginBottom: 2,
+  },
+  calMonthTitle: {
     fontSize: 18,
     fontWeight: '800',
     color: Colors.textPrimary,
     fontFamily: 'Inter_700Bold',
-    marginTop: 2,
+    letterSpacing: -0.3,
   },
-  ringLabel: {
-    marginTop: 8,
-    fontSize: 14,
-    color: Colors.textSecondary,
-    fontFamily: 'Inter_600SemiBold',
+  calNavRow: { flexDirection: 'row', gap: 4 },
+  calWeekRow: { flexDirection: 'row', marginBottom: 4 },
+  calWeekLabel: {
+    flex: 1,
     textAlign: 'center',
-  },
-  celebrationScene: { width: 260, height: 225 },
-
-  // Week strip
-  weekStrip: {
-    flexDirection: 'row',
-    justifyContent: 'space-around',
-    marginHorizontal: 16,
-    marginBottom: 12,
-    backgroundColor: Colors.white,
-    borderRadius: 20,
-    paddingVertical: 10,
-    paddingHorizontal: 4,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.06,
-    shadowRadius: 6,
-    elevation: 2,
-  },
-  dayBtn: {
-    alignItems: 'center',
-    paddingVertical: 6,
-    paddingHorizontal: 8,
-    borderRadius: 14,
-    minWidth: 36,
-  },
-  dayBtnSelected: { backgroundColor: Colors.darkGreen },
-  dayLetter: {
     fontSize: 11,
     color: Colors.textMuted,
     fontFamily: 'Inter_600SemiBold',
     letterSpacing: 0.3,
   },
-  dayLetterSelected: { color: Colors.white },
-  dayNum: {
-    fontSize: 15,
-    fontWeight: '700',
-    color: Colors.textPrimary,
-    fontFamily: 'Inter_700Bold',
-    marginTop: 2,
+  calGrid: { flexDirection: 'row', flexWrap: 'wrap' },
+  calCell: {
+    width: `${100 / 7}%` as unknown as number,
+    aspectRatio: 1,
+    alignItems: 'center',
+    justifyContent: 'flex-start',
+    paddingTop: 4,
   },
-  dayNumSelected: { color: Colors.white },
-  dayNumToday: { color: Colors.primaryGreen },
-  dayDot: {
+  calDayInner: {
+    width: 32,
+    height: 32,
+    borderRadius: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  calDayToday: { backgroundColor: Colors.darkGreen },
+  calDaySelected: { backgroundColor: '#E3EEE7' },
+  calDayNum: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: Colors.textPrimary,
+    fontFamily: 'Inter_600SemiBold',
+  },
+  calDayNumToday: { color: Colors.white, fontWeight: '800', fontFamily: 'Inter_700Bold' },
+  calDayNumSelected: { color: Colors.darkGreen, fontWeight: '800', fontFamily: 'Inter_700Bold' },
+  calDayNumPast: { color: Colors.textMuted },
+  calDot: {
     width: 5,
     height: 5,
     borderRadius: 3,
     backgroundColor: Colors.primaryGreen,
-    marginTop: 3,
+    marginTop: 2,
   },
-  dayDotSpacer: { width: 5, height: 5, marginTop: 3 },
+  calDotAmber: { backgroundColor: '#F59E0B' },
+  calDotDone: {
+    fontSize: 9,
+    color: Colors.primaryGreen,
+    fontFamily: 'Inter_600SemiBold',
+    marginTop: 1,
+    lineHeight: 10,
+  },
+
+  // Progress summary and celebration
+  wateredSummary: {
+    fontSize: 13,
+    color: Colors.textMuted,
+    fontFamily: 'Inter_400Regular',
+    textAlign: 'center',
+    marginBottom: 8,
+    marginTop: -4,
+  },
+  celebrationScene: { width: 240, height: 210, alignSelf: 'center' },
+  celebrationText: {
+    fontSize: 16,
+    fontWeight: '700',
+    color: Colors.darkGreen,
+    fontFamily: 'Inter_700Bold',
+    textAlign: 'center',
+    marginBottom: 12,
+  },
 
   // Section
   section: { marginHorizontal: 16, marginBottom: 16 },
@@ -1388,6 +1482,17 @@ const ss = StyleSheet.create({
     justifyContent: 'center',
   },
   plantPickPlaceholderEmoji: { fontSize: 20, opacity: 0.6 },
+  plantPickCardHasReminder: {
+    borderColor: Colors.primaryGreen + '60',
+    borderWidth: 2,
+  },
+  hasReminderBadge: {
+    fontSize: 9,
+    color: Colors.primaryGreen,
+    fontFamily: 'Inter_600SemiBold',
+    textAlign: 'center',
+    marginTop: 1,
+  },
 
   // AM/PM pill in 12h time picker
   amPmPill: {

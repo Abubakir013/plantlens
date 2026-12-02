@@ -83,14 +83,68 @@ async function scheduleTaskNotification(
   }
 }
 
+export function hasReminderForPlant(tasks: CareTask[], plantId: string): boolean {
+  return tasks.some((t) => t.plantId === plantId);
+}
+
 export function useCareSchedule() {
   const [tasks, setTasks] = useState<CareTask[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     AsyncStorage.getItem(STORAGE_KEY)
-      .then((raw) => {
-        if (raw) setTasks(JSON.parse(raw));
+      .then(async (raw) => {
+        if (!raw) return;
+        let parsed: CareTask[] = JSON.parse(raw);
+
+        // Deduplicate: keep one reminder per plantId (merge history, cancel extras)
+        const byPlant = new Map<string, CareTask[]>();
+        for (const t of parsed) {
+          const bucket = byPlant.get(t.plantId) ?? [];
+          bucket.push(t);
+          byPlant.set(t.plantId, bucket);
+        }
+
+        let didMigrate = false;
+        const migrated: CareTask[] = [];
+
+        for (const [, group] of byPlant) {
+          if (group.length <= 1) {
+            migrated.push(...group);
+            continue;
+          }
+          didMigrate = true;
+          // Winner = most recently watered (or first if all null)
+          const winner = group.slice().sort((a, b) => {
+            if (!a.lastWatered && !b.lastWatered) return 0;
+            if (!a.lastWatered) return 1;
+            if (!b.lastWatered) return -1;
+            return new Date(b.lastWatered).getTime() - new Date(a.lastWatered).getTime();
+          })[0];
+          // Cancel losers' notifications
+          for (const loser of group) {
+            if (loser.id !== winner.id) {
+              await cancelNotification(loser.notificationId);
+            }
+          }
+          // Merge and dedupe history by YYYY-MM-DD prefix
+          const allHistory = group.flatMap((t) => t.history);
+          const seenDates = new Set<string>();
+          const mergedHistory = allHistory
+            .sort()
+            .filter((entry) => {
+              const prefix = entry.slice(0, 10);
+              if (seenDates.has(prefix)) return false;
+              seenDates.add(prefix);
+              return true;
+            });
+          migrated.push({ ...winner, history: mergedHistory });
+        }
+
+        if (didMigrate) {
+          await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(migrated)).catch(console.error);
+        }
+        setTasks(migrated);
       })
       .catch(console.error)
       .finally(() => setLoading(false));

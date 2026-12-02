@@ -244,6 +244,10 @@
     "deleteReminder": "Delete reminder",
     "noPlants": "Add plants to your collection first",
     "day": "day",
-    "in1Day": "tomorrow"
+    "in1Day": "tomorrow",
+    "mySchedule": "My schedule",
+    "hasReminder": "✓ Reminder set",
+    "wateredTodayCount": "{done} of {total} watered today",
+    "tomorrow": "Tomorrow"
   }
 }

@@ -244,6 +244,10 @@
     "deleteReminder": "Удалить",
     "noPlants": "Сначала добавьте растения в коллекцию",
     "day": "день",
-    "in1Day": "завтра"
+    "in1Day": "завтра",
+    "mySchedule": "Моё расписание",
+    "hasReminder": "✓ Напоминание установлено",
+    "wateredTodayCount": "{done} из {total} полито сегодня",
+    "tomorrow": "Завтра"
   }
 }
