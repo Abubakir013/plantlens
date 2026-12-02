@@ -23,7 +23,7 @@ import Reanimated, {
 } from 'react-native-reanimated';
 import { Image as ExpoImage } from 'expo-image';
 import Svg, { Circle, Path } from 'react-native-svg';
-import { Droplets, Plus } from 'lucide-react-native';
+import { Check, Droplets, Plus } from 'lucide-react-native';
 import * as Haptics from 'expo-haptics';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 
@@ -124,11 +124,18 @@ function WateringScene({
 
 // ─── Progress Ring ─────────────────────────────────────────────────────────
 
-function ProgressRing({ done, total, reduced, t }: { done: number; total: number; reduced: boolean; t: (k: string, p?: Record<string, unknown>) => string }) {
-  const SIZE = 120;
-  const STROKE = 10;
-  const R = (SIZE - STROKE) / 2;
-  const CIRCUMFERENCE = 2 * Math.PI * R;
+const RING_SIZE = 140;
+const RING_STROKE = 14;
+const RING_R = (RING_SIZE - RING_STROKE) / 2;
+const RING_CIRCUMFERENCE = 2 * Math.PI * RING_R;
+const AnimatedCircle = Animated.createAnimatedComponent(Circle);
+
+function ProgressRing({
+  done, total, reduced, sceneKey, t,
+}: {
+  done: number; total: number; reduced: boolean; sceneKey: number;
+  t: (k: string, p?: Record<string, unknown>) => string;
+}) {
   const anim = useRef(new Animated.Value(0)).current;
   const allDone = total > 0 && done >= total;
 
@@ -142,54 +149,57 @@ function ProgressRing({ done, total, reduced, t }: { done: number; total: number
 
   const dashOffset = anim.interpolate({
     inputRange: [0, 1],
-    outputRange: [CIRCUMFERENCE, 0],
+    outputRange: [RING_CIRCUMFERENCE, 0],
   });
+
+  if (allDone) {
+    return (
+      <View style={ss.ringWrap}>
+        <WateringScene sceneKey={sceneKey} reduced={reduced} style={ss.celebrationScene} />
+        <Text style={ss.ringLabel}>{t('care.allHappy')}</Text>
+      </View>
+    );
+  }
 
   return (
     <View style={ss.ringWrap}>
-      <Svg width={SIZE} height={SIZE}>
-        <Circle
-          cx={SIZE / 2}
-          cy={SIZE / 2}
-          r={R}
-          stroke={Colors.cardBorder}
-          strokeWidth={STROKE}
-          fill="none"
-        />
-        <AnimatedCircle
-          cx={SIZE / 2}
-          cy={SIZE / 2}
-          r={R}
-          stroke={allDone ? Colors.darkGreen : Colors.primaryGreen}
-          strokeWidth={STROKE}
-          fill="none"
-          strokeDasharray={CIRCUMFERENCE}
-          strokeDashoffset={dashOffset}
-          strokeLinecap="round"
-          rotation={-90}
-          origin={`${SIZE / 2}, ${SIZE / 2}`}
-        />
-      </Svg>
-      <View style={ss.ringCenter}>
-        <Text style={ss.ringEmoji}>🌿</Text>
+      <View style={ss.ringSvgWrap}>
+        <Svg width={RING_SIZE} height={RING_SIZE}>
+          <Circle
+            cx={RING_SIZE / 2}
+            cy={RING_SIZE / 2}
+            r={RING_R}
+            stroke="#E3EEE7"
+            strokeWidth={RING_STROKE}
+            fill="none"
+          />
+          <AnimatedCircle
+            cx={RING_SIZE / 2}
+            cy={RING_SIZE / 2}
+            r={RING_R}
+            stroke={Colors.darkGreen}
+            strokeWidth={RING_STROKE}
+            fill="none"
+            strokeDasharray={RING_CIRCUMFERENCE}
+            strokeDashoffset={dashOffset}
+            strokeLinecap="round"
+            rotation={-90}
+            origin={`${RING_SIZE / 2}, ${RING_SIZE / 2}`}
+          />
+        </Svg>
+        <View style={ss.ringCenter}>
+          <Text style={ss.ringEmoji}>🌿</Text>
+          <Text style={ss.ringCount}>{done}/{total}</Text>
+        </View>
       </View>
       <Text style={ss.ringLabel}>
-        {allDone
-          ? t('care.allHappy')
-          : t('care.progressRing')
-              .replace('{done}', String(done))
-              .replace('{total}', String(total))}
+        {t('care.progressRing')
+          .replace('{done}', String(done))
+          .replace('{total}', String(total))}
       </Text>
-      {allDone && (
-        <View style={ss.celebrationWrap}>
-          <WateringScene sceneKey={1} reduced={reduced} />
-        </View>
-      )}
     </View>
   );
 }
-
-const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 
 // ─── Week Strip ─────────────────────────────────────────────────────────────
 
@@ -329,7 +339,9 @@ function TaskCard({
             onPressIn={() => { scale.value = withSpring(0.9, { damping: 12, stiffness: 300 }); }}
             onPressOut={() => { scale.value = withSpring(1, { damping: 12, stiffness: 300 }); }}
           >
-            <Droplets size={22} color={Colors.white} strokeWidth={2} />
+            {watered
+              ? <Check size={22} color={Colors.darkGreen} strokeWidth={2.5} />
+              : <Droplets size={22} color={Colors.white} strokeWidth={2} />}
           </Pressable>
         </Reanimated.View>
       </TouchableOpacity>
@@ -372,7 +384,7 @@ function UpcomingRow({
         </View>
       )}
       <Text style={ss.upcomingName} numberOfLines={1}>{plant?.name ?? '—'}</Text>
-      <Text style={ss.upcomingDue}>{dueLabel} · {formatTime(task.reminderHour, task.reminderMinute, locale)}</Text>
+      <Text style={ss.upcomingDue} numberOfLines={1}>{dueLabel} · {formatTime(task.reminderHour, task.reminderMinute, locale)}</Text>
     </View>
   );
 }
@@ -422,15 +434,26 @@ function EmptyState({
 // ─── Undo Toast ───────────────────────────────────────────────────────────────
 
 function UndoToast({ plantName, onUndo, t }: { plantName: string; onUndo: () => void; t: (k: string, p?: Record<string, unknown>) => string }) {
+  const anim = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    Animated.timing(anim, { toValue: 1, duration: 220, useNativeDriver: true }).start();
+  }, []);
+
+  const translateY = anim.interpolate({ inputRange: [0, 1], outputRange: [20, 0] });
+
   return (
-    <View style={ss.toast} pointerEvents="box-none">
+    <Animated.View
+      style={[ss.toast, { opacity: anim, transform: [{ translateY }] }]}
+      pointerEvents="box-none"
+    >
       <Text style={ss.toastText}>
         {t('care.wateredToast').replace('{plant}', plantName)}
       </Text>
       <TouchableOpacity onPress={onUndo}>
         <Text style={ss.toastUndo}>{t('care.undo')}</Text>
       </TouchableOpacity>
-    </View>
+    </Animated.View>
   );
 }
 
@@ -755,12 +778,18 @@ export default function CareScreen() {
 
   const doneCount = tasks.filter((t) => isWateredToday(t)).length;
   const totalCount = todayTasks.length;
+  // Sort: not-yet-watered first, watered to bottom
+  const sortedTodayTasks = [...todayTasks].sort(
+    (a, b) => (isWateredToday(a) ? 1 : 0) - (isWateredToday(b) ? 1 : 0)
+  );
 
-  const headerDate = new Intl.DateTimeFormat(locale, {
+  const rawDate = new Intl.DateTimeFormat(locale, {
     weekday: 'long',
     day: 'numeric',
     month: 'long',
   }).format(selectedDate);
+  // Capitalize only the first letter — avoids all-caps months in Russian etc.
+  const headerDate = rawDate.charAt(0).toUpperCase() + rawDate.slice(1);
 
   const handleWater = useCallback(
     async (task: CareTask, plantName: string) => {
@@ -823,9 +852,9 @@ export default function CareScreen() {
           <Text style={ss.headerDate}>{headerDate}</Text>
         </View>
 
-        {/* Progress ring */}
+        {/* Progress ring / all-done scene */}
         {tasks.length > 0 && (
-          <ProgressRing done={doneCount} total={totalCount} reduced={reducedMotion} t={t} />
+          <ProgressRing done={doneCount} total={totalCount} reduced={reducedMotion} sceneKey={sceneKey} t={t} />
         )}
 
         {/* Week strip */}
@@ -840,12 +869,12 @@ export default function CareScreen() {
         )}
 
         {/* Today / selected day section */}
-        {todayTasks.length > 0 && (
+        {sortedTodayTasks.length > 0 && (
           <View style={ss.section}>
             <Text style={ss.sectionTitle}>
               {selectedDay === 0 ? t('care.todaySection') : headerDate}
             </Text>
-            {todayTasks.map((task, i) => (
+            {sortedTodayTasks.map((task, i) => (
               <TaskCard
                 key={task.id}
                 task={task}
@@ -888,7 +917,7 @@ export default function CareScreen() {
           />
         )}
 
-        <View style={{ height: 100 }} />
+        <View style={{ height: 88 }} />
       </ScrollView>
 
       {/* FAB */}
@@ -938,11 +967,11 @@ const ss = StyleSheet.create({
     color: Colors.textMuted,
     fontFamily: 'Inter_400Regular',
     marginTop: 2,
-    textTransform: 'capitalize',
   },
 
   // Progress ring
-  ringWrap: { alignItems: 'center', marginVertical: 16 },
+  ringWrap: { alignItems: 'center', paddingVertical: 16 },
+  ringSvgWrap: { width: RING_SIZE, height: RING_SIZE },
   ringCenter: {
     position: 'absolute',
     top: 0,
@@ -951,9 +980,15 @@ const ss = StyleSheet.create({
     bottom: 0,
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: 20,
   },
-  ringEmoji: { fontSize: 28 },
+  ringEmoji: { fontSize: 32, lineHeight: 36 },
+  ringCount: {
+    fontSize: 18,
+    fontWeight: '800',
+    color: Colors.textPrimary,
+    fontFamily: 'Inter_700Bold',
+    marginTop: 2,
+  },
   ringLabel: {
     marginTop: 8,
     fontSize: 14,
@@ -961,6 +996,7 @@ const ss = StyleSheet.create({
     fontFamily: 'Inter_600SemiBold',
     textAlign: 'center',
   },
+  celebrationScene: { width: 260, height: 225 },
 
   // Week strip
   weekStrip: {
@@ -1072,7 +1108,11 @@ const ss = StyleSheet.create({
     shadowRadius: 6,
     elevation: 4,
   },
-  waterBtnDone: { opacity: 0.4 },
+  waterBtnDone: {
+    backgroundColor: Colors.mintMid,
+    borderWidth: 1.5,
+    borderColor: Colors.primaryGreen,
+  },
 
   // Upcoming
   upcomingCard: {
@@ -1099,7 +1139,7 @@ const ss = StyleSheet.create({
     color: Colors.textSecondary,
     fontFamily: 'Inter_600SemiBold',
   },
-  upcomingDue: { fontSize: 13, color: Colors.textMuted, fontFamily: 'Inter_400Regular' },
+  upcomingDue: { fontSize: 13, color: Colors.textMuted, fontFamily: 'Inter_400Regular', paddingRight: 8 },
   upcomingDivider: { height: 1, backgroundColor: Colors.cardBorder, marginHorizontal: 16 },
 
   // Empty state
@@ -1132,16 +1172,16 @@ const ss = StyleSheet.create({
     fontFamily: 'Inter_600SemiBold',
   },
 
-  // Toast
+  // Toast — left of FAB (right: 16 + FAB_W 56 + gap 12 = 84)
   toast: {
     position: 'absolute',
-    bottom: 100,
-    left: 20,
-    right: 20,
+    bottom: 92,
+    left: 16,
+    right: 84,
     backgroundColor: Colors.white,
     borderRadius: 16,
-    paddingHorizontal: 20,
-    paddingVertical: 14,
+    paddingHorizontal: 16,
+    paddingVertical: 13,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
@@ -1336,12 +1376,6 @@ const ss = StyleSheet.create({
     position: 'absolute',
     top: 0,
     left: 0,
-  },
-  // Celebration scene in ring area (scaled down, no layout growth)
-  celebrationWrap: {
-    transform: [{ scale: 0.5 }],
-    marginVertical: -65,
-    alignSelf: 'center',
   },
 
   // Plant picker placeholder (image failed / missing)

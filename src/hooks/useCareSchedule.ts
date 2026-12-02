@@ -47,14 +47,9 @@ export function overdueDays(task: CareTask): number {
 }
 
 export function isWateredToday(task: CareTask): boolean {
-  if (!task.lastWatered) return false;
-  const lw = new Date(task.lastWatered);
-  const today = new Date();
-  return (
-    lw.getFullYear() === today.getFullYear() &&
-    lw.getMonth() === today.getMonth() &&
-    lw.getDate() === today.getDate()
-  );
+  const t = new Date();
+  const todayPrefix = `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`;
+  return task.history.some((entry) => entry.startsWith(todayPrefix));
 }
 
 async function cancelNotification(notificationId: string | undefined) {
