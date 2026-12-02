@@ -131,7 +131,7 @@ export default function DiagnosisTab() {
         {/* Hero image */}
         <Reanimated.View style={[styles.heroWrap, heroStyle]}>
           <Image
-            source={require('../../../assets/images/diagnosis-hero.png')}
+            source={require('../../../assets/images/diagnosis-hero-centered.png')}
             style={{ width: heroWidth, height: heroHeight }}
             resizeMode="contain"
           />
