@@ -23,6 +23,7 @@ import Animated, {
   runOnJS,
   useAnimatedStyle,
   useSharedValue,
+  useAnimatedProps,
   withDelay,
   withRepeat,
   withSequence,
@@ -43,6 +44,8 @@ import { Bug, Droplet, Leaf, Ruler, Trophy } from 'lucide-react-native';
 import { PAYMENTS_ENABLED } from '@/constants/config';
 import { useLocale } from '@/hooks/useLocale';
 import { getOnboardingT, OStr } from '@/i18n/onboarding-strings';
+
+const AnimatedSvgPath = Animated.createAnimatedComponent(Path);
 
 export const ONBOARDING_KEY = 'plantlens_onboarded';
 const PREMIUM_KEY = 'plantlens_is_premium';
@@ -267,89 +270,115 @@ function AnalysisRing() {
 
 // ─── Charts ───────────────────────────────────────────────────────────────────
 
-function BarChart({ col1, col2, val1, val2, unit }: {
-  col1: string; col2: string; val1: string; val2: string; unit: string;
-}) {
-  const h1 = useSharedValue(0);
-  const h2 = useSharedValue(0);
-  const BAR_MAX = 140;
-  const BAR_W = 70;
-  useEffect(() => {
-    h1.value = withDelay(300, withTiming(0.285, { duration: 900, easing: Easing.out(Easing.quad) }));
-    h2.value = withDelay(700, withTiming(1, { duration: 1200, easing: Easing.out(Easing.back(1.4)) }));
-  }, []);
-  const bar1Style = useAnimatedStyle(() => ({
-    height: h1.value * BAR_MAX, backgroundColor: OB.amber, width: BAR_W, borderRadius: 8, alignSelf: 'flex-end' as const,
-  }));
-  const bar2Style = useAnimatedStyle(() => ({
-    height: h2.value * BAR_MAX, width: BAR_W, borderRadius: 8, alignSelf: 'flex-end' as const, overflow: 'hidden' as const,
-  }));
-  return (
-    <View style={{ alignItems: 'center', width: SW - 48 }}>
-      <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 24, height: BAR_MAX + 60, marginBottom: 8 }}>
-        <View style={{ alignItems: 'center', gap: 8 }}>
-          <Animated.View style={bar1Style} />
-          <Text style={ss.barLabel}>{col1}</Text>
-          <Text style={[ss.barVal, { color: OB.amber }]}>{val1} {unit}</Text>
-        </View>
-        <View style={{ alignItems: 'center', gap: 8 }}>
-          <Animated.View style={bar2Style}>
-            <LinearGradient colors={[OB.sageMid, OB.forest]} start={{ x: 0, y: 0 }} end={{ x: 0, y: 1 }} style={{ flex: 1 }} />
-          </Animated.View>
-          <Text style={ss.barLabel}>{col2}</Text>
-          <Text style={[ss.barVal, { color: OB.forest }]}>{val2} {unit}</Text>
-        </View>
-      </View>
-    </View>
-  );
+// ─── Chart helpers ────────────────────────────────────────────────────────────
+
+type SubKey = 'd1_sub_beg_water' | 'd1_sub_beg_general' | 'd1_sub_some' | 'd1_sub_expert';
+interface Projection { withoutY: number[]; withY: number[]; subtitleKey: SubKey; wiltedCount: number; }
+
+function getProjection(data: OData): Projection {
+  const exp        = data.experience;
+  const isExpert   = exp === 'expert';
+  const isBeginner = exp === 'beginner' || exp === '';
+  const hasWater   = data.struggles.includes('watering');
+  const hasPests   = data.struggles.includes('yellowing') || data.struggles.includes('pests');
+  const nS         = data.struggles.length;
+
+  let withoutY: number[] = [0.60, 0.55, 0.52, 0.50, 0.52, 0.48];
+  if (hasWater)      { withoutY[2] = 0.37; withoutY[3] = 0.40; }
+  if (hasPests)        withoutY[4] = 0.34;
+  if (nS >= 3)       withoutY = withoutY.map(v => v - 0.08);
+  if (isExpert)      withoutY = [0.68, 0.70, 0.68, 0.72, 0.70, 0.73];
+  withoutY = withoutY.map(v => Math.max(0.1, Math.min(0.95, v)));
+
+  const withY: number[] = isExpert
+    ? [0.70, 0.74, 0.79, 0.83, 0.86, 0.90]
+    : [0.60, 0.66, 0.73, 0.79, 0.84, 0.90];
+
+  let subtitleKey: SubKey;
+  if (isExpert)         subtitleKey = 'd1_sub_expert';
+  else if (!isBeginner) subtitleKey = 'd1_sub_some';
+  else if (hasWater)    subtitleKey = 'd1_sub_beg_water';
+  else                  subtitleKey = 'd1_sub_beg_general';
+
+  const disp = ({ none: 3, few: 3, many: 6, lots: 8 } as Record<string, number>)[data.plantCount] ?? 3;
+  const frac = isExpert ? 0.20 : isBeginner ? 0.50 : 0.33;
+  const wiltedCount = Math.min(disp, Math.max(1, Math.round(disp * frac + (nS >= 3 ? 1 : 0))));
+
+  return { withoutY, withY, subtitleKey, wiltedCount };
 }
 
-function AreaChart({ line1, line2, badge }: { line1: string; line2: string; badge: string }) {
-  const prog = useSharedValue(0);
+function ptPath(ys: number[], W: number, H: number): string {
+  const M = 10;
+  const xs = ys.map((_, i) => (i / (ys.length - 1)) * W);
+  const sy = ys.map(y => H - M - y * (H - 2 * M));
+  let d = `M ${xs[0].toFixed(1)} ${sy[0].toFixed(1)}`;
+  for (let i = 1; i < ys.length; i++) {
+    const dx  = xs[i] - xs[i - 1];
+    const cp1 = (xs[i - 1] + dx / 3).toFixed(1);
+    const cp2 = (xs[i] - dx / 3).toFixed(1);
+    d += ` C ${cp1} ${sy[i - 1].toFixed(1)} ${cp2} ${sy[i].toFixed(1)} ${xs[i].toFixed(1)} ${sy[i].toFixed(1)}`;
+  }
+  return d;
+}
+
+function ptArea(ys: number[], W: number, H: number): string {
+  return `${ptPath(ys, W, H)} L ${W.toFixed(1)} ${H} L 0 ${H} Z`;
+}
+
+// ─── Pot icon (healthy ↔ wilted) ─────────────────────────────────────────────
+
+function PotIcon({ healthy, isWilted, entranceDelay, reduceMotion }: {
+  healthy: boolean; isWilted: boolean; entranceDelay: number; reduceMotion: boolean;
+}) {
+  const scale = useSharedValue(reduceMotion ? 1 : 0.4);
+  const op    = useSharedValue(reduceMotion ? 1 : 0);
+
   useEffect(() => {
-    prog.value = withDelay(200, withTiming(1, { duration: 1400, easing: Easing.out(Easing.quad) }));
+    if (reduceMotion) return;
+    op.value    = withDelay(entranceDelay, withTiming(1, { duration: 280 }));
+    scale.value = withDelay(entranceDelay, withSpring(1, { damping: 10, stiffness: 130 }));
   }, []);
-  const W = SW - 48;
-  const H = 140;
-  const flatY = H - 20;
-  const flatPath = `M 0 ${flatY} L ${W} ${flatY}`;
-  const flatArea = `M 0 ${flatY} L ${W} ${flatY} L ${W} ${H} L 0 ${H} Z`;
-  const curveEnd = 16;
-  const curvePath = `M 0 ${H - 20} C ${W * 0.3} ${H - 40} ${W * 0.6} ${H - 90} ${W} ${curveEnd}`;
-  const curveArea = `M 0 ${H - 20} C ${W * 0.3} ${H - 40} ${W * 0.6} ${H - 90} ${W} ${curveEnd} L ${W} ${H} L 0 ${H} Z`;
+
+  useEffect(() => {
+    if (!reduceMotion && healthy && isWilted) {
+      scale.value = withSequence(
+        withTiming(1.22, { duration: 170 }),
+        withSpring(1, { damping: 7, stiffness: 120 }),
+      );
+    }
+  }, [healthy]);
+
+  const style = useAnimatedStyle(() => ({
+    opacity: op.value,
+    transform: [{ scale: scale.value }],
+  }));
+
+  const show  = healthy || !isWilted;
+  const pFill = show ? '#C4A067' : '#9E9080';
+  const rFill = show ? '#A07840' : '#888070';
+  const sFill = show ? '#5E3A18' : '#7A6A5A';
+
   return (
-    <View style={{ width: W, height: H + 32, alignItems: 'center' }}>
-      <Svg width={W} height={H} style={{ position: 'absolute' }}>
-        <Defs>
-          <SvgLinearGradient id="flatFill" x1="0" y1="0" x2="0" y2="1">
-            <Stop offset="0%" stopColor={OB.amber} stopOpacity={0.2} />
-            <Stop offset="100%" stopColor={OB.amber} stopOpacity={0.0} />
-          </SvgLinearGradient>
-          <SvgLinearGradient id="curveFill" x1="0" y1="0" x2="0" y2="1">
-            <Stop offset="0%" stopColor={OB.sage} stopOpacity={0.35} />
-            <Stop offset="100%" stopColor={OB.sage} stopOpacity={0.0} />
-          </SvgLinearGradient>
-        </Defs>
-        <Path d={flatArea} fill="url(#flatFill)" />
-        <Path d={flatPath} stroke={OB.amber} strokeWidth={2} fill="none" strokeDasharray="6 3" />
-        <Path d={curveArea} fill="url(#curveFill)" />
-        <Path d={curvePath} stroke={OB.forest} strokeWidth={2.5} fill="none" />
-        <Line x1={0} y1={H - 1} x2={W} y2={H - 1} stroke={OB.border} strokeWidth={1} />
+    <Animated.View style={style}>
+      <Svg width={38} height={48} viewBox="0 0 38 48">
+        <Path d="M 10 29 L 7 46 L 31 46 L 28 29 Z" fill={pFill} />
+        <Path d="M 6 25 L 32 25 L 30 29 L 8 29 Z" fill={rFill} />
+        <Path d="M 9 25 C 9 21 29 21 29 25 Z" fill={sFill} />
+        {show ? (
+          <>
+            <Path d="M 19 25 L 19 10" stroke="#2D6A4F" strokeWidth={2} fill="none" strokeLinecap="round" />
+            <Path d="M 19 20 C 15 17 11 15 13 11" stroke="#52B788" strokeWidth={1.8} fill="none" strokeLinecap="round" />
+            <Path d="M 19 18 C 23 15 27 13 25 9"  stroke="#52B788" strokeWidth={1.8} fill="none" strokeLinecap="round" />
+            <Circle cx={19} cy={9} r={3} fill="#74C69D" />
+          </>
+        ) : (
+          <>
+            <Path d="M 19 25 C 20 22 24 21 24 24" stroke="#999" strokeWidth={2} fill="none" strokeLinecap="round" />
+            <Path d="M 19 24 C 15 22 12 24 13 27" stroke="#AAA" strokeWidth={1.5} fill="none" strokeLinecap="round" />
+          </>
+        )}
       </Svg>
-      <View style={[ss.chartBadge, { top: 8, right: 0 }]}>
-        <Text style={ss.chartBadgeText}>{badge}</Text>
-      </View>
-      <View style={{ position: 'absolute', bottom: 0, flexDirection: 'row', gap: 20 }}>
-        <View style={ss.legendRow}>
-          <View style={[ss.legendDot, { backgroundColor: OB.amber }]} />
-          <Text style={ss.legendLabel}>{line1}</Text>
-        </View>
-        <View style={ss.legendRow}>
-          <View style={[ss.legendDot, { backgroundColor: OB.forest }]} />
-          <Text style={ss.legendLabel}>{line2}</Text>
-        </View>
-      </View>
-    </View>
+    </Animated.View>
   );
 }
 
@@ -1007,23 +1036,150 @@ function PlanBuilding({ t, data, onNext, reduceMotion }: {
 
 // ─── Screens 18–23: Data & Statistics ────────────────────────────────────────
 
-function D0_BarChart({ t, onNext, step }: { t: TFn; onNext: () => void; step: number }) {
+function D0_PotIcons({ t, data, onNext }: { t: TFn; data: OData; onNext: () => void }) {
+  const proj = getProjection(data);
+  const [reduceMotion, setReduceMotion] = useState(false);
+  const [healthy, setHealthy] = useState(false);
+
+  const dispCount = ({ none: 3, few: 3, many: 6, lots: 8 } as Record<string, number>)[data.plantCount] ?? 3;
+  const hasExtra  = data.plantCount === 'lots';
+  const isWilted  = Array.from({ length: dispCount }, (_, i) => i < proj.wiltedCount);
+
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout>;
+    AccessibilityInfo.isReduceMotionEnabled().then(rm => {
+      setReduceMotion(rm);
+      if (rm) { setHealthy(true); return; }
+      timer = setTimeout(() => setHealthy(true), 1800);
+    });
+    return () => clearTimeout(timer);
+  }, []);
+
+  const stateLabelOp = useSharedValue(1);
+  const labelStyle   = useAnimatedStyle(() => ({ opacity: stateLabelOp.value }));
+
+  useEffect(() => {
+    if (healthy && !reduceMotion) {
+      stateLabelOp.value = withSequence(
+        withTiming(0, { duration: 180 }),
+        withTiming(1, { duration: 300 }),
+      );
+    }
+  }, [healthy]);
+
   return (
     <View style={ss.qCenter}>
-      <QHeader title={t('d0_title')} sub={t('d0_sub')} />
-      <BarChart col1={t('d0_col1')} col2={t('d0_col2')} val1={t('d0_val1')} val2={t('d0_val2')} unit={t('d0_unit')} />
-      <View style={{ height: 32 }} />
+      <QHeader
+        title={t('d0_title', { n: hasExtra ? '8+' : dispCount })}
+        sub={t('d0_sub')}
+      />
+      <Animated.View style={[{ marginBottom: 10 }, labelStyle]}>
+        <View style={d0SS.stateChip}>
+          <Text style={d0SS.stateChipText}>
+            {healthy ? t('d0_state_plan') : t('d0_state_guess')}
+          </Text>
+        </View>
+      </Animated.View>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, justifyContent: 'center', maxWidth: SW - 48, marginBottom: 12 }}>
+        {isWilted.map((w, i) => (
+          <PotIcon key={i} healthy={healthy} isWilted={w} entranceDelay={i * 110} reduceMotion={reduceMotion} />
+        ))}
+        {hasExtra && (
+          <View style={d0SS.extraBadge}><Text style={d0SS.extraText}>+…</Text></View>
+        )}
+      </View>
+      <Text style={d0SS.note}>{t('d0_note')}</Text>
+      <View style={{ height: 24 }} />
       <BouncyBtn label={t('d0_cta')} onPress={onNext} style={{ width: SW - 64 }} />
     </View>
   );
 }
 
-function D1_AreaChart({ t, onNext, step }: { t: TFn; onNext: () => void; step: number }) {
+function D1_CurveChart({ t, data, onNext }: { t: TFn; data: OData; onNext: () => void }) {
+  const proj = getProjection(data);
+  const W    = SW - 56;
+  const H    = 180;
+  const DASH = 650;
+
+  const withoutPath = ptPath(proj.withoutY, W, H);
+  const withPath    = ptPath(proj.withY,    W, H);
+  const areaPath    = ptArea(proj.withY,    W, H);
+
+  const off1   = useSharedValue(DASH);
+  const off2   = useSharedValue(DASH);
+  const aFill  = useSharedValue(0);
+  const chipOp = useSharedValue(0);
+  const chipSc = useSharedValue(0.7);
+
+  useEffect(() => {
+    let alive = true;
+    AccessibilityInfo.isReduceMotionEnabled().then(rm => {
+      if (!alive) return;
+      if (rm) {
+        off1.value = 0; off2.value = 0; aFill.value = 1;
+        chipOp.value = 1; chipSc.value = 1; return;
+      }
+      off1.value  = withDelay(300, withTiming(0, { duration: 1200, easing: Easing.inOut(Easing.quad) }));
+      off2.value  = withDelay(300, withTiming(0, { duration: 1200, easing: Easing.inOut(Easing.quad) }));
+      aFill.value = withDelay(1200, withTiming(1, { duration: 600 }));
+      chipOp.value = withDelay(1700, withTiming(1, { duration: 300 }));
+      chipSc.value = withDelay(1700, withSpring(1, { damping: 9 }));
+    });
+    return () => { alive = false; };
+  }, []);
+
+  const lineProps1 = useAnimatedProps(() => ({ strokeDashoffset: off1.value }));
+  const lineProps2 = useAnimatedProps(() => ({ strokeDashoffset: off2.value }));
+  const areaProps  = useAnimatedProps(() => ({ fillOpacity: aFill.value }));
+  const chipStyle  = useAnimatedStyle(() => ({
+    opacity: chipOp.value,
+    transform: [{ scale: chipSc.value }],
+  }));
+
+  const M       = 10;
+  const chipTop = H - M - proj.withY[5] * (H - 2 * M) - 14;
+
   return (
     <View style={ss.qCenter}>
-      <QHeader title={t('d1_title')} sub={t('d1_sub')} />
-      <AreaChart line1={t('d1_line1')} line2={t('d1_line2')} badge={t('d1_badge')} />
-      <View style={{ height: 32 }} />
+      <QHeader title={t('d1_title')} sub={t(proj.subtitleKey)} />
+      <View style={{ width: W }}>
+        <Text style={d1SS.axisY}>{t('d1_axis_y')} ↑</Text>
+        <View>
+          <Svg width={W} height={H}>
+            <Defs>
+              <SvgLinearGradient id="d1gf" x1="0" y1="0" x2="0" y2="1">
+                <Stop offset="0%" stopColor={OB.sage} stopOpacity={0.28} />
+                <Stop offset="100%" stopColor={OB.sage} stopOpacity={0.0} />
+              </SvgLinearGradient>
+            </Defs>
+            {[0.25, 0.5, 0.75].map((f, i) => {
+              const gy = (H - M - f * (H - 2 * M)).toFixed(1);
+              return <Line key={i} x1={0} y1={gy} x2={W} y2={gy}
+                stroke={OB.border} strokeWidth={0.5} strokeDasharray="4 3" />;
+            })}
+            <AnimatedSvgPath d={areaPath} fill="url(#d1gf)" animatedProps={areaProps} />
+            <AnimatedSvgPath d={withoutPath} stroke={OB.amber}  strokeWidth={2}   fill="none"
+              strokeDasharray={DASH} animatedProps={lineProps1} />
+            <AnimatedSvgPath d={withPath}    stroke={OB.forest} strokeWidth={2.5} fill="none"
+              strokeDasharray={DASH} animatedProps={lineProps2} />
+            <Line x1={0} y1={H} x2={W} y2={H} stroke={OB.border} strokeWidth={1} />
+          </Svg>
+          <Animated.View style={[{ position: 'absolute', right: 2, top: chipTop }, chipStyle]}>
+            <View style={ss.chartBadge}><Text style={ss.chartBadgeText}>{t('d1_chip')}</Text></View>
+          </Animated.View>
+        </View>
+        <View style={{ flexDirection: 'row', marginTop: 4 }}>
+          {[1,2,3,4,5,6].map(m => (
+            <Text key={m} style={{ flex: 1, textAlign: 'center', fontSize: 11, color: OB.textMid }}>{m}</Text>
+          ))}
+        </View>
+      </View>
+      <View style={{ flexDirection: 'row', gap: 16, marginTop: 10, marginBottom: 6 }}>
+        <View style={ss.legendRow}><View style={[ss.legendDot,{backgroundColor:OB.amber}]}/><Text style={ss.legendLabel}>{t('d1_line_no_plan')}</Text></View>
+        <View style={ss.legendRow}><View style={[ss.legendDot,{backgroundColor:OB.forest}]}/><Text style={ss.legendLabel}>{t('d1_line_with_lens')}</Text></View>
+      </View>
+      <Text style={d1SS.note}>{t('d1_note')}</Text>
+      <View style={{ height: 20 }} />
       <BouncyBtn label={t('d1_cta')} onPress={onNext} style={{ width: SW - 64 }} />
     </View>
   );
@@ -1520,8 +1676,8 @@ export default function OnboardingScreen() {
       case 17: return <A7_Complete t={t} data={data} onNext={goNext} />;
 
       // Data / Statistics
-      case 18: return <D0_BarChart t={t} onNext={goNext} step={step} />;
-      case 19: return <D1_AreaChart t={t} onNext={goNext} step={step} />;
+      case 18: return <D0_PotIcons t={t} data={data} onNext={goNext} />;
+      case 19: return <D1_CurveChart t={t} data={data} onNext={goNext} />;
       case 20: return <D2_Money t={t} onNext={goNext} step={step} />;
       case 21: return <D3_ShockStat t={t} onNext={goNext} step={step} />;
       case 22: return <D4_Counter t={t} onNext={goNext} step={step} />;
@@ -1838,4 +1994,17 @@ const pbSS = StyleSheet.create({
     backgroundColor: OB.forest,
     borderRadius: 2,
   },
+});
+
+const d0SS = StyleSheet.create({
+  stateChip:     { backgroundColor: OB.sageLight, borderRadius: 14, paddingHorizontal: 14, paddingVertical: 5, alignSelf: 'center' },
+  stateChipText: { fontSize: 13, fontWeight: '600', color: OB.forest },
+  extraBadge:    { width: 38, height: 48, borderRadius: 6, backgroundColor: OB.sageLight, alignItems: 'center', justifyContent: 'center' },
+  extraText:     { fontSize: 13, fontWeight: '700', color: OB.forestMid },
+  note:          { fontSize: 10, color: OB.textMid, textAlign: 'center', paddingHorizontal: 16, marginBottom: 4 },
+});
+
+const d1SS = StyleSheet.create({
+  axisY: { fontSize: 10, color: OB.textMid, marginBottom: 2 },
+  note:  { fontSize: 10, color: OB.textMid, textAlign: 'center', paddingHorizontal: 16, marginBottom: 4 },
 });

@@ -50,14 +50,16 @@ export interface OStr {
   // A7: Blueprint ready celebration
   a7_title: string; a7_sub: string; a7_cta: string; a7_welcome: string;
 
-  // D0: Bar chart — plant lifespan
-  d0_title: string; d0_sub: string;
-  d0_col1: string; d0_col2: string; d0_unit: string;
-  d0_val1: string; d0_val2: string; d0_cta: string;
+  // D0: Pot icons — your plant collection
+  d0_title: string; d0_sub: string; d0_cta: string;
+  d0_state_guess: string; d0_state_plan: string; d0_note: string;
 
-  // D1: Area chart — growth rate
-  d1_title: string; d1_sub: string;
-  d1_line1: string; d1_line2: string; d1_badge: string; d1_cta: string;
+  // D1: Curve chart — plant health over 6 months
+  d1_title: string; d1_cta: string;
+  d1_sub_beg_water: string; d1_sub_beg_general: string;
+  d1_sub_some: string; d1_sub_expert: string;
+  d1_line_no_plan: string; d1_line_with_lens: string;
+  d1_chip: string; d1_note: string; d1_axis_y: string;
 
   // D2: Money comparison
   d2_title: string; d2_sub: string;
@@ -136,7 +138,7 @@ export interface OStr {
 const en: OStr = {
   continue: 'Continue →',
 
-  q0_title: 'Plantify',
+  q0_title: 'PlantLens',
   q0_tagline: 'Your plants deserve\nexpert care.',
   q0_sub: 'AI-powered identification, diagnosis & personalised care — for every plant in your life.',
   q0_cta: 'Begin My Journey',
@@ -219,21 +221,24 @@ const en: OStr = {
   a7_cta: 'Let\'s start',
   a7_welcome: 'Welcome, {{name}}',
 
-  d0_title: 'Plant Lifespan',
-  d0_sub: 'Plants cared for with Plantify last dramatically longer.',
-  d0_col1: 'Without\nPlantify',
-  d0_col2: 'With\nPlantify',
-  d0_unit: 'years',
-  d0_val1: '2',
-  d0_val2: '7',
-  d0_cta: 'That\'s a big difference →',
+  d0_title: 'Your {{n}} plants',
+  d0_sub:   'Know what each plant needs: watering, light, soil and problems spotted early.',
+  d0_cta:   'Continue →',
+  d0_state_guess: 'Guessing',
+  d0_state_plan:  'With a care plan',
+  d0_note:  'Illustrative example.',
 
-  d1_title: 'Growth Rate Potential',
-  d1_sub: 'Our care system unlocks your plants\' true growth capacity.',
-  d1_line1: 'Without Plantify',
-  d1_line2: 'With Plantify',
-  d1_badge: '3× faster growth',
-  d1_cta: 'I want that →',
+  d1_title: 'Your plants over the next 6 months',
+  d1_cta:   'Continue →',
+  d1_sub_beg_water:   'Most beginners struggle with watering. Clear guides help you avoid the common mistakes.',
+  d1_sub_beg_general: 'The early months are key for building good habits. A plan makes all the difference.',
+  d1_sub_some:        'You know the basics. A care plan helps you spot issues before they grow.',
+  d1_sub_expert:      'Even experienced growers benefit from timely reminders and early problem detection.',
+  d1_line_no_plan:   'Without a plan',
+  d1_line_with_lens: 'With PlantLens',
+  d1_chip:   'Healthier, steadier care',
+  d1_note:   'Illustrative example based on your answers.',
+  d1_axis_y: 'Plant health',
 
   d2_title: 'The Real Cost of Not Knowing',
   d2_sub: 'Compare what you actually spend.',
@@ -241,7 +246,7 @@ const en: OStr = {
   d2_item1: 'Replacing 5 dead plants',
   d2_item1_price: '$150',
   d2_item1_sub: 'per year, on average',
-  d2_item2: '1 year of Plantify',
+  d2_item2: '1 year of PlantLens',
   d2_item2_price: '$29',
   d2_item2_sub: 'unlimited care guidance',
   d2_save: 'You save $121 every year.',
@@ -249,11 +254,11 @@ const en: OStr = {
 
   d3_title: 'The Survival Crisis',
   d3_stat_label: 'of houseplants die within their first year — from entirely preventable causes.',
-  d3_sub: 'Plantify users reduce plant loss by 91% in the first 30 days.',
+  d3_sub: 'PlantLens users reduce plant loss by 91% in the first 30 days.',
   d3_cta: 'I want my plants to thrive →',
 
   d4_title: 'Plants We Can Save Together',
-  d4_sub: 'Based on your profile, here\'s what Plantify can rescue.',
+  d4_sub: 'Based on your profile, here\'s what PlantLens can rescue.',
   d4_counter_label: 'plants protected this week',
   d4_cta: 'Count me in →',
 
@@ -269,13 +274,13 @@ const en: OStr = {
 
   tr0_title: 'What Plant Lovers Say',
   tr0_r1n: 'Emma L.',
-  tr0_r1t: '"Saved my 10-year old Ficus that was dropping every leaf. Three weeks with Plantify and it\'s thriving again."',
+  tr0_r1t: '"Saved my 10-year old Ficus that was dropping every leaf. Three weeks with PlantLens and it\'s thriving again."',
   tr0_r1s: '★★★★★',
   tr0_r2n: 'James K.',
   tr0_r2t: '"The only plant app that actually works. I used to kill every succulent I bought. Now I have 22 healthy ones."',
   tr0_r2s: '★★★★★',
   tr0_r3n: 'Sofia R.',
-  tr0_r3t: '"I had no idea I was overwatering until Plantify told me. Complete game-changer for my monstera collection."',
+  tr0_r3t: '"I had no idea I was overwatering until PlantLens told me. Complete game-changer for my monstera collection."',
   tr0_r3s: '★★★★★',
   tr0_cta: 'Join them →',
 
@@ -294,7 +299,7 @@ const en: OStr = {
   tr2_cta: 'Join the Community →',
 
   rv_title: '{{name}}\'s Care Blueprint is Ready.',
-  rv_sub: 'Here are the 3 biggest things Plantify will fix for you.',
+  rv_sub: 'Here are the 3 biggest things PlantLens will fix for you.',
   rv_sol_yellowing: 'Stop Leaf Drop & Yellowing',
   rv_sol_yellowing_desc: 'Diagnose root cause and apply the exact fix your plant needs.',
   rv_sol_pests: 'Eliminate Pests & Disease',
@@ -315,7 +320,7 @@ const en: OStr = {
   plan_s5: 'Your plan is ready',
 
   pw_skip: 'Maybe later',
-  pw_title: 'Unlock Plantify Premium',
+  pw_title: 'Unlock PlantLens Premium',
   pw_sub: 'Start your free trial. Cancel anytime.',
   pw_r1n: 'Emma L.',
   pw_r1t: 'Saved my 10-year old Ficus in three weeks.',
@@ -350,7 +355,7 @@ const en: OStr = {
 const ru: OStr = {
   continue: 'Продолжить →',
 
-  q0_title: 'Plantify',
+  q0_title: 'PlantLens',
   q0_tagline: 'Ваши растения заслуживают\nэкспертного ухода.',
   q0_sub: 'ИИ-определение, диагностика и персональный уход — для каждого растения в вашей жизни.',
   q0_cta: 'Начать мой путь',
@@ -433,21 +438,24 @@ const ru: OStr = {
   a7_cta: 'Начнём',
   a7_welcome: 'Добро пожаловать, {{name}}',
 
-  d0_title: 'Продолжительность жизни растений',
-  d0_sub: 'Растения под уходом Plantify живут значительно дольше.',
-  d0_col1: 'Без\nPlantify',
-  d0_col2: 'С\nPlantify',
-  d0_unit: 'лет',
-  d0_val1: '2',
-  d0_val2: '7',
-  d0_cta: 'Огромная разница →',
+  d0_title: 'Ваши {{n}} растений',
+  d0_sub:   'Знайте, что нужно каждому растению: полив, свет, почва и ранняя диагностика проблем.',
+  d0_cta:   'Продолжить →',
+  d0_state_guess: 'Угадываете',
+  d0_state_plan:  'С планом ухода',
+  d0_note:  'Иллюстративный пример.',
 
-  d1_title: 'Потенциал роста',
-  d1_sub: 'Наша система ухода раскрывает истинный потенциал роста ваших растений.',
-  d1_line1: 'Без Plantify',
-  d1_line2: 'С Plantify',
-  d1_badge: 'Рост в 3 раза быстрее',
-  d1_cta: 'Хочу такой результат →',
+  d1_title: 'Ваши растения в течение 6 месяцев',
+  d1_cta:   'Продолжить →',
+  d1_sub_beg_water:   'Большинство новичков испытывают трудности с поливом. Чёткие инструкции помогут избежать типичных ошибок.',
+  d1_sub_beg_general: 'Первые месяцы — ключевые для выработки хороших привычек. Хороший план делает всё намного проще.',
+  d1_sub_some:        'Вы знаете основы. План ухода помогает замечать проблемы до того, как они усугубятся.',
+  d1_sub_expert:      'Даже опытным садоводам полезны своевременные напоминания и раннее выявление проблем.',
+  d1_line_no_plan:   'Без плана',
+  d1_line_with_lens: 'С PlantLens',
+  d1_chip:   'Более стабильный уход',
+  d1_note:   'Иллюстративный пример на основе ваших ответов.',
+  d1_axis_y: 'Здоровье растений',
 
   d2_title: 'Реальная цена незнания',
   d2_sub: 'Сравните, на что вы тратите деньги.',
@@ -455,7 +463,7 @@ const ru: OStr = {
   d2_item1: 'Замена 5 погибших растений',
   d2_item1_price: '₽15 000',
   d2_item1_sub: 'в год, в среднем',
-  d2_item2: '1 год Plantify',
+  d2_item2: '1 год PlantLens',
   d2_item2_price: '₽2 900',
   d2_item2_sub: 'безлимитные советы по уходу',
   d2_save: 'Вы экономите ₽12 100 каждый год.',
@@ -463,11 +471,11 @@ const ru: OStr = {
 
   d3_title: 'Кризис выживаемости',
   d3_stat_label: 'комнатных растений гибнут в первый год — по полностью устранимым причинам.',
-  d3_sub: 'Пользователи Plantify сокращают потери растений на 91% в первые 30 дней.',
+  d3_sub: 'Пользователи PlantLens сокращают потери растений на 91% в первые 30 дней.',
   d3_cta: 'Хочу, чтобы мои растения процветали →',
 
   d4_title: 'Растения, которые мы спасём вместе',
-  d4_sub: 'По вашему профилю вот, что Plantify может сохранить.',
+  d4_sub: 'По вашему профилю вот, что PlantLens может сохранить.',
   d4_counter_label: 'растений защищено на этой неделе',
   d4_cta: 'Присоединиться →',
 
@@ -483,13 +491,13 @@ const ru: OStr = {
 
   tr0_title: 'Что говорят любители растений',
   tr0_r1n: 'Эмма Л.',
-  tr0_r1t: '"Спасла мой 10-летний фикус, который сбрасывал каждый лист. Три недели с Plantify — и он снова цветёт."',
+  tr0_r1t: '"Спасла мой 10-летний фикус, который сбрасывал каждый лист. Три недели с PlantLens — и он снова цветёт."',
   tr0_r1s: '★★★★★',
   tr0_r2n: 'Джеймс К.',
   tr0_r2t: '"Единственное приложение для растений, которое действительно работает. Теперь у меня 22 здоровых суккулента."',
   tr0_r2s: '★★★★★',
   tr0_r3n: 'София Р.',
-  tr0_r3t: '"Не знала, что переливаю, пока Plantify не показал. Полная революция для моей коллекции монстер."',
+  tr0_r3t: '"Не знала, что переливаю, пока PlantLens не показал. Полная революция для моей коллекции монстер."',
   tr0_r3s: '★★★★★',
   tr0_cta: 'Присоединиться →',
 
@@ -508,7 +516,7 @@ const ru: OStr = {
   tr2_cta: 'Присоединиться к сообществу →',
 
   rv_title: 'Персональный план {{name}} готов.',
-  rv_sub: 'Вот 3 главные проблемы, которые Plantify решит для вас.',
+  rv_sub: 'Вот 3 главные проблемы, которые PlantLens решит для вас.',
   rv_sol_yellowing: 'Остановить пожелтение и опад листьев',
   rv_sol_yellowing_desc: 'Диагностируем причину и применяем точное решение для вашего растения.',
   rv_sol_pests: 'Избавиться от вредителей и болезней',
@@ -529,7 +537,7 @@ const ru: OStr = {
   plan_s5: 'Ваш план готов',
 
   pw_skip: 'Позже',
-  pw_title: 'Открыть Plantify Premium',
+  pw_title: 'Открыть PlantLens Premium',
   pw_sub: 'Начните бесплатный период. Отмените в любое время.',
   pw_r1n: 'Эмма Л.',
   pw_r1t: 'Спасла мой 10-летний фикус за три недели.',
