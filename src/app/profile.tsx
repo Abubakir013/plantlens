@@ -82,7 +82,7 @@ function StatCard({
 
 export default function ProfileScreen() {
   const { plants } = usePlantCollection();
-  const { t } = useLocale();
+  const { t, isRTL } = useLocale();
   const router = useRouter();
   const [streak, setStreak] = useState(0);
 
@@ -99,7 +99,31 @@ export default function ProfileScreen() {
     <SafeAreaView style={styles.safeArea} edges={['top']}>
       {/* Top bar */}
       <View style={styles.topBar}>
+        <TouchableOpacity
+          style={styles.backBtn}
+          onPress={() => router.back()}
+          activeOpacity={0.75}
+          accessibilityLabel={t('common.back')}
+        >
+          <Svg
+            width={20}
+            height={20}
+            viewBox="0 0 24 24"
+            fill="none"
+            style={isRTL ? { transform: [{ scaleX: -1 }] } : undefined}
+          >
+            <Path
+              d="M15 18L9 12L15 6"
+              stroke={Colors.darkGreen}
+              strokeWidth={2.5}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </Svg>
+        </TouchableOpacity>
+
         <Text style={styles.topBarTitle}>{t('tabs.profile')}</Text>
+
         <TouchableOpacity
           style={styles.gearBtn}
           onPress={() => router.push('/settings')}
@@ -137,7 +161,7 @@ export default function ProfileScreen() {
               style={styles.headerCard}
             >
               <Image
-                source={require('../../../assets/images/flower-lily-pink.png')}
+                source={require('../../assets/images/flower-lily-pink.png')}
                 style={styles.avatarPhoto}
                 resizeMode="contain"
               />
@@ -249,6 +273,19 @@ const styles = StyleSheet.create({
     fontFamily: 'Inter_700Bold',
     letterSpacing: -0.5,
   },
+  backBtn: {
+    width: 42,
+    height: 42,
+    borderRadius: 21,
+    backgroundColor: Colors.white,
+    alignItems: 'center',
+    justifyContent: 'center',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.08,
+    shadowRadius: 6,
+    elevation: 3,
+  },
   gearBtn: {
     width: 42,
     height: 42,
@@ -267,7 +304,6 @@ const styles = StyleSheet.create({
     paddingTop: 8,
   },
 
-  // Hero card — outer wrapper carries the shadow so gradient clipping doesn't cut it
   headerCardShadow: {
     borderRadius: 24,
     marginBottom: 24,
@@ -323,7 +359,6 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
 
-  // Stat card — white bg, subtle shadow, 2.5px tinted top border
   statCard: {
     flex: 1,
     minWidth: '45%',

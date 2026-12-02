@@ -1,7 +1,7 @@
 import { Tabs } from 'expo-router';
 import React from 'react';
 import { ColorValue, Platform } from 'react-native';
-import Svg, { Circle, Path, Rect } from 'react-native-svg';
+import Svg, { Path, Rect } from 'react-native-svg';
 
 import { Stethoscope } from 'lucide-react-native';
 
@@ -34,20 +34,6 @@ function CollectionIcon({ color, size }: IconProps) {
   );
 }
 
-function ProfileIcon({ color, size }: IconProps) {
-  return (
-    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
-      <Circle cx="12" cy="8" r="4" fill={str(color)} opacity={0.9} />
-      <Path
-        d="M4 20C4 16.7 7.6 14 12 14C16.4 14 20 16.7 20 20"
-        stroke={str(color)}
-        strokeWidth={2.2}
-        strokeLinecap="round"
-        opacity={0.9}
-      />
-    </Svg>
-  );
-}
 
 export default function TabLayout() {
   const { t } = useLocale();
@@ -99,13 +85,7 @@ export default function TabLayout() {
           tabBarIcon: ({ color, size }) => <CollectionIcon color={color} size={size} />,
         }}
       />
-      <Tabs.Screen
-        name="profile"
-        options={{
-          title: t('tabs.profile'),
-          tabBarIcon: ({ color, size }) => <ProfileIcon color={color} size={size} />,
-        }}
-      />
+
     </Tabs>
   );
 }
