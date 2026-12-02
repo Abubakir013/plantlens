@@ -16,10 +16,13 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Reanimated, {
+  Easing,
   FadeInDown,
   useSharedValue,
   useAnimatedStyle,
+  withSequence,
   withSpring,
+  withTiming,
 } from 'react-native-reanimated';
 import Svg, { Circle, Path } from 'react-native-svg';
 import { Droplets, Plus } from 'lucide-react-native';
@@ -40,9 +43,228 @@ import { resolveImageUri } from '@/utils/resolveImageUri';
 import { Colors } from '@/constants/colors';
 import { formatTime, getAmLabel, getPmLabel, uses12h } from '@/utils/timeFormat';
 
+// ─── Watering Scene constants ────────────────────────────────────────────────
+
+const SCENE_W = 260;
+const SCENE_H = 240;
+const CAN_W = 130;
+const PLANT_W = 170;
+// Spout tip in scene coordinates — tune these to match the asset visually
+const SPOUT_X = 139;
+const SPOUT_Y = 58;
+const LEAVES_Y = 168;
+const DROP_FALL = LEAVES_Y - SPOUT_Y; // ≈110
+
+const DROP_CONFIGS = [
+  { xDrift: -8,  delay: 0 },
+  { xDrift: -14, delay: 140 },
+  { xDrift: -6,  delay: 270 },
+  { xDrift: -11, delay: 400 },
+  { xDrift: -16, delay: 520 },
+  { xDrift: -9,  delay: 640 },
+  { xDrift: -13, delay: 760 },
+  { xDrift: -7,  delay: 870 },
+  { xDrift: -10, delay: 970 },
+] as const;
+
+const SPARKLE_POS = [
+  { x: 82,  y: 100 },
+  { x: 115, y: 88 },
+  { x: 100, y: 118 },
+] as const;
+
+// ─── Watering Scene ──────────────────────────────────────────────────────────
+
+function WateringScene({
+  loop = true,
+  reduced = false,
+  style,
+}: {
+  loop?: boolean;
+  reduced?: boolean;
+  style?: object;
+}) {
+  const canTx  = useSharedValue(loop ? 20 : 10);
+  const canRot = useSharedValue(reduced ? -12 : 0);
+  const plantSY = useSharedValue(1);
+
+  // 9 drops — each has opacity (op) + translateY (ty) + translateX (tx)
+  const d0op = useSharedValue(0); const d0ty = useSharedValue(0); const d0tx = useSharedValue(0);
+  const d1op = useSharedValue(0); const d1ty = useSharedValue(0); const d1tx = useSharedValue(0);
+  const d2op = useSharedValue(0); const d2ty = useSharedValue(0); const d2tx = useSharedValue(0);
+  const d3op = useSharedValue(0); const d3ty = useSharedValue(0); const d3tx = useSharedValue(0);
+  const d4op = useSharedValue(0); const d4ty = useSharedValue(0); const d4tx = useSharedValue(0);
+  const d5op = useSharedValue(0); const d5ty = useSharedValue(0); const d5tx = useSharedValue(0);
+  const d6op = useSharedValue(0); const d6ty = useSharedValue(0); const d6tx = useSharedValue(0);
+  const d7op = useSharedValue(0); const d7ty = useSharedValue(0); const d7tx = useSharedValue(0);
+  const d8op = useSharedValue(0); const d8ty = useSharedValue(0); const d8tx = useSharedValue(0);
+
+  const dropSvs = [
+    { op: d0op, ty: d0ty, tx: d0tx },
+    { op: d1op, ty: d1ty, tx: d1tx },
+    { op: d2op, ty: d2ty, tx: d2tx },
+    { op: d3op, ty: d3ty, tx: d3tx },
+    { op: d4op, ty: d4ty, tx: d4tx },
+    { op: d5op, ty: d5ty, tx: d5tx },
+    { op: d6op, ty: d6ty, tx: d6tx },
+    { op: d7op, ty: d7ty, tx: d7tx },
+    { op: d8op, ty: d8ty, tx: d8tx },
+  ];
+
+  // 3 sparkles — opacity only
+  const sp0 = useSharedValue(0);
+  const sp1 = useSharedValue(0);
+  const sp2 = useSharedValue(0);
+  const sparkSvs = [sp0, sp1, sp2];
+
+  // Animated styles
+  const canStyle = useAnimatedStyle(() => ({
+    transform: [
+      { translateX: canTx.value },
+      { translateX: 55 },
+      { rotate: `${canRot.value}deg` },
+      { translateX: -55 },
+    ],
+  }));
+  const plantStyle = useAnimatedStyle(() => ({ transform: [{ scaleY: plantSY.value }] }));
+
+  const d0s = useAnimatedStyle(() => ({ opacity: d0op.value, transform: [{ translateY: d0ty.value }, { translateX: d0tx.value }] }));
+  const d1s = useAnimatedStyle(() => ({ opacity: d1op.value, transform: [{ translateY: d1ty.value }, { translateX: d1tx.value }] }));
+  const d2s = useAnimatedStyle(() => ({ opacity: d2op.value, transform: [{ translateY: d2ty.value }, { translateX: d2tx.value }] }));
+  const d3s = useAnimatedStyle(() => ({ opacity: d3op.value, transform: [{ translateY: d3ty.value }, { translateX: d3tx.value }] }));
+  const d4s = useAnimatedStyle(() => ({ opacity: d4op.value, transform: [{ translateY: d4ty.value }, { translateX: d4tx.value }] }));
+  const d5s = useAnimatedStyle(() => ({ opacity: d5op.value, transform: [{ translateY: d5ty.value }, { translateX: d5tx.value }] }));
+  const d6s = useAnimatedStyle(() => ({ opacity: d6op.value, transform: [{ translateY: d6ty.value }, { translateX: d6tx.value }] }));
+  const d7s = useAnimatedStyle(() => ({ opacity: d7op.value, transform: [{ translateY: d7ty.value }, { translateX: d7tx.value }] }));
+  const d8s = useAnimatedStyle(() => ({ opacity: d8op.value, transform: [{ translateY: d8ty.value }, { translateX: d8tx.value }] }));
+  const dropStyles = [d0s, d1s, d2s, d3s, d4s, d5s, d6s, d7s, d8s];
+
+  const sp0s = useAnimatedStyle(() => ({ opacity: sp0.value }));
+  const sp1s = useAnimatedStyle(() => ({ opacity: sp1.value }));
+  const sp2s = useAnimatedStyle(() => ({ opacity: sp2.value }));
+  const sparkStyles = [sp0s, sp1s, sp2s];
+
+  const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
+  const alive  = useRef(true);
+
+  useEffect(() => {
+    alive.current = true;
+    if (reduced) { canRot.value = -12; return; }
+
+    const T = loop ? 1 : 0.55; // celebration runs at 0.55× speed
+
+    const sched = (fn: () => void, ms: number) => {
+      const id = setTimeout(() => { if (alive.current) fn(); }, ms);
+      timers.current.push(id);
+    };
+
+    const runCycle = () => {
+      // Reset drops & sparkles
+      dropSvs.forEach(({ op, ty, tx }) => { op.value = 0; ty.value = 0; tx.value = 0; });
+      sparkSvs.forEach((sv) => { sv.value = 0; });
+      canTx.value = loop ? 20 : 10;
+
+      // 1. Approach
+      canTx.value = withTiming(0, { duration: Math.round(400 * T), easing: Easing.out(Easing.quad) });
+
+      // 2. Tilt
+      sched(() => {
+        canRot.value = withTiming(-22, { duration: Math.round(500 * T), easing: Easing.out(Easing.cubic) });
+      }, Math.round(400 * T));
+
+      // 3. Drops (staggered while tilted)
+      DROP_CONFIGS.forEach(({ delay, xDrift }, i) => {
+        const dur = Math.round(400 * T);
+        sched(() => {
+          const sv = dropSvs[i];
+          sv.op.value = withSequence(
+            withTiming(0.9, { duration: Math.round(90 * T) }),
+            withTiming(0, { duration: Math.round(310 * T) }),
+          );
+          sv.ty.value = withTiming(DROP_FALL, { duration: dur, easing: Easing.in(Easing.quad) });
+          sv.tx.value = withTiming(xDrift, { duration: dur });
+        }, Math.round((720 + delay) * T));
+      });
+
+      // 4. Plant bounce + sparkles on first drop landing
+      sched(() => {
+        plantSY.value = withSequence(
+          withTiming(1.03, { duration: 160 }),
+          withSpring(1, { damping: 10, stiffness: 180 }),
+        );
+        sparkSvs.forEach((sv, i) => {
+          sched(() => {
+            sv.value = withSequence(withTiming(1, { duration: 110 }), withTiming(0, { duration: 300 }));
+          }, i * 100);
+        });
+      }, Math.round(2050 * T));
+
+      // 5. Untilt
+      sched(() => {
+        canRot.value = withTiming(0, { duration: Math.round(400 * T) });
+      }, Math.round(2200 * T));
+
+      // 6. Loop or done
+      if (loop) {
+        sched(runCycle, Math.round(3800 * T));
+      }
+    };
+
+    sched(runCycle, loop ? 300 : 0);
+
+    return () => {
+      alive.current = false;
+      timers.current.forEach(clearTimeout);
+      timers.current = [];
+    };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [reduced, loop]);
+
+  return (
+    <View style={[ss.sceneContainer, style as object]} pointerEvents="none">
+      {/* Soft ellipse shadows under pot */}
+      <View style={ss.shadowEllipse1} />
+      <View style={ss.shadowEllipse2} />
+
+      {/* Plant */}
+      <Reanimated.View style={[ss.plantWrap, plantStyle]}>
+        <Image
+          source={require('../../../assets/images/care-plant.png')}
+          style={ss.plantImg}
+          resizeMode="contain"
+        />
+      </Reanimated.View>
+
+      {/* Watering can */}
+      <Reanimated.View style={[ss.canWrap, canStyle]}>
+        <Image
+          source={require('../../../assets/images/care-can.png')}
+          style={ss.canImg}
+          resizeMode="contain"
+        />
+      </Reanimated.View>
+
+      {/* Water drops */}
+      {!reduced && DROP_CONFIGS.map((_, i) => (
+        <Reanimated.View
+          key={i}
+          style={[ss.waterDrop, dropStyles[i], { left: SPOUT_X, top: SPOUT_Y }]}
+        />
+      ))}
+
+      {/* Sparkles */}
+      {!reduced && SPARKLE_POS.map((pos, i) => (
+        <Reanimated.View key={i} style={[ss.sparkle, sparkStyles[i], { left: pos.x, top: pos.y }]}>
+          <Text style={ss.sparkleEmoji}>✨</Text>
+        </Reanimated.View>
+      ))}
+    </View>
+  );
+}
+
 // ─── Progress Ring ─────────────────────────────────────────────────────────
 
-function ProgressRing({ done, total, t }: { done: number; total: number; t: (k: string, p?: Record<string, unknown>) => string }) {
+function ProgressRing({ done, total, reduced, t }: { done: number; total: number; reduced: boolean; t: (k: string, p?: Record<string, unknown>) => string }) {
   const SIZE = 120;
   const STROKE = 10;
   const R = (SIZE - STROKE) / 2;
@@ -98,6 +320,11 @@ function ProgressRing({ done, total, t }: { done: number; total: number; t: (k: 
               .replace('{done}', String(done))
               .replace('{total}', String(total))}
       </Text>
+      {allDone && (
+        <View style={ss.celebrationWrap}>
+          <WateringScene loop={false} reduced={reduced} />
+        </View>
+      )}
     </View>
   );
 }
@@ -294,17 +521,19 @@ function UpcomingRow({
 
 function EmptyState({
   plants,
+  reduced,
   onAdd,
   t,
 }: {
   plants: SavedPlant[];
+  reduced: boolean;
   onAdd: () => void;
   t: (k: string, p?: Record<string, unknown>) => string;
 }) {
   const router = useRouter();
   return (
     <View style={ss.emptyWrap}>
-      <Text style={ss.emptyEmoji}>🪴</Text>
+      <WateringScene loop reduced={reduced} />
       <Text style={ss.emptyTitle}>{t('care.emptyTitle')}</Text>
       <Text style={ss.emptyText}>{t('care.emptyText')}</Text>
       {plants.length > 0 ? (
@@ -724,7 +953,7 @@ export default function CareScreen() {
 
         {/* Progress ring */}
         {tasks.length > 0 && (
-          <ProgressRing done={doneCount} total={totalCount} t={t} />
+          <ProgressRing done={doneCount} total={totalCount} reduced={reducedMotion} t={t} />
         )}
 
         {/* Week strip */}
@@ -777,7 +1006,7 @@ export default function CareScreen() {
 
         {/* Empty state */}
         {tasks.length === 0 && !loading && (
-          <EmptyState plants={plants} onAdd={() => openAddSheet()} t={t} />
+          <EmptyState plants={plants} reduced={reducedMotion} onAdd={() => openAddSheet()} t={t} />
         )}
 
         <View style={{ height: 100 }} />
@@ -995,8 +1224,7 @@ const ss = StyleSheet.create({
   upcomingDivider: { height: 1, backgroundColor: Colors.cardBorder, marginHorizontal: 16 },
 
   // Empty state
-  emptyWrap: { alignItems: 'center', paddingHorizontal: 32, paddingTop: 48, gap: 12 },
-  emptyEmoji: { fontSize: 48 },
+  emptyWrap: { alignItems: 'center', paddingHorizontal: 32, paddingTop: 24, gap: 12 },
   emptyTitle: {
     fontSize: 20,
     fontWeight: '700',
@@ -1214,6 +1442,61 @@ const ss = StyleSheet.create({
 
   // Time shown on cards
   cardTime: { fontSize: 11, color: Colors.textMuted, fontFamily: 'Inter_400Regular' },
+
+  // Watering scene
+  sceneContainer: {
+    width: SCENE_W,
+    height: SCENE_H,
+    position: 'relative',
+    alignSelf: 'center',
+  },
+  plantWrap: {
+    position: 'absolute',
+    bottom: 0,
+    left: (SCENE_W - PLANT_W) / 2,
+    width: PLANT_W,
+  },
+  plantImg: { width: PLANT_W, height: SCENE_H * 0.85 },
+  canWrap: {
+    position: 'absolute',
+    right: 0,
+    top: 10,
+    width: CAN_W,
+  },
+  canImg: { width: CAN_W, height: 90 },
+  waterDrop: {
+    position: 'absolute',
+    width: 5,
+    height: 8,
+    borderRadius: 3,
+    backgroundColor: '#7EC8E3',
+  },
+  sparkle: { position: 'absolute' },
+  sparkleEmoji: { fontSize: 14 },
+  shadowEllipse1: {
+    position: 'absolute',
+    bottom: 4,
+    left: (SCENE_W - PLANT_W) / 2 + 20,
+    width: PLANT_W - 40,
+    height: 20,
+    borderRadius: 10,
+    backgroundColor: 'rgba(0,0,0,0.08)',
+  },
+  shadowEllipse2: {
+    position: 'absolute',
+    bottom: 9,
+    left: (SCENE_W - PLANT_W) / 2 + 38,
+    width: PLANT_W - 76,
+    height: 14,
+    borderRadius: 7,
+    backgroundColor: 'rgba(0,0,0,0.05)',
+  },
+  // Celebration scene in ring area (scaled down, no layout growth)
+  celebrationWrap: {
+    transform: [{ scale: 0.5 }],
+    marginVertical: -(SCENE_H / 4),
+    alignSelf: 'center',
+  },
 
   // Plant picker placeholder (image failed / missing)
   plantPickImgPlaceholder: {
