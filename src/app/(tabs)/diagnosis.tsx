@@ -31,8 +31,8 @@ import { pendingImageStore } from '@/stores/pendingImageStore';
 
 const MAX_API_EDGE = 1568;
 
-// Aspect ratio of the hero image: 720 × 670
-const HERO_ASPECT = 670 / 720;
+// Aspect ratio of the hero image: 917 × 667
+const HERO_ASPECT = 667 / 917;
 
 export default function DiagnosisTab() {
   const { t } = useLocale();
@@ -87,7 +87,7 @@ export default function DiagnosisTab() {
   }));
 
   const screenWidth = Dimensions.get('window').width;
-  const heroWidth = Math.min(screenWidth * 0.72, 300);
+  const heroWidth = Math.min(screenWidth * 0.90, 380);
   const heroHeight = heroWidth * HERO_ASPECT;
 
   const handleCamera = () => {
