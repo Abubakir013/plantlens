@@ -1,12 +1,13 @@
-import { Award, Flame, Flower, Microscope, Sprout, Target } from 'lucide-react-native';
+import { Award, ChevronLeft, ChevronRight, Flame, Flower, Microscope, Settings, Sprout, Target } from 'lucide-react-native';
 import React, { useEffect, useState } from 'react';
-import { Image, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Image, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Circle, Path } from 'react-native-svg';
 import { useRouter } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 
+import { HeaderIconButton } from '@/components/HeaderIconButton';
 import { Colors } from '@/constants/colors';
 import { usePlantCollection } from '@/hooks/usePlantCollection';
 import { useLocale } from '@/hooks/useLocale';
@@ -99,54 +100,17 @@ export default function ProfileScreen() {
     <SafeAreaView style={styles.safeArea} edges={['top']}>
       {/* Top bar */}
       <View style={styles.topBar}>
-        <TouchableOpacity
-          style={styles.backBtn}
+        <HeaderIconButton
+          icon={isRTL ? ChevronRight : ChevronLeft}
           onPress={() => router.back()}
-          activeOpacity={0.75}
           accessibilityLabel={t('common.back')}
-        >
-          <Svg
-            width={20}
-            height={20}
-            viewBox="0 0 24 24"
-            fill="none"
-            style={isRTL ? { transform: [{ scaleX: -1 }] } : undefined}
-          >
-            <Path
-              d="M15 18L9 12L15 6"
-              stroke={Colors.darkGreen}
-              strokeWidth={2.5}
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </Svg>
-        </TouchableOpacity>
-
+        />
         <Text style={styles.topBarTitle}>{t('tabs.profile')}</Text>
-
-        <TouchableOpacity
-          style={styles.gearBtn}
+        <HeaderIconButton
+          icon={Settings}
           onPress={() => router.push('/settings')}
-          activeOpacity={0.75}
           accessibilityLabel={t('profile.settings')}
-        >
-          <Svg width={22} height={22} viewBox="0 0 24 24" fill="none">
-            <Path
-              d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"
-              stroke={Colors.darkGreen}
-              strokeWidth={2}
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-            <Path
-              d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"
-              stroke={Colors.darkGreen}
-              strokeWidth={2}
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </Svg>
-        </TouchableOpacity>
+        />
       </View>
 
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
@@ -272,32 +236,6 @@ const styles = StyleSheet.create({
     color: Colors.textPrimary,
     fontFamily: 'Inter_700Bold',
     letterSpacing: -0.5,
-  },
-  backBtn: {
-    width: 42,
-    height: 42,
-    borderRadius: 21,
-    backgroundColor: Colors.white,
-    alignItems: 'center',
-    justifyContent: 'center',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.08,
-    shadowRadius: 6,
-    elevation: 3,
-  },
-  gearBtn: {
-    width: 42,
-    height: 42,
-    borderRadius: 21,
-    backgroundColor: Colors.white,
-    alignItems: 'center',
-    justifyContent: 'center',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.08,
-    shadowRadius: 6,
-    elevation: 3,
   },
   scrollContent: {
     paddingHorizontal: 20,
