@@ -91,6 +91,8 @@ export interface OStr {
   // TR1: Awards & ratings
   tr1_title: string; tr1_sub: string;
   tr1_b1: string; tr1_b2: string; tr1_b3: string; tr1_cta: string;
+  tr1_why_title: string; tr1_why_sub: string;
+  tr1_w1: string; tr1_w2: string; tr1_w3: string; tr1_w4: string;
 
   // TR2: Community stats
   tr2_title: string; tr2_sub: string;
@@ -107,6 +109,9 @@ export interface OStr {
   rv_sol_watering: string; rv_sol_watering_desc: string;
   rv_sol_default: string; rv_sol_default_desc: string;
   rv_cta: string;
+  rv_c1_title: string; rv_c1_desc: string;
+  rv_c2_title: string; rv_c2_desc: string;
+  rv_c3_title: string; rv_c3_desc: string;
 
   // Plan Building loading screen
   plan_s1: string;
@@ -293,6 +298,12 @@ const en: OStr = {
   tr1_b2: '4.9 ★  ·  200,000+ Reviews',
   tr1_b3: 'App of the Day — App Store',
   tr1_cta: 'See My Plan →',
+  tr1_why_title: 'Why PlantLens',
+  tr1_why_sub:   'Simple, honest plant care.',
+  tr1_w1: 'Works in 40+ languages',
+  tr1_w2: 'Free to use',
+  tr1_w3: 'Your collection stays on your phone',
+  tr1_w4: 'Answers in seconds',
 
   tr2_title: 'You\'re in Good Company',
   tr2_sub: 'A global community of plant lovers.',
@@ -302,7 +313,7 @@ const en: OStr = {
   tr2_cta: 'Join the Community →',
 
   rv_title: '{{name}}\'s Care Blueprint is Ready.',
-  rv_sub: 'Here are the 3 biggest things PlantLens will fix for you.',
+  rv_sub: 'Here\'s what PlantLens does for your plants.',
   rv_sol_yellowing: 'Stop Leaf Drop & Yellowing',
   rv_sol_yellowing_desc: 'Diagnose root cause and apply the exact fix your plant needs.',
   rv_sol_pests: 'Eliminate Pests & Disease',
@@ -312,8 +323,14 @@ const en: OStr = {
   rv_sol_watering: 'Perfect Watering Schedule',
   rv_sol_watering_desc: 'Never over- or under-water again with smart reminders.',
   rv_sol_default: 'Full AI Care System',
-  rv_sol_default_desc: 'Continuous monitoring and expert guidance for every plant.',
+  rv_sol_default_desc: 'Expert guidance for every plant.',
   rv_cta: 'Start My Free Trial →',
+  rv_c1_title: 'Catch Pests & Disease Early',
+  rv_c1_desc:  'Spot problems from a photo and get clear steps to treat them.',
+  rv_c2_title: 'Help Your Plants Thrive',
+  rv_c2_desc:  'Get the right light, watering, feeding and soil for each plant.',
+  rv_c3_title: 'Your AI Plant Assistant',
+  rv_c3_desc:  'Ask about any plant, anytime — answers in seconds.',
 
   plan_s1: 'Analyzing your answers',
   plan_s2: 'Matching care tips to your experience',
@@ -513,6 +530,12 @@ const ru: OStr = {
   tr1_b2: '4,9 ★  ·  200 000+ отзывов',
   tr1_b3: 'App of the Day — App Store',
   tr1_cta: 'Посмотреть мой план →',
+  tr1_why_title: 'Почему PlantLens',
+  tr1_why_sub:   'Простой и честный уход за растениями.',
+  tr1_w1: 'Работает на 40+ языках',
+  tr1_w2: 'Бесплатно',
+  tr1_w3: 'Ваша коллекция хранится на телефоне',
+  tr1_w4: 'Ответы за секунды',
 
   tr2_title: 'Вы в хорошей компании',
   tr2_sub: 'Глобальное сообщество любителей растений.',
@@ -522,7 +545,7 @@ const ru: OStr = {
   tr2_cta: 'Присоединиться к сообществу →',
 
   rv_title: 'Персональный план {{name}} готов.',
-  rv_sub: 'Вот 3 главные проблемы, которые PlantLens решит для вас.',
+  rv_sub: 'Вот что PlantLens делает для ваших растений.',
   rv_sol_yellowing: 'Остановить пожелтение и опад листьев',
   rv_sol_yellowing_desc: 'Диагностируем причину и применяем точное решение для вашего растения.',
   rv_sol_pests: 'Избавиться от вредителей и болезней',
@@ -532,8 +555,14 @@ const ru: OStr = {
   rv_sol_watering: 'Идеальное расписание полива',
   rv_sol_watering_desc: 'Никогда больше не переливайте и не забывайте о поливе.',
   rv_sol_default: 'Полная ИИ-система ухода',
-  rv_sol_default_desc: 'Постоянный мониторинг и экспертные советы для каждого растения.',
+  rv_sol_default_desc: 'Экспертные советы для каждого растения.',
   rv_cta: 'Начать бесплатный период →',
+  rv_c1_title: 'Раннее обнаружение вредителей и болезней',
+  rv_c1_desc:  'Находите проблемы по фото и получайте чёткие шаги по лечению.',
+  rv_c2_title: 'Помогайте растениям процветать',
+  rv_c2_desc:  'Правильный свет, полив, подкормка и грунт для каждого растения.',
+  rv_c3_title: 'Ваш ИИ-помощник по растениям',
+  rv_c3_desc:  'Задавайте вопросы о любом растении в любое время — ответы за секунды.',
 
   plan_s1: 'Анализируем ваши ответы',
   plan_s2: 'Подбираем советы по уходу для вашего уровня',

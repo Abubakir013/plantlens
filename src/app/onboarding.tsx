@@ -1355,16 +1355,84 @@ function TR0_Testimonials({ t, onNext }: { t: TFn; onNext: () => void; step: num
   );
 }
 
-function TR1_Awards({ t, onNext, step }: { t: TFn; onNext: () => void; step: number }) {
-  const badges = [t('tr1_b1'), t('tr1_b2'), t('tr1_b3')];
+function TR1_Awards({ t, onNext }: { t: TFn; onNext: () => void; step: number }) {
+  const rows: { emoji: string; text: string }[] = __DEV__
+    ? [
+        { emoji: '🏆', text: t('tr1_b1') },
+        { emoji: '⭐', text: t('tr1_b2') },
+        { emoji: '🍎', text: t('tr1_b3') },
+      ]
+    : [
+        { emoji: '🌍', text: t('tr1_w1') },
+        { emoji: '🎁', text: t('tr1_w2') },
+        { emoji: '📱', text: t('tr1_w3') },
+        { emoji: '⚡', text: t('tr1_w4') },
+      ];
+
+  const op0 = useSharedValue(0); const ty0 = useSharedValue(40); const sc0 = useSharedValue(0.4);
+  const op1 = useSharedValue(0); const ty1 = useSharedValue(40); const sc1 = useSharedValue(0.4);
+  const op2 = useSharedValue(0); const ty2 = useSharedValue(40); const sc2 = useSharedValue(0.4);
+  const op3 = useSharedValue(0); const ty3 = useSharedValue(40); const sc3 = useSharedValue(0.4);
+
+  useEffect(() => {
+    const allOps = [op0, op1, op2, op3];
+    const allTys = [ty0, ty1, ty2, ty3];
+    const allScs = [sc0, sc1, sc2, sc3];
+    AccessibilityInfo.isReduceMotionEnabled().then(rm => {
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
+      if (rm) {
+        allOps.forEach(sv => { sv.value = 1; });
+        allTys.forEach(sv => { sv.value = 0; });
+        allScs.forEach(sv => { sv.value = 1; });
+        return;
+      }
+      rows.forEach((_, i) => {
+        const delay = i * 150;
+        allOps[i].value = withDelay(delay, withTiming(1, { duration: 380 }));
+        allTys[i].value = withDelay(delay, withTiming(0, { duration: 400, easing: Easing.out(Easing.quad) }));
+        allScs[i].value = withDelay(delay + 250, withSpring(1, { damping: 8, stiffness: 180 }));
+        setTimeout(() => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {}), delay);
+      });
+    });
+  }, []);
+
+  const style0 = useAnimatedStyle(() => ({ opacity: op0.value, transform: [{ translateY: ty0.value }] }));
+  const eStyle0 = useAnimatedStyle(() => ({ transform: [{ scale: sc0.value }] }));
+  const style1 = useAnimatedStyle(() => ({ opacity: op1.value, transform: [{ translateY: ty1.value }] }));
+  const eStyle1 = useAnimatedStyle(() => ({ transform: [{ scale: sc1.value }] }));
+  const style2 = useAnimatedStyle(() => ({ opacity: op2.value, transform: [{ translateY: ty2.value }] }));
+  const eStyle2 = useAnimatedStyle(() => ({ transform: [{ scale: sc2.value }] }));
+  const style3 = useAnimatedStyle(() => ({ opacity: op3.value, transform: [{ translateY: ty3.value }] }));
+  const eStyle3 = useAnimatedStyle(() => ({ transform: [{ scale: sc3.value }] }));
+
+  const cardStyles  = [style0, style1, style2, style3];
+  const emojiStyles = [eStyle0, eStyle1, eStyle2, eStyle3];
+
   return (
     <View style={ss.qCenter}>
-      <QHeader title={t('tr1_title')} sub={t('tr1_sub')} />
-      {badges.map((b, i) => (
-        <AwardItem key={i} text={b} delay={i * 250} />
-      ))}
+      <QHeader
+        title={__DEV__ ? t('tr1_title') : t('tr1_why_title')}
+        sub={__DEV__ ? t('tr1_sub') : t('tr1_why_sub')}
+      />
+      <View style={{ gap: 12 }}>
+        {rows.map((row, i) => (
+          <Animated.View key={i} style={[ss.awardCard, cardStyles[i]]}>
+            <Animated.View style={[emojiSS.box, emojiStyles[i]]}>
+              <Text style={emojiSS.text}>{row.emoji}</Text>
+            </Animated.View>
+            <Text style={ss.awardText}>{row.text}</Text>
+          </Animated.View>
+        ))}
+      </View>
       <View style={{ height: 24 }} />
-      <BouncyBtn label={t('tr1_cta')} onPress={onNext} style={{ width: SW - 64 }} />
+      <BouncyBtn
+        label={t('tr1_cta')}
+        onPress={() => {
+          Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {});
+          onNext();
+        }}
+        style={{ width: SW - 64 }}
+      />
     </View>
   );
 }
@@ -1402,26 +1470,74 @@ const SOL_MAP: Record<string, { title: keyof OStr; desc: keyof OStr; Icon: React
   default:   { title: 'rv_sol_default',   desc: 'rv_sol_default_desc',   Icon: Leaf },
 };
 
-function RV_Reveal({ t, data, onNext, step }: { t: TFn; data: OData; onNext: () => void; step: number }) {
-  const selected = [...data.struggles.slice(0, 3)];
-  while (selected.length < 3) selected.push('default');
+function RV_Reveal({ t, data, onNext }: { t: TFn; data: OData; onNext: () => void; step: number }) {
+  const cards = [
+    { emoji: '🐛', title: t('rv_c1_title'), desc: t('rv_c1_desc') },
+    { emoji: '🌱', title: t('rv_c2_title'), desc: t('rv_c2_desc') },
+    { emoji: '🤖', title: t('rv_c3_title'), desc: t('rv_c3_desc') },
+  ];
+
+  const op0 = useSharedValue(0); const ty0 = useSharedValue(40); const sc0 = useSharedValue(0.4);
+  const op1 = useSharedValue(0); const ty1 = useSharedValue(40); const sc1 = useSharedValue(0.4);
+  const op2 = useSharedValue(0); const ty2 = useSharedValue(40); const sc2 = useSharedValue(0.4);
+
+  useEffect(() => {
+    const allOps = [op0, op1, op2];
+    const allTys = [ty0, ty1, ty2];
+    const allScs = [sc0, sc1, sc2];
+    AccessibilityInfo.isReduceMotionEnabled().then(rm => {
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
+      if (rm) {
+        allOps.forEach(sv => { sv.value = 1; });
+        allTys.forEach(sv => { sv.value = 0; });
+        allScs.forEach(sv => { sv.value = 1; });
+        return;
+      }
+      cards.forEach((_, i) => {
+        const delay = i * 150;
+        allOps[i].value = withDelay(delay, withTiming(1, { duration: 380 }));
+        allTys[i].value = withDelay(delay, withTiming(0, { duration: 400, easing: Easing.out(Easing.quad) }));
+        allScs[i].value = withDelay(delay + 250, withSpring(1, { damping: 8, stiffness: 180 }));
+        setTimeout(() => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {}), delay);
+      });
+    });
+  }, []);
+
+  const style0 = useAnimatedStyle(() => ({ opacity: op0.value, transform: [{ translateY: ty0.value }] }));
+  const eStyle0 = useAnimatedStyle(() => ({ transform: [{ scale: sc0.value }] }));
+  const style1 = useAnimatedStyle(() => ({ opacity: op1.value, transform: [{ translateY: ty1.value }] }));
+  const eStyle1 = useAnimatedStyle(() => ({ transform: [{ scale: sc1.value }] }));
+  const style2 = useAnimatedStyle(() => ({ opacity: op2.value, transform: [{ translateY: ty2.value }] }));
+  const eStyle2 = useAnimatedStyle(() => ({ transform: [{ scale: sc2.value }] }));
+
+  const cardStyles  = [style0, style1, style2];
+  const emojiStyles = [eStyle0, eStyle1, eStyle2];
+
   return (
     <View style={ss.qCenter}>
       <QHeader title={t('rv_title', { name: data.name || '…' })} sub={t('rv_sub')} />
-      {selected.map((key, i) => {
-        const sol = SOL_MAP[key] ?? SOL_MAP.default;
-        return (
-          <RevealItem
-            key={i}
-            Icon={sol.Icon}
-            title={t(sol.title)}
-            desc={t(sol.desc)}
-            delay={i * 300 + 200}
-          />
-        );
-      })}
+      <View style={{ gap: 12 }}>
+        {cards.map((card, i) => (
+          <Animated.View key={i} style={[ss.revealCard, cardStyles[i]]}>
+            <Animated.View style={[emojiSS.box, emojiStyles[i]]}>
+              <Text style={emojiSS.text}>{card.emoji}</Text>
+            </Animated.View>
+            <View style={{ flex: 1 }}>
+              <Text style={ss.revealTitle}>{card.title}</Text>
+              <Text style={ss.revealDesc}>{card.desc}</Text>
+            </View>
+          </Animated.View>
+        ))}
+      </View>
       <View style={{ height: 28 }} />
-      <BouncyBtn label={PAYMENTS_ENABLED ? t('rv_cta') : t('continue')} onPress={onNext} style={{ width: SW - 64 }} />
+      <BouncyBtn
+        label={PAYMENTS_ENABLED ? t('rv_cta') : t('continue')}
+        onPress={() => {
+          Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {});
+          onNext();
+        }}
+        style={{ width: SW - 64 }}
+      />
     </View>
   );
 }
@@ -2057,4 +2173,9 @@ const d1SS = StyleSheet.create({
 const tr0SS = StyleSheet.create({
   stars:       { fontSize: 20, color: '#FFC107', letterSpacing: 2, marginBottom: 10 },
   featureIcon: { fontSize: 28, marginBottom: 10 },
+});
+
+const emojiSS = StyleSheet.create({
+  box:  { width: 52, height: 52, borderRadius: 14, backgroundColor: '#E8F1EC', alignItems: 'center', justifyContent: 'center' },
+  text: { fontSize: 30, lineHeight: 36 },
 });
