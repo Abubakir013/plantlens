@@ -673,24 +673,6 @@ function PlanBuilding({ t, data, onNext, reduceMotion }: {
   const scanOp       = useSharedValue(1);
   const bracketAnim  = useSharedValue(1);
   const progW        = useSharedValue(0);
-  const checkOp      = useSharedValue(0);
-  const checkScale   = useSharedValue(0);
-
-  // 7 dot opacity values (must be top-level hooks)
-  const d0 = useSharedValue(0); const d1 = useSharedValue(0);
-  const d2 = useSharedValue(0); const d3 = useSharedValue(0);
-  const d4 = useSharedValue(0); const d5 = useSharedValue(0);
-  const d6 = useSharedValue(0);
-
-  const ds0 = useAnimatedStyle(() => ({ opacity: d0.value }));
-  const ds1 = useAnimatedStyle(() => ({ opacity: d1.value }));
-  const ds2 = useAnimatedStyle(() => ({ opacity: d2.value }));
-  const ds3 = useAnimatedStyle(() => ({ opacity: d3.value }));
-  const ds4 = useAnimatedStyle(() => ({ opacity: d4.value }));
-  const ds5 = useAnimatedStyle(() => ({ opacity: d5.value }));
-  const ds6 = useAnimatedStyle(() => ({ opacity: d6.value }));
-  const dotStyles = [ds0, ds1, ds2, ds3, ds4, ds5, ds6];
-  const dots       = [d0,  d1,  d2,  d3,  d4,  d5,  d6];
 
   const plantCountNum: Record<string, string> = { few: '1–5', many: '6–20', lots: '20+' };
   const n = plantCountNum[data.plantCount] ?? '';
@@ -728,14 +710,6 @@ function PlanBuilding({ t, data, onNext, reduceMotion }: {
         ), -1, false,
       );
 
-      // Detection dots appear as scan line passes (first sweep timing)
-      DOT_POS.forEach((pos, i) => {
-        dots[i].value = withDelay(dotDelay(pos.y), withSequence(
-          withTiming(1, { duration: 150 }),
-          withTiming(1, { duration: 450 }),
-          withTiming(0, { duration: 300 }),
-        ));
-      });
     }
 
     // Progress bar fills over 4.6 s
@@ -751,11 +725,11 @@ function PlanBuilding({ t, data, onNext, reduceMotion }: {
       if (!reduceMotion) {
         scanOp.value      = withTiming(0, { duration: 300 });
         bracketAnim.value = withSpring(0.88, { damping: 14 });
-        checkOp.value     = withDelay(200, withTiming(1, { duration: 350 }));
-        checkScale.value  = withDelay(200, withSequence(
-          withSpring(1.18, { damping: 7 }),
-          withSpring(1.0,  { damping: 12 }),
-        ));
+        // Gentle success pulse on the flower: 1 → 1.06 → 1
+        flowerScale.value = withSequence(
+          withTiming(1.06, { duration: 400, easing: Easing.inOut(Easing.sin) }),
+          withTiming(1.0,  { duration: 400, easing: Easing.inOut(Easing.sin) }),
+        );
       }
     }, 4400);
     const t5 = setTimeout(onNext, 5100);
@@ -770,18 +744,11 @@ function PlanBuilding({ t, data, onNext, reduceMotion }: {
   }));
   const bracketStyle = useAnimatedStyle(() => ({ transform: [{ scale: bracketAnim.value }] }));
   const progStyle    = useAnimatedStyle(() => ({ width: `${progW.value * 100}%` as any }));
-  const checkStyle   = useAnimatedStyle(() => ({
-    opacity: checkOp.value,
-    transform: [{ scale: checkScale.value }],
-  }));
 
   return (
     <View style={pbSS.wrap}>
       {/* ── Visual ── */}
       <View style={pbSS.visual}>
-        {/* Soft pink radial glow */}
-        <View style={pbSS.glow} />
-
         {/* Flower image — breathing */}
         <Animated.View style={flowerStyle}>
           <Image
@@ -809,14 +776,6 @@ function PlanBuilding({ t, data, onNext, reduceMotion }: {
           </Animated.View>
         )}
 
-        {/* Detection dots */}
-        {!reduceMotion && DOT_POS.map((pos, i) => (
-          <Animated.View
-            key={i}
-            style={[pbSS.dot, { left: pos.x - 4, top: pos.y - 4 }, dotStyles[i]]}
-          />
-        ))}
-
         {/* Scanner corner brackets */}
         <Animated.View style={[pbSS.bracketContainer, bracketStyle]}>
           <Svg width={VISUAL_SIZE} height={VISUAL_SIZE} style={{ position: 'absolute' }}>
@@ -843,16 +802,6 @@ function PlanBuilding({ t, data, onNext, reduceMotion }: {
           </Svg>
         </Animated.View>
 
-        {/* Success checkmark badge */}
-        {!reduceMotion && (
-          <Animated.View style={[pbSS.successBadge, checkStyle]}>
-            <Svg width={76} height={76} viewBox="0 0 76 76">
-              <Circle cx={38} cy={38} r={36} fill={OB.forest} />
-              <Path d="M 20 38 L 32 50 L 56 26" stroke="#FFF" strokeWidth={5}
-                fill="none" strokeLinecap="round" strokeLinejoin="round" />
-            </Svg>
-          </Animated.View>
-        )}
       </View>
 
       {/* ── Checklist ── */}
@@ -1646,17 +1595,6 @@ const pbSS = StyleSheet.create({
     justifyContent: 'center',
     overflow: 'hidden',
   },
-  glow: {
-    position: 'absolute',
-    width: 180,
-    height: 180,
-    borderRadius: 90,
-    backgroundColor: 'rgba(255, 182, 193, 0.28)',
-    shadowColor: '#FF69B4',
-    shadowRadius: 32,
-    shadowOpacity: 0.5,
-    shadowOffset: { width: 0, height: 0 },
-  },
   flowerImg: {
     width: 220,
     height: 220,
@@ -1669,28 +1607,10 @@ const pbSS = StyleSheet.create({
     height: 24,
     zIndex: 10,
   },
-  dot: {
-    position: 'absolute',
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-    backgroundColor: OB.sageMid,
-    shadowColor: OB.sage,
-    shadowRadius: 5,
-    shadowOpacity: 0.9,
-    shadowOffset: { width: 0, height: 0 },
-  },
   bracketContainer: {
     position: 'absolute',
     width: VISUAL_SIZE,
     height: VISUAL_SIZE,
-  },
-  successBadge: {
-    position: 'absolute',
-    shadowColor: OB.forest,
-    shadowRadius: 18,
-    shadowOpacity: 0.35,
-    shadowOffset: { width: 0, height: 4 },
   },
   checklist: {
     width: SW - 48,
