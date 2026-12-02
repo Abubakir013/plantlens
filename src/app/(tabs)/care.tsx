@@ -22,6 +22,7 @@ import Reanimated, {
   withSpring,
 } from 'react-native-reanimated';
 import { Image as ExpoImage } from 'expo-image';
+import { Asset } from 'expo-asset';
 import Svg, { Circle, Path } from 'react-native-svg';
 import { Check, Droplets, Plus } from 'lucide-react-native';
 import * as Haptics from 'expo-haptics';
@@ -43,9 +44,11 @@ import { formatTime, getAmLabel, getPmLabel, uses12h } from '@/utils/timeFormat'
 
 // ─── Watering Scene ──────────────────────────────────────────────────────────
 
-// Preload both assets on module load so they are in the memory-disk cache
-ExpoImage.prefetch(require('../../../assets/images/care-scene-final.png') as number);
-ExpoImage.prefetch(require('../../../assets/images/care-watering.webp') as number);
+// Preload local assets via expo-asset (ExpoImage.prefetch only accepts URL strings)
+Asset.loadAsync([
+  require('../../../assets/images/care-scene-final.png'),
+  require('../../../assets/images/care-watering.webp'),
+]).catch(() => {});
 
 function WateringScene({
   sceneKey,
