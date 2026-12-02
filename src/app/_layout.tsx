@@ -15,6 +15,7 @@ import * as Notifications from 'expo-notifications';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { LocaleProvider } from '@/contexts/LocaleContext';
 import { ONBOARDING_KEY } from '@/app/onboarding';
 import { DEV_ALWAYS_SHOW_ONBOARDING } from '@/constants/config';
@@ -71,6 +72,7 @@ export default function RootLayout() {
   }
 
   return (
+    <GestureHandlerRootView style={{ flex: 1 }}>
     <LocaleProvider>
       <StatusBar style="dark" />
       <Stack screenOptions={{ headerShown: false }}>
@@ -94,5 +96,6 @@ export default function RootLayout() {
       </Stack>
       {needsOnboarding && <Redirect href="/onboarding" />}
     </LocaleProvider>
+    </GestureHandlerRootView>
   );
 }
