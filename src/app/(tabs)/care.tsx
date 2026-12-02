@@ -38,6 +38,7 @@ import { usePlantCollection, type SavedPlant } from '@/hooks/usePlantCollection'
 import { useLocale } from '@/hooks/useLocale';
 import { resolveImageUri } from '@/utils/resolveImageUri';
 import { Colors } from '@/constants/colors';
+import { formatTime, getAmLabel, getPmLabel, uses12h } from '@/utils/timeFormat';
 
 // ─── Progress Ring ─────────────────────────────────────────────────────────
 
@@ -170,6 +171,7 @@ function TaskCard({
   plant,
   index,
   reducedMotion,
+  locale,
   onWater,
   onLongPress,
   t,
@@ -178,6 +180,7 @@ function TaskCard({
   plant: SavedPlant | undefined;
   index: number;
   reducedMotion: boolean;
+  locale: string;
   onWater: (task: CareTask, name: string) => void;
   onLongPress: (task: CareTask, plant: SavedPlant | undefined) => void;
   t: (k: string, p?: Record<string, unknown>) => string;
@@ -229,6 +232,7 @@ function TaskCard({
           <View style={[ss.chip, { backgroundColor: chipBg }]}>
             <Text style={[ss.chipText, { color: chipColor }]}>{chipText}</Text>
           </View>
+          <Text style={ss.cardTime}>{formatTime(task.reminderHour, task.reminderMinute, locale)}</Text>
         </View>
         <Reanimated.View style={animStyle}>
           <Pressable
@@ -251,10 +255,12 @@ function TaskCard({
 function UpcomingRow({
   task,
   plant,
+  locale,
   t,
 }: {
   task: CareTask;
   plant: SavedPlant | undefined;
+  locale: string;
   t: (k: string, p?: Record<string, unknown>) => string;
 }) {
   const due = nextDueDate(task);
@@ -279,7 +285,7 @@ function UpcomingRow({
         </View>
       )}
       <Text style={ss.upcomingName} numberOfLines={1}>{plant?.name ?? '—'}</Text>
-      <Text style={ss.upcomingDue}>{dueLabel}</Text>
+      <Text style={ss.upcomingDue}>{dueLabel} · {formatTime(task.reminderHour, task.reminderMinute, locale)}</Text>
     </View>
   );
 }
@@ -333,6 +339,42 @@ function UndoToast({ plantName, onUndo, t }: { plantName: string; onUndo: () => 
   );
 }
 
+// ─── Plant Pick Card ─────────────────────────────────────────────────────────
+
+function PlantPickCard({
+  item,
+  selected,
+  onPress,
+}: {
+  item: SavedPlant;
+  selected: boolean;
+  onPress: () => void;
+}) {
+  const [imgError, setImgError] = useState(false);
+  const uri = resolveImageUri(item.imageUri);
+  return (
+    <TouchableOpacity
+      style={[ss.plantPickCard, selected && ss.plantPickCardSel]}
+      onPress={onPress}
+      activeOpacity={0.8}
+    >
+      {imgError ? (
+        <View style={[ss.plantPickImg, ss.plantPickImgPlaceholder]}>
+          <Text style={ss.plantPickPlaceholderEmoji}>🌿</Text>
+        </View>
+      ) : (
+        <Image
+          source={{ uri }}
+          style={ss.plantPickImg}
+          resizeMode="cover"
+          onError={() => setImgError(true)}
+        />
+      )}
+      <Text style={ss.plantPickName} numberOfLines={2}>{item.name}</Text>
+    </TouchableOpacity>
+  );
+}
+
 // ─── Add Reminder Sheet ──────────────────────────────────────────────────────
 
 function AddReminderSheet({
@@ -341,6 +383,7 @@ function AddReminderSheet({
   preselectedPlantId,
   onClose,
   onSave,
+  locale,
   t,
 }: {
   visible: boolean;
@@ -348,6 +391,7 @@ function AddReminderSheet({
   preselectedPlantId?: string;
   onClose: () => void;
   onSave: (task: Omit<CareTask, 'id' | 'history' | 'notificationId'>, plantName: string) => Promise<void>;
+  locale: string;
   t: (k: string, p?: Record<string, unknown>) => string;
 }) {
   const router = useRouter();
@@ -356,6 +400,7 @@ function AddReminderSheet({
   const [hour, setHour] = useState(9);
   const [minute, setMinute] = useState(0);
   const [saving, setSaving] = useState(false);
+  const is12h = uses12h(locale);
 
   useEffect(() => {
     if (visible) {
@@ -426,24 +471,17 @@ function AddReminderSheet({
             keyExtractor={(p) => p.id}
             style={{ marginBottom: 16 }}
             contentContainerStyle={{ gap: 10, paddingHorizontal: 2 }}
-            renderItem={({ item }) => {
-              const sel = item.id === selectedPlantId;
-              const uri = resolveImageUri(item.imageUri);
-              return (
-                <TouchableOpacity
-                  style={[ss.plantPickCard, sel && ss.plantPickCardSel]}
-                  onPress={() => {
-                    setSelectedPlantId(item.id);
-                    setIntervalDays(parseSuggestedInterval(item.watering ?? ''));
-                    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
-                  }}
-                  activeOpacity={0.8}
-                >
-                  <Image source={{ uri }} style={ss.plantPickImg} resizeMode="cover" />
-                  <Text style={ss.plantPickName} numberOfLines={2}>{item.name}</Text>
-                </TouchableOpacity>
-              );
-            }}
+            renderItem={({ item }) => (
+              <PlantPickCard
+                item={item}
+                selected={item.id === selectedPlantId}
+                onPress={() => {
+                  setSelectedPlantId(item.id);
+                  setIntervalDays(parseSuggestedInterval(item.watering ?? ''));
+                  Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+                }}
+              />
+            )}
           />
         )}
 
@@ -481,7 +519,11 @@ function AddReminderSheet({
             <TouchableOpacity onPress={() => { setHour((h) => (h + 1) % 24); Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {}); }}>
               <Text style={ss.timeArrow}>▲</Text>
             </TouchableOpacity>
-            <Text style={ss.timeVal}>{String(hour).padStart(2, '0')}</Text>
+            <Text style={ss.timeVal}>
+              {is12h
+                ? String(hour === 0 ? 12 : hour > 12 ? hour - 12 : hour)
+                : String(hour).padStart(2, '0')}
+            </Text>
             <TouchableOpacity onPress={() => { setHour((h) => (h - 1 + 24) % 24); Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {}); }}>
               <Text style={ss.timeArrow}>▼</Text>
             </TouchableOpacity>
@@ -497,6 +539,21 @@ function AddReminderSheet({
               <Text style={ss.timeArrow}>▼</Text>
             </TouchableOpacity>
           </View>
+          {/* AM/PM pill for 12-hour locales */}
+          {is12h && (
+            <TouchableOpacity
+              style={ss.amPmPill}
+              onPress={() => {
+                setHour((h) => (h < 12 ? h + 12 : h - 12));
+                Haptics.selectionAsync().catch(() => {});
+              }}
+              activeOpacity={0.75}
+            >
+              <Text style={ss.amPmText}>
+                {hour < 12 ? getAmLabel(locale) : getPmLabel(locale)}
+              </Text>
+            </TouchableOpacity>
+          )}
         </View>
 
         {/* Save */}
@@ -694,6 +751,7 @@ export default function CareScreen() {
                 plant={getPlant(task.plantId)}
                 index={i}
                 reducedMotion={reducedMotion}
+                locale={locale}
                 onWater={handleWater}
                 onLongPress={handleLongPress}
                 t={t}
@@ -710,7 +768,7 @@ export default function CareScreen() {
               {upcomingTasks.map((task, i) => (
                 <View key={task.id}>
                   {i > 0 && <View style={ss.upcomingDivider} />}
-                  <UpcomingRow task={task} plant={getPlant(task.plantId)} t={t} />
+                  <UpcomingRow task={task} plant={getPlant(task.plantId)} locale={locale} t={t} />
                 </View>
               ))}
             </View>
@@ -746,6 +804,7 @@ export default function CareScreen() {
           await addTask(taskData, plantName);
           setSheetVisible(false);
         }}
+        locale={locale}
         t={t}
       />
     </SafeAreaView>
@@ -1151,5 +1210,37 @@ const ss = StyleSheet.create({
     fontWeight: '700',
     color: Colors.white,
     fontFamily: 'Inter_700Bold',
+  },
+
+  // Time shown on cards
+  cardTime: { fontSize: 11, color: Colors.textMuted, fontFamily: 'Inter_400Regular' },
+
+  // Plant picker placeholder (image failed / missing)
+  plantPickImgPlaceholder: {
+    backgroundColor: '#C8EDDA',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  plantPickPlaceholderEmoji: { fontSize: 20, opacity: 0.6 },
+
+  // AM/PM pill in 12h time picker
+  amPmPill: {
+    marginLeft: 8,
+    backgroundColor: Colors.mintMid,
+    borderRadius: 10,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    borderWidth: 1.5,
+    borderColor: Colors.primaryGreen,
+    alignItems: 'center',
+    justifyContent: 'center',
+    minWidth: 56,
+  },
+  amPmText: {
+    fontSize: 15,
+    fontWeight: '700',
+    color: Colors.darkGreen,
+    fontFamily: 'Inter_700Bold',
+    textAlign: 'center',
   },
 });
