@@ -10,13 +10,22 @@ import {
   PlayfairDisplay_700Bold,
   useFonts as usePlayfair,
 } from '@expo-google-fonts/playfair-display';
-import { Redirect, Stack } from 'expo-router';
+import { Redirect, Stack, useRouter } from 'expo-router';
+import * as Notifications from 'expo-notifications';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { LocaleProvider } from '@/contexts/LocaleContext';
 import { ONBOARDING_KEY } from '@/app/onboarding';
 import { DEV_ALWAYS_SHOW_ONBOARDING } from '@/constants/config';
+
+Notifications.setNotificationHandler({
+  handleNotification: async () => ({
+    shouldShowAlert: true,
+    shouldPlaySound: false,
+    shouldSetBadge: false,
+  }),
+});
 
 // Keys written during onboarding that must be cleared when resetting the flow.
 // Plant collection, language and streak are intentionally excluded.
@@ -30,6 +39,14 @@ export default function RootLayout() {
   });
   const [onboardingChecked, setOnboardingChecked] = useState(false);
   const [needsOnboarding, setNeedsOnboarding] = useState(false);
+  const router = useRouter();
+
+  useEffect(() => {
+    const sub = Notifications.addNotificationResponseReceivedListener(() => {
+      router.push('/(tabs)/care');
+    });
+    return () => sub.remove();
+  }, [router]);
 
   useEffect(() => {
     if (!interLoaded || !playfairLoaded) return;

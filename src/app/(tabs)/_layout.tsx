@@ -3,7 +3,7 @@ import React from 'react';
 import { ColorValue, Platform } from 'react-native';
 import Svg, { Path, Rect } from 'react-native-svg';
 
-import { Stethoscope } from 'lucide-react-native';
+import { Droplets, Stethoscope } from 'lucide-react-native';
 
 import { Colors } from '@/constants/colors';
 import { useLocale } from '@/hooks/useLocale';
@@ -83,6 +83,13 @@ export default function TabLayout() {
         options={{
           title: t('tabs.collection'),
           tabBarIcon: ({ color, size }) => <CollectionIcon color={color} size={size} />,
+        }}
+      />
+      <Tabs.Screen
+        name="care"
+        options={{
+          title: t('tabs.care'),
+          tabBarIcon: ({ color, size }) => <Droplets color={str(color)} size={size} />,
         }}
       />
 

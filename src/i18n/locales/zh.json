@@ -14,7 +14,8 @@
     "home": "首页",
     "collection": "收藏",
     "profile": "我的",
-    "diagnosis": "诊断"
+    "diagnosis": "诊断",
+    "care": "Care"
   },
   "home": {
     "tagline": "识别身边每一株植物",
@@ -213,5 +214,36 @@
     "benefits": "功效",
     "detailedGuide": "详细指南",
     "tips": "小贴士"
+  },
+  "care": {
+    "header": "Care",
+    "progressRing": "{done} of {total} watered today",
+    "allHappy": "All plants are happy today 🎉",
+    "todaySection": "Today",
+    "upcomingSection": "Upcoming",
+    "dueToday": "Due today",
+    "overdueNDays": "Overdue {n} days",
+    "done": "Done ✓",
+    "everyNDays": "Every {n} days",
+    "inNDays": "in {n} days",
+    "emptyTitle": "No reminders yet",
+    "emptyText": "Add plants to your collection, then set a watering reminder.",
+    "addReminder": "Add reminder",
+    "goToCollection": "Go to Collection",
+    "wateredToast": "Watered {plant}",
+    "undo": "Undo",
+    "newReminderTitle": "New reminder",
+    "selectPlant": "Select plant",
+    "interval": "Interval",
+    "time": "Reminder time",
+    "days": "days",
+    "reminderButton": "💧  Watering reminder",
+    "editReminder": "Edit reminder",
+    "pauseReminder": "Pause reminder",
+    "resumeReminder": "Resume reminder",
+    "deleteReminder": "Delete reminder",
+    "noPlants": "Add plants to your collection first",
+    "day": "day",
+    "in1Day": "tomorrow"
   }
 }

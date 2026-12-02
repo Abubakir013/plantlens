@@ -285,6 +285,13 @@ export default function PlantDetailScreen() {
 
           {/* Actions */}
           <View style={styles.actions}>
+            <TouchableOpacity
+              style={styles.reminderBtn}
+              onPress={() => router.push({ pathname: '/(tabs)/care', params: { openFor: plant.id } })}
+              activeOpacity={0.8}
+            >
+              <Text style={styles.reminderBtnText}>{t('care.reminderButton')}</Text>
+            </TouchableOpacity>
             <TouchableOpacity style={styles.removeBtn} onPress={handleDelete} activeOpacity={0.8}>
               <Text style={styles.removeBtnText}>{t('collection.removeTitle')}</Text>
             </TouchableOpacity>
@@ -500,6 +507,20 @@ const styles = StyleSheet.create({
   actions: {
     gap: 12,
     marginTop: 4,
+  },
+  reminderBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 14,
+    borderRadius: 14,
+    backgroundColor: Colors.darkGreen,
+  },
+  reminderBtnText: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: Colors.white,
+    fontFamily: 'Inter_600SemiBold',
   },
   removeBtn: {
     alignItems: 'center',
