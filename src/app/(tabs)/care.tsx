@@ -16,10 +16,12 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Reanimated, {
+  cancelAnimation,
   Easing,
   FadeInDown,
   useSharedValue,
   useAnimatedStyle,
+  withRepeat,
   withSequence,
   withSpring,
   withTiming,
@@ -27,7 +29,7 @@ import Reanimated, {
 import Svg, { Circle, Path } from 'react-native-svg';
 import { Droplets, Plus } from 'lucide-react-native';
 import * as Haptics from 'expo-haptics';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 
 import {
   useCareSchedule,
@@ -43,174 +45,247 @@ import { resolveImageUri } from '@/utils/resolveImageUri';
 import { Colors } from '@/constants/colors';
 import { formatTime, getAmLabel, getPmLabel, uses12h } from '@/utils/timeFormat';
 
-// ─── Watering Scene constants ────────────────────────────────────────────────
+// ─── Scene constants ─────────────────────────────────────────────────────────
 
 const SCENE_W = 260;
-const SCENE_H = 240;
-const CAN_W = 130;
+const SCENE_H = 250;
+const CAN_W   = 130;
 const PLANT_W = 170;
-// Spout tip in scene coordinates — tune these to match the asset visually
-const SPOUT_X = 139;
-const SPOUT_Y = 58;
-const LEAVES_Y = 168;
-const DROP_FALL = LEAVES_Y - SPOUT_Y; // ≈110
-
-const DROP_CONFIGS = [
-  { xDrift: -8,  delay: 0 },
-  { xDrift: -14, delay: 140 },
-  { xDrift: -6,  delay: 270 },
-  { xDrift: -11, delay: 400 },
-  { xDrift: -16, delay: 520 },
-  { xDrift: -9,  delay: 640 },
-  { xDrift: -13, delay: 760 },
-  { xDrift: -7,  delay: 870 },
-  { xDrift: -10, delay: 970 },
-] as const;
+const PLANT_H = Math.round(SCENE_H * 0.82); // 205
+// Physics
+const GRAVITY = 480; // px/s²
+// Rose centre in scene coords — tune these to match the asset visually
+const ROSE_X  = 136;
+const ROSE_Y  = 20;
+// y where water hits leaves
+const LEAF_Y  = 155;
 
 const SPARKLE_POS = [
   { x: 82,  y: 100 },
-  { x: 115, y: 88 },
+  { x: 115, y: 88  },
   { x: 100, y: 118 },
 ] as const;
+
+// Pre-planned spawn events [spawnMs, slot(0–12), vx, vy, ox, oy, h, durS]
+const WATER_SPAWNS: Array<[number, number, number, number, number, number, number, number]> = [
+  // Ramp in (0–300ms)
+  [0,    0, -62, 68,  0,  0,  9, 0.63],
+  [140,  1, -78, 56,  4,  2,  8, 0.59],
+  [270,  2, -55, 74, -3,  1, 10, 0.64],
+  // Full flow (300–1900ms)
+  [300,  3, -70, 60,  2,  0,  8, 0.60],
+  [380,  4, -85, 50,  5,  1,  7, 0.57],
+  [460,  5, -58, 72, -5,  0, 10, 0.65],
+  [540,  6, -73, 58, -1,  2,  8, 0.60],
+  [620,  7, -68, 64,  3,  0,  9, 0.62],
+  [700,  8, -50, 78, -4,  1,  8, 0.63],
+  [780,  9, -80, 54,  6,  0,  7, 0.58],
+  [860, 10, -65, 70,  0,  2, 10, 0.64],
+  [940, 11, -72, 58, -2,  0,  8, 0.60],
+  [1020,12, -57, 74,  5,  1,  9, 0.63],
+  [1100, 0, -84, 50, -3,  0,  7, 0.57],
+  [1180, 1, -66, 66,  2,  2,  9, 0.61],
+  [1260, 2, -78, 56, -5,  1,  8, 0.59],
+  [1340, 3, -53, 76,  4,  0, 10, 0.65],
+  [1420, 4, -69, 62,  0,  0,  8, 0.61],
+  [1500, 5, -82, 52,  3,  1,  7, 0.57],
+  [1580, 6, -61, 70, -2,  2,  9, 0.63],
+  [1660, 7, -75, 58,  5,  0,  8, 0.60],
+  [1740, 8, -58, 72, -4,  1, 10, 0.64],
+  [1820, 9, -70, 60,  1,  0,  8, 0.61],
+  // Taper (1900–2500ms)
+  [1960,10, -66, 62,  2,  1,  8, 0.60],
+  [2150,11, -74, 54, -2,  0,  7, 0.57],
+  [2320,12, -60, 70,  1,  2,  9, 0.62],
+];
+
+interface PCfg { vx: number; vy: number; ox: number; oy: number; h: number; dur: number; active: boolean; }
+const P_DEF: PCfg = { vx: 0, vy: 0, ox: 0, oy: 0, h: 8, dur: 0.6, active: false };
+
+function pStyle(prog: number, cfg: PCfg): object {
+  'worklet';
+  if (!cfg.active || prog <= 0) return { opacity: 0, left: -20, top: -20, width: 0, height: 0 };
+  const t = prog * cfg.dur;
+  const x = cfg.vx * t + cfg.ox;
+  const y = cfg.vy * t + 0.5 * GRAVITY * t * t + cfg.oy;
+  const velY = cfg.vy + GRAVITY * t;
+  const angle = Math.atan2(velY, cfg.vx) * (180 / Math.PI) + 90;
+  const dist = LEAF_Y - (ROSE_Y + y);
+  const fade = dist < 28 ? Math.max(0, dist / 28) : 1;
+  const fi   = prog < 0.14 ? prog / 0.14 : 1;
+  return {
+    left: ROSE_X + x - 1.25,
+    top:  ROSE_Y + y,
+    height: cfg.h,
+    transform: [{ rotate: `${angle}deg` }],
+    opacity: Math.max(0, fi * fade * 0.78),
+  };
+}
 
 // ─── Watering Scene ──────────────────────────────────────────────────────────
 
 function WateringScene({
-  loop = true,
+  play,
   reduced = false,
   style,
 }: {
-  loop?: boolean;
+  play: boolean;
   reduced?: boolean;
   style?: object;
 }) {
-  const canTx  = useSharedValue(loop ? 20 : 10);
-  const canRot = useSharedValue(reduced ? -12 : 0);
-  const plantSY = useSharedValue(1);
-
-  // 9 drops — each has opacity (op) + translateY (ty) + translateX (tx)
-  const d0op = useSharedValue(0); const d0ty = useSharedValue(0); const d0tx = useSharedValue(0);
-  const d1op = useSharedValue(0); const d1ty = useSharedValue(0); const d1tx = useSharedValue(0);
-  const d2op = useSharedValue(0); const d2ty = useSharedValue(0); const d2tx = useSharedValue(0);
-  const d3op = useSharedValue(0); const d3ty = useSharedValue(0); const d3tx = useSharedValue(0);
-  const d4op = useSharedValue(0); const d4ty = useSharedValue(0); const d4tx = useSharedValue(0);
-  const d5op = useSharedValue(0); const d5ty = useSharedValue(0); const d5tx = useSharedValue(0);
-  const d6op = useSharedValue(0); const d6ty = useSharedValue(0); const d6tx = useSharedValue(0);
-  const d7op = useSharedValue(0); const d7ty = useSharedValue(0); const d7tx = useSharedValue(0);
-  const d8op = useSharedValue(0); const d8ty = useSharedValue(0); const d8tx = useSharedValue(0);
-
-  const dropSvs = [
-    { op: d0op, ty: d0ty, tx: d0tx },
-    { op: d1op, ty: d1ty, tx: d1tx },
-    { op: d2op, ty: d2ty, tx: d2tx },
-    { op: d3op, ty: d3ty, tx: d3tx },
-    { op: d4op, ty: d4ty, tx: d4tx },
-    { op: d5op, ty: d5ty, tx: d5tx },
-    { op: d6op, ty: d6ty, tx: d6tx },
-    { op: d7op, ty: d7ty, tx: d7tx },
-    { op: d8op, ty: d8ty, tx: d8tx },
-  ];
-
-  // 3 sparkles — opacity only
+  const canTy      = useSharedValue(0);
+  const canRot     = useSharedValue(0);
+  const canSway    = useSharedValue(0);
+  const plantCross = useSharedValue(0);
+  const plantScale = useSharedValue(0.94);
   const sp0 = useSharedValue(0);
   const sp1 = useSharedValue(0);
   const sp2 = useSharedValue(0);
-  const sparkSvs = [sp0, sp1, sp2];
 
-  // Animated styles
+  // 13 particle slots — 2 shared values each
+  const prog0  = useSharedValue(0); const cfg0  = useSharedValue<PCfg>(P_DEF);
+  const prog1  = useSharedValue(0); const cfg1  = useSharedValue<PCfg>(P_DEF);
+  const prog2  = useSharedValue(0); const cfg2  = useSharedValue<PCfg>(P_DEF);
+  const prog3  = useSharedValue(0); const cfg3  = useSharedValue<PCfg>(P_DEF);
+  const prog4  = useSharedValue(0); const cfg4  = useSharedValue<PCfg>(P_DEF);
+  const prog5  = useSharedValue(0); const cfg5  = useSharedValue<PCfg>(P_DEF);
+  const prog6  = useSharedValue(0); const cfg6  = useSharedValue<PCfg>(P_DEF);
+  const prog7  = useSharedValue(0); const cfg7  = useSharedValue<PCfg>(P_DEF);
+  const prog8  = useSharedValue(0); const cfg8  = useSharedValue<PCfg>(P_DEF);
+  const prog9  = useSharedValue(0); const cfg9  = useSharedValue<PCfg>(P_DEF);
+  const prog10 = useSharedValue(0); const cfg10 = useSharedValue<PCfg>(P_DEF);
+  const prog11 = useSharedValue(0); const cfg11 = useSharedValue<PCfg>(P_DEF);
+  const prog12 = useSharedValue(0); const cfg12 = useSharedValue<PCfg>(P_DEF);
+
+  const progSvs = [prog0,prog1,prog2,prog3,prog4,prog5,prog6,prog7,prog8,prog9,prog10,prog11,prog12];
+  const cfgSvs  = [cfg0, cfg1, cfg2, cfg3, cfg4, cfg5, cfg6, cfg7, cfg8, cfg9, cfg10, cfg11, cfg12];
+
   const canStyle = useAnimatedStyle(() => ({
     transform: [
-      { translateX: canTx.value },
+      { translateY: canTy.value },
       { translateX: 55 },
-      { rotate: `${canRot.value}deg` },
+      { rotate: `${canRot.value + canSway.value}deg` },
       { translateX: -55 },
     ],
   }));
-  const plantStyle = useAnimatedStyle(() => ({ transform: [{ scaleY: plantSY.value }] }));
-
-  const d0s = useAnimatedStyle(() => ({ opacity: d0op.value, transform: [{ translateY: d0ty.value }, { translateX: d0tx.value }] }));
-  const d1s = useAnimatedStyle(() => ({ opacity: d1op.value, transform: [{ translateY: d1ty.value }, { translateX: d1tx.value }] }));
-  const d2s = useAnimatedStyle(() => ({ opacity: d2op.value, transform: [{ translateY: d2ty.value }, { translateX: d2tx.value }] }));
-  const d3s = useAnimatedStyle(() => ({ opacity: d3op.value, transform: [{ translateY: d3ty.value }, { translateX: d3tx.value }] }));
-  const d4s = useAnimatedStyle(() => ({ opacity: d4op.value, transform: [{ translateY: d4ty.value }, { translateX: d4tx.value }] }));
-  const d5s = useAnimatedStyle(() => ({ opacity: d5op.value, transform: [{ translateY: d5ty.value }, { translateX: d5tx.value }] }));
-  const d6s = useAnimatedStyle(() => ({ opacity: d6op.value, transform: [{ translateY: d6ty.value }, { translateX: d6tx.value }] }));
-  const d7s = useAnimatedStyle(() => ({ opacity: d7op.value, transform: [{ translateY: d7ty.value }, { translateX: d7tx.value }] }));
-  const d8s = useAnimatedStyle(() => ({ opacity: d8op.value, transform: [{ translateY: d8ty.value }, { translateX: d8tx.value }] }));
-  const dropStyles = [d0s, d1s, d2s, d3s, d4s, d5s, d6s, d7s, d8s];
-
+  const dryStyle     = useAnimatedStyle(() => ({ opacity: 1 - plantCross.value }));
+  const healthyStyle = useAnimatedStyle(() => ({
+    opacity: plantCross.value,
+    transform: [
+      { translateY: PLANT_H * 0.5 * (1 - plantScale.value) },
+      { scaleY: plantScale.value },
+    ],
+  }));
   const sp0s = useAnimatedStyle(() => ({ opacity: sp0.value }));
   const sp1s = useAnimatedStyle(() => ({ opacity: sp1.value }));
   const sp2s = useAnimatedStyle(() => ({ opacity: sp2.value }));
   const sparkStyles = [sp0s, sp1s, sp2s];
 
+  const sty0  = useAnimatedStyle(() => pStyle(prog0.value,  cfg0.value));
+  const sty1  = useAnimatedStyle(() => pStyle(prog1.value,  cfg1.value));
+  const sty2  = useAnimatedStyle(() => pStyle(prog2.value,  cfg2.value));
+  const sty3  = useAnimatedStyle(() => pStyle(prog3.value,  cfg3.value));
+  const sty4  = useAnimatedStyle(() => pStyle(prog4.value,  cfg4.value));
+  const sty5  = useAnimatedStyle(() => pStyle(prog5.value,  cfg5.value));
+  const sty6  = useAnimatedStyle(() => pStyle(prog6.value,  cfg6.value));
+  const sty7  = useAnimatedStyle(() => pStyle(prog7.value,  cfg7.value));
+  const sty8  = useAnimatedStyle(() => pStyle(prog8.value,  cfg8.value));
+  const sty9  = useAnimatedStyle(() => pStyle(prog9.value,  cfg9.value));
+  const sty10 = useAnimatedStyle(() => pStyle(prog10.value, cfg10.value));
+  const sty11 = useAnimatedStyle(() => pStyle(prog11.value, cfg11.value));
+  const sty12 = useAnimatedStyle(() => pStyle(prog12.value, cfg12.value));
+  const dropStyles = [sty0,sty1,sty2,sty3,sty4,sty5,sty6,sty7,sty8,sty9,sty10,sty11,sty12];
+
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
-  const alive  = useRef(true);
+  const alive  = useRef(false);
+
+  const resetAll = useCallback(() => {
+    timers.current.forEach(clearTimeout);
+    timers.current = [];
+    cancelAnimation(canTy); cancelAnimation(canRot); cancelAnimation(canSway);
+    cancelAnimation(plantCross); cancelAnimation(plantScale);
+    cancelAnimation(sp0); cancelAnimation(sp1); cancelAnimation(sp2);
+    progSvs.forEach((p) => { cancelAnimation(p); p.value = 0; });
+    cfgSvs.forEach((c)  => { c.value = { ...P_DEF }; });
+    canTy.value = 0; canRot.value = 0; canSway.value = 0;
+    plantCross.value = 0; plantScale.value = 0.94;
+    sp0.value = 0; sp1.value = 0; sp2.value = 0;
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => {
-    alive.current = true;
-    if (reduced) { canRot.value = -12; return; }
+    if (!play) { alive.current = false; resetAll(); return; }
 
-    const T = loop ? 1 : 0.55; // celebration runs at 0.55× speed
+    resetAll();
+    alive.current = true;
+
+    if (reduced) {
+      plantCross.value = 1;
+      plantScale.value = 1;
+      return;
+    }
 
     const sched = (fn: () => void, ms: number) => {
       const id = setTimeout(() => { if (alive.current) fn(); }, ms);
       timers.current.push(id);
     };
 
-    const runCycle = () => {
-      // Reset drops & sparkles
-      dropSvs.forEach(({ op, ty, tx }) => { op.value = 0; ty.value = 0; tx.value = 0; });
-      sparkSvs.forEach((sv) => { sv.value = 0; });
-      canTx.value = loop ? 20 : 10;
+    // 1. Can lifts + tilts
+    canTy.value = withTiming(-6, { duration: 300, easing: Easing.out(Easing.quad) });
+    sched(() => {
+      canRot.value = withTiming(-28, { duration: 600, easing: Easing.inOut(Easing.quad) });
+    }, 100);
 
-      // 1. Approach
-      canTx.value = withTiming(0, { duration: Math.round(400 * T), easing: Easing.out(Easing.quad) });
+    // 2. Can sways while pouring
+    sched(() => {
+      canSway.value = withRepeat(
+        withSequence(
+          withTiming( 2, { duration: 450, easing: Easing.inOut(Easing.quad) }),
+          withTiming(-2, { duration: 450, easing: Easing.inOut(Easing.quad) }),
+        ),
+        -1, false,
+      );
+    }, 700);
 
-      // 2. Tilt
+    // 3. Particle shower
+    WATER_SPAWNS.forEach(([t, si, vx, vy, ox, oy, h, dur]) => {
       sched(() => {
-        canRot.value = withTiming(-22, { duration: Math.round(500 * T), easing: Easing.out(Easing.cubic) });
-      }, Math.round(400 * T));
+        cfgSvs[si].value = { vx, vy, ox, oy, h, dur, active: true };
+        progSvs[si].value = 0;
+        progSvs[si].value = withTiming(1, { duration: Math.round(dur * 1000) });
+        const doneId = setTimeout(() => {
+          if (alive.current) cfgSvs[si].value = { ...cfgSvs[si].value, active: false };
+        }, dur * 1000 + 80);
+        timers.current.push(doneId);
+      }, t);
+    });
 
-      // 3. Drops (staggered while tilted)
-      DROP_CONFIGS.forEach(({ delay, xDrift }, i) => {
-        const dur = Math.round(400 * T);
-        sched(() => {
-          const sv = dropSvs[i];
-          sv.op.value = withSequence(
-            withTiming(0.9, { duration: Math.round(90 * T) }),
-            withTiming(0, { duration: Math.round(310 * T) }),
-          );
-          sv.ty.value = withTiming(DROP_FALL, { duration: dur, easing: Easing.in(Easing.quad) });
-          sv.tx.value = withTiming(xDrift, { duration: dur });
-        }, Math.round((720 + delay) * T));
-      });
+    // 4. Crossfade + haptic at t=600ms
+    sched(() => {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+      plantCross.value = withTiming(1, { duration: 1200, easing: Easing.inOut(Easing.quad) });
+      plantScale.value = withSpring(1, { damping: 14, stiffness: 120, mass: 1 });
+    }, 600);
 
-      // 4. Plant bounce + sparkles on first drop landing
+    // 5. Success haptic
+    sched(() => {
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
+    }, 1850);
+
+    // 6. Sparkles
+    [sp0, sp1, sp2].forEach((sv, i) => {
       sched(() => {
-        plantSY.value = withSequence(
-          withTiming(1.03, { duration: 160 }),
-          withSpring(1, { damping: 10, stiffness: 180 }),
-        );
-        sparkSvs.forEach((sv, i) => {
-          sched(() => {
-            sv.value = withSequence(withTiming(1, { duration: 110 }), withTiming(0, { duration: 300 }));
-          }, i * 100);
-        });
-      }, Math.round(2050 * T));
+        sv.value = withSequence(withTiming(1, { duration: 110 }), withTiming(0, { duration: 300 }));
+      }, 2500 + i * 110);
+    });
 
-      // 5. Untilt
-      sched(() => {
-        canRot.value = withTiming(0, { duration: Math.round(400 * T) });
-      }, Math.round(2200 * T));
-
-      // 6. Loop or done
-      if (loop) {
-        sched(runCycle, Math.round(3800 * T));
-      }
-    };
-
-    sched(runCycle, loop ? 300 : 0);
+    // 7. Can untilts, stays
+    sched(() => {
+      cancelAnimation(canSway);
+      canSway.value = withTiming(0,  { duration: 300 });
+      canRot.value  = withTiming(0,  { duration: 500, easing: Easing.out(Easing.quad) });
+      canTy.value   = withTiming(0,  { duration: 400 });
+    }, 2700);
 
     return () => {
       alive.current = false;
@@ -218,16 +293,21 @@ function WateringScene({
       timers.current = [];
     };
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [reduced, loop]);
+  }, [play, reduced]);
 
   return (
     <View style={[ss.sceneContainer, style as object]} pointerEvents="none">
-      {/* Soft ellipse shadows under pot */}
-      <View style={ss.shadowEllipse1} />
-      <View style={ss.shadowEllipse2} />
+      {/* Plant: dry layer */}
+      <Reanimated.View style={[ss.plantWrap, dryStyle]}>
+        <Image
+          source={require('../../../assets/images/care-plant-dry.png')}
+          style={ss.plantImg}
+          resizeMode="contain"
+        />
+      </Reanimated.View>
 
-      {/* Plant */}
-      <Reanimated.View style={[ss.plantWrap, plantStyle]}>
+      {/* Plant: healthy layer */}
+      <Reanimated.View style={[ss.plantWrap, healthyStyle]}>
         <Image
           source={require('../../../assets/images/care-plant.png')}
           style={ss.plantImg}
@@ -244,12 +324,9 @@ function WateringScene({
         />
       </Reanimated.View>
 
-      {/* Water drops */}
-      {!reduced && DROP_CONFIGS.map((_, i) => (
-        <Reanimated.View
-          key={i}
-          style={[ss.waterDrop, dropStyles[i], { left: SPOUT_X, top: SPOUT_Y }]}
-        />
+      {/* Water particles */}
+      {!reduced && dropStyles.map((sty, i) => (
+        <Reanimated.View key={i} style={[ss.waterDrop, sty]} />
       ))}
 
       {/* Sparkles */}
@@ -322,7 +399,7 @@ function ProgressRing({ done, total, reduced, t }: { done: number; total: number
       </Text>
       {allDone && (
         <View style={ss.celebrationWrap}>
-          <WateringScene loop={false} reduced={reduced} />
+          <WateringScene play={allDone} reduced={reduced} />
         </View>
       )}
     </View>
@@ -522,18 +599,24 @@ function UpcomingRow({
 function EmptyState({
   plants,
   reduced,
+  play,
   onAdd,
+  onReplay,
   t,
 }: {
   plants: SavedPlant[];
   reduced: boolean;
+  play: boolean;
   onAdd: () => void;
+  onReplay: () => void;
   t: (k: string, p?: Record<string, unknown>) => string;
 }) {
   const router = useRouter();
   return (
     <View style={ss.emptyWrap}>
-      <WateringScene loop reduced={reduced} />
+      <TouchableOpacity onPress={onReplay} activeOpacity={0.9}>
+        <WateringScene play={play} reduced={reduced} />
+      </TouchableOpacity>
       <Text style={ss.emptyTitle}>{t('care.emptyTitle')}</Text>
       <Text style={ss.emptyText}>{t('care.emptyText')}</Text>
       {plants.length > 0 ? (
@@ -818,6 +901,7 @@ export default function CareScreen() {
   const { t, locale } = useLocale();
   const { openFor } = useLocalSearchParams<{ openFor?: string }>();
   const [reducedMotion, setReducedMotion] = useState(false);
+  const [scenePlaying, setScenePlaying] = useState(false);
   const [selectedDay, setSelectedDay] = useState(0);
   const [sheetVisible, setSheetVisible] = useState(false);
   const [preselectedPlantId, setPreselectedPlantId] = useState<string | undefined>();
@@ -833,6 +917,11 @@ export default function CareScreen() {
   useEffect(() => {
     AccessibilityInfo.isReduceMotionEnabled().then(setReducedMotion);
   }, []);
+
+  useFocusEffect(useCallback(() => {
+    setScenePlaying(true);
+    return () => setScenePlaying(false);
+  }, []));
 
   // Auto-open sheet when navigated from plant-detail
   useEffect(() => {
@@ -1006,7 +1095,17 @@ export default function CareScreen() {
 
         {/* Empty state */}
         {tasks.length === 0 && !loading && (
-          <EmptyState plants={plants} reduced={reducedMotion} onAdd={() => openAddSheet()} t={t} />
+          <EmptyState
+            plants={plants}
+            reduced={reducedMotion}
+            play={scenePlaying}
+            onAdd={() => openAddSheet()}
+            onReplay={() => {
+              setScenePlaying(false);
+              setTimeout(() => setScenePlaying(true), 80);
+            }}
+            t={t}
+          />
         )}
 
         <View style={{ height: 100 }} />
@@ -1460,37 +1559,18 @@ const ss = StyleSheet.create({
   canWrap: {
     position: 'absolute',
     right: 0,
-    top: 10,
+    top: -20, // higher position — creates clear gap between spout and leaves
     width: CAN_W,
   },
   canImg: { width: CAN_W, height: 90 },
   waterDrop: {
     position: 'absolute',
-    width: 5,
-    height: 8,
-    borderRadius: 3,
-    backgroundColor: '#7EC8E3',
+    width: 2.5,
+    borderRadius: 1.5,
+    backgroundColor: 'rgba(140,200,235,0.9)',
   },
   sparkle: { position: 'absolute' },
   sparkleEmoji: { fontSize: 14 },
-  shadowEllipse1: {
-    position: 'absolute',
-    bottom: 4,
-    left: (SCENE_W - PLANT_W) / 2 + 20,
-    width: PLANT_W - 40,
-    height: 20,
-    borderRadius: 10,
-    backgroundColor: 'rgba(0,0,0,0.08)',
-  },
-  shadowEllipse2: {
-    position: 'absolute',
-    bottom: 9,
-    left: (SCENE_W - PLANT_W) / 2 + 38,
-    width: PLANT_W - 76,
-    height: 14,
-    borderRadius: 7,
-    backgroundColor: 'rgba(0,0,0,0.05)',
-  },
   // Celebration scene in ring area (scaled down, no layout growth)
   celebrationWrap: {
     transform: [{ scale: 0.5 }],
