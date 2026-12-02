@@ -2,8 +2,11 @@ import * as ImageManipulator from 'expo-image-manipulator';
 import * as ImagePicker from 'expo-image-picker';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
+  AccessibilityInfo,
+  Dimensions,
+  Image,
   StyleSheet,
   Text,
   TouchableOpacity,
@@ -11,8 +14,16 @@ import {
 } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path, Circle } from 'react-native-svg';
-
-import { Camera, Stethoscope } from 'lucide-react-native';
+import Reanimated, {
+  Easing,
+  useAnimatedStyle,
+  useSharedValue,
+  withRepeat,
+  withSequence,
+  withTiming,
+} from 'react-native-reanimated';
+import { useFocusEffect } from 'expo-router';
+import { Camera } from 'lucide-react-native';
 
 import { Colors } from '@/constants/colors';
 import { useLocale } from '@/hooks/useLocale';
@@ -20,9 +31,64 @@ import { pendingImageStore } from '@/stores/pendingImageStore';
 
 const MAX_API_EDGE = 1568;
 
+// Aspect ratio of the hero image: 720 × 670
+const HERO_ASPECT = 670 / 720;
+
 export default function DiagnosisTab() {
   const { t } = useLocale();
   const insets = useSafeAreaInsets();
+  const [reducedMotion, setReducedMotion] = useState(false);
+
+  useEffect(() => {
+    AccessibilityInfo.isReduceMotionEnabled().then(setReducedMotion);
+  }, []);
+
+  // Shared values for entrance + float
+  const opacity = useSharedValue(0);
+  const scale = useSharedValue(0.96);
+  const floatY = useSharedValue(0);
+  const floatRunning = useRef(false);
+
+  useFocusEffect(
+    React.useCallback(() => {
+      if (reducedMotion) {
+        opacity.value = 1;
+        scale.value = 1;
+        return;
+      }
+      // Entrance: fade + scale
+      opacity.value = withTiming(1, { duration: 500, easing: Easing.out(Easing.cubic) });
+      scale.value = withTiming(1, { duration: 500, easing: Easing.out(Easing.cubic) }, (done) => {
+        if (done && !floatRunning.current) {
+          floatRunning.current = true;
+          floatY.value = withRepeat(
+            withSequence(
+              withTiming(-6, { duration: 1500, easing: Easing.inOut(Easing.sin) }),
+              withTiming(0, { duration: 1500, easing: Easing.inOut(Easing.sin) })
+            ),
+            -1,
+            false
+          );
+        }
+      });
+      return () => {
+        // Reset on blur so entrance replays next focus
+        opacity.value = 0;
+        scale.value = 0.96;
+        floatY.value = 0;
+        floatRunning.current = false;
+      };
+    }, [reducedMotion])
+  );
+
+  const heroStyle = useAnimatedStyle(() => ({
+    opacity: opacity.value,
+    transform: [{ scale: scale.value }, { translateY: floatY.value }],
+  }));
+
+  const screenWidth = Dimensions.get('window').width;
+  const heroWidth = Math.min(screenWidth * 0.72, 300);
+  const heroHeight = heroWidth * HERO_ASPECT;
 
   const handleCamera = () => {
     router.push('/diagnose');
@@ -62,13 +128,16 @@ export default function DiagnosisTab() {
     <SafeAreaView style={styles.container} edges={['top']}>
       <View style={[styles.content, { paddingBottom: insets.bottom + 24 }]}>
 
-        {/* Hero */}
-        <View style={styles.hero}>
-          <View style={styles.heroIcon}>
-            <Stethoscope size={48} color={Colors.darkGreen} />
-          </View>
-          <Text style={styles.title}>{t('diagnose.title')}</Text>
-        </View>
+        {/* Hero image */}
+        <Reanimated.View style={[styles.heroWrap, heroStyle]}>
+          <Image
+            source={require('../../../assets/images/diagnosis-hero.png')}
+            style={{ width: heroWidth, height: heroHeight }}
+            resizeMode="contain"
+          />
+        </Reanimated.View>
+
+        <Text style={styles.title}>{t('diagnose.title')}</Text>
 
         {/* Action cards */}
         <View style={styles.actions}>
@@ -133,24 +202,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingTop: 20,
     justifyContent: 'center',
-    gap: 32,
-  },
-  hero: {
     alignItems: 'center',
-    gap: 16,
+    gap: 0,
   },
-  heroIcon: {
-    width: 96,
-    height: 96,
-    borderRadius: 48,
-    backgroundColor: Colors.mintMid,
+  heroWrap: {
     alignItems: 'center',
-    justifyContent: 'center',
-    shadowColor: Colors.darkGreen,
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.14,
-    shadowRadius: 16,
-    elevation: 6,
+    marginBottom: 24,
   },
   title: {
     fontSize: 28,
@@ -159,9 +216,11 @@ const styles = StyleSheet.create({
     fontFamily: 'Inter_700Bold',
     letterSpacing: -0.6,
     textAlign: 'center',
+    marginBottom: 28,
   },
   actions: {
     gap: 14,
+    width: '100%',
   },
   primaryCard: {
     borderRadius: 18,
