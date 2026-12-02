@@ -1,4 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import * as Haptics from 'expo-haptics';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import React, { useCallback, useEffect, useState } from 'react';
@@ -567,25 +568,206 @@ function AnalysisAutoStep({ title, sub, duration }: {
   );
 }
 
-function A7_Complete({ t, data, onNext }: { t: TFn; data: OData; onNext: () => void }) {
-  const scale = useSharedValue(0.7);
-  const op = useSharedValue(0);
-  useEffect(() => {
-    scale.value = withSpring(1, { damping: 10 });
-    op.value = withTiming(1, { duration: 600 });
-  }, []);
-  const animStyle = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }], opacity: op.value }));
+// ─── A7: Blueprint-Ready Celebration ─────────────────────────────────────────
+
+function lcg(seed: number) {
+  let s = seed >>> 0;
+  return () => { s = (Math.imul(1664525, s) + 1013904223) >>> 0; return s / 4294967296; };
+}
+interface ParticleData {
+  kind: 'petal' | 'leaf';
+  color: string;
+  size: number;
+  angle: number;
+  distance: number;
+  gravity: number;
+  rotFrom: number;
+  rotTo: number;
+  delay: number;
+}
+const A7_PETAL_COLORS = ['#9b2a4a', '#c2456b', '#e88aa6'];
+const A7_LEAF_COLORS  = ['#2D6A4F', '#52B788'];
+function buildBurstParticles(): ParticleData[] {
+  const rng = lcg(42);
+  const out: ParticleData[] = [];
+  for (let spoke = 0; spoke < 8; spoke++) {
+    const base = (spoke / 8) * Math.PI * 2;
+    for (let layer = 0; layer < 3; layer++) {
+      const angle    = base + (rng() - 0.5) * 0.65;
+      const isLeaf   = rng() < 0.33;
+      const distance = 60 + layer * 50 + rng() * 50;
+      const gravity  = 40 + rng() * 70;
+      const rotFrom  = rng() * 360 - 180;
+      const rotTo    = rotFrom + (rng() > 0.5 ? 1 : -1) * (90 + rng() * 180);
+      const delay    = rng() * 250;
+      const size     = isLeaf ? 10 + rng() * 6 : 16 + rng() * 10;
+      const colorArr = isLeaf ? A7_LEAF_COLORS : A7_PETAL_COLORS;
+      const color    = colorArr[Math.floor(rng() * colorArr.length)];
+      out.push({ kind: isLeaf ? 'leaf' : 'petal', color, size, angle, distance, gravity, rotFrom, rotTo, delay });
+    }
+  }
+  return out;
+}
+const BURST_PARTICLES = buildBurstParticles();
+
+function PetalSvg({ color, size }: { color: string; size: number }) {
+  const w = Math.round(size * 0.4);
   return (
-    <View style={ss.center}>
-      <Animated.View style={[{ alignItems: 'center', paddingHorizontal: 24 }, animStyle]}>
-        <Leaf size={72} color={OB.forestMid} />
-        <View style={{ height: 20 }} />
-        <Text style={ss.analysisTitle}>{t('a7_title')}</Text>
-        <Text style={ss.analysisSub}>{t('a7_sub')}</Text>
-        {data.name ? (
-          <View style={ss.nameChip}><Text style={ss.nameChipText}>{data.name}</Text></View>
-        ) : null}
-        <View style={{ height: 36 }} />
+    <Svg width={w} height={size} viewBox="0 0 10 26">
+      <Path d="M 5 0 C 9.5 5 9.5 21 5 26 C 0.5 21 0.5 5 5 0 Z" fill={color} />
+    </Svg>
+  );
+}
+function LeafSvg({ color, size }: { color: string; size: number }) {
+  const w = Math.round(size * 0.75);
+  return (
+    <Svg width={w} height={size} viewBox="0 0 9 12">
+      <Path d="M 4.5 0 C 9 3 9 9 4.5 12 C 0 9 0 3 4.5 0 Z" fill={color} />
+    </Svg>
+  );
+}
+function BurstParticle({ data }: { data: ParticleData }) {
+  const prog = useSharedValue(0);
+  useEffect(() => {
+    prog.value = withDelay(
+      data.delay,
+      withTiming(1, { duration: 2500, easing: Easing.out(Easing.quad) }),
+    );
+  }, []);
+  const style = useAnimatedStyle(() => {
+    'worklet';
+    const p  = prog.value;
+    const tx = Math.cos(data.angle) * data.distance * p;
+    const ty = Math.sin(data.angle) * data.distance * p + data.gravity * p * p;
+    const rot = data.rotFrom + (data.rotTo - data.rotFrom) * p;
+    const opacity = p < 0.08 ? p / 0.08 : p > 0.65 ? Math.max(0, 1 - (p - 0.65) / 0.35) : 1;
+    return { opacity, transform: [{ translateX: tx }, { translateY: ty }, { rotate: `${rot}deg` }] };
+  });
+  return (
+    <Animated.View style={[{ position: 'absolute' }, style]}>
+      {data.kind === 'petal'
+        ? <PetalSvg color={data.color} size={data.size} />
+        : <LeafSvg  color={data.color} size={data.size} />}
+    </Animated.View>
+  );
+}
+
+function A7_Complete({ t, data, onNext }: { t: TFn; data: OData; onNext: () => void }) {
+  const [showParticles, setShowParticles] = useState(false);
+
+  // Flower entrance + breathing
+  const flowerOp     = useSharedValue(0);
+  const flowerScale  = useSharedValue(0.3);
+  const flowerRot    = useSharedValue(-25);
+  const breathScale  = useSharedValue(1);
+  const breathRot    = useSharedValue(0);
+
+  // Text stagger
+  const titleOp   = useSharedValue(0);
+  const titleTy   = useSharedValue(16);
+  const subOp     = useSharedValue(0);
+  const subTy     = useSharedValue(16);
+  const chipScale = useSharedValue(0.8);
+  const chipOp    = useSharedValue(0);
+  const btnOp     = useSharedValue(0);
+  const btnTy     = useSharedValue(12);
+
+  useEffect(() => {
+    AccessibilityInfo.isReduceMotionEnabled().then(rm => {
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
+
+      if (rm) {
+        flowerOp.value = 1; flowerScale.value = 1; flowerRot.value = 0;
+        titleOp.value = 1; titleTy.value = 0;
+        subOp.value = 1; subTy.value = 0;
+        chipOp.value = 1; chipScale.value = 1;
+        btnOp.value = 1; btnTy.value = 0;
+        return;
+      }
+
+      // Flower spring entrance
+      flowerOp.value    = withTiming(1, { duration: 300 });
+      flowerScale.value = withSpring(1, { damping: 9, stiffness: 100, mass: 0.8 });
+      flowerRot.value   = withSpring(0, { damping: 10, stiffness: 80 });
+
+      // After flower lands: burst + haptic + breathing loop
+      setTimeout(() => {
+        setShowParticles(true);
+        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+        breathScale.value = withRepeat(
+          withSequence(
+            withTiming(1.03, { duration: 2000, easing: Easing.inOut(Easing.sin) }),
+            withTiming(1.0,  { duration: 2000, easing: Easing.inOut(Easing.sin) }),
+          ), -1, false,
+        );
+        breathRot.value = withRepeat(
+          withSequence(
+            withTiming(1.5,  { duration: 2500, easing: Easing.inOut(Easing.sin) }),
+            withTiming(-1.5, { duration: 2500, easing: Easing.inOut(Easing.sin) }),
+          ), -1, false,
+        );
+      }, 400);
+
+      // Text stagger
+      titleOp.value   = withDelay(450,  withTiming(1, { duration: 380 }));
+      titleTy.value   = withDelay(450,  withTiming(0, { duration: 380, easing: Easing.out(Easing.quad) }));
+      subOp.value     = withDelay(620,  withTiming(1, { duration: 380 }));
+      subTy.value     = withDelay(620,  withTiming(0, { duration: 380, easing: Easing.out(Easing.quad) }));
+      chipOp.value    = withDelay(820,  withTiming(1, { duration: 300 }));
+      chipScale.value = withDelay(820,  withSpring(1, { damping: 9, stiffness: 120 }));
+      btnOp.value     = withDelay(1000, withTiming(1, { duration: 350 }));
+      btnTy.value     = withDelay(1000, withTiming(0, { duration: 350, easing: Easing.out(Easing.quad) }));
+    });
+  }, []);
+
+  const flowerStyle = useAnimatedStyle(() => ({
+    opacity: flowerOp.value,
+    transform: [
+      { scale: flowerScale.value * breathScale.value },
+      { rotate: `${flowerRot.value + breathRot.value}deg` },
+    ],
+  }));
+  const titleStyle = useAnimatedStyle(() => ({ opacity: titleOp.value, transform: [{ translateY: titleTy.value }] }));
+  const subStyle   = useAnimatedStyle(() => ({ opacity: subOp.value,   transform: [{ translateY: subTy.value }] }));
+  const chipStyle  = useAnimatedStyle(() => ({ opacity: chipOp.value,  transform: [{ scale: chipScale.value }] }));
+  const btnStyle   = useAnimatedStyle(() => ({ opacity: btnOp.value,   transform: [{ translateY: btnTy.value }] }));
+
+  return (
+    <View style={[ss.center, { paddingHorizontal: 24 }]}>
+      {/* Flower + particle burst origin */}
+      <Animated.View style={[{ width: 190, height: 190 }, flowerStyle]}>
+        <Image
+          source={require('../../assets/images/flower-gerbera.png')}
+          style={{ width: 190, height: 190 }}
+          resizeMode="contain"
+        />
+        {/* Particles start from flower center, fly outward freely */}
+        {showParticles && (
+          <View style={{ position: 'absolute', top: 95, left: 95 }} pointerEvents="none">
+            {BURST_PARTICLES.map((p, i) => <BurstParticle key={i} data={p} />)}
+          </View>
+        )}
+      </Animated.View>
+
+      <View style={{ height: 24 }} />
+
+      <Animated.View style={titleStyle}>
+        <Text style={[ss.analysisTitle, { textAlign: 'center' }]}>{t('a7_title')}</Text>
+      </Animated.View>
+
+      <Animated.View style={[{ marginTop: 8 }, subStyle]}>
+        <Text style={[ss.analysisSub, { textAlign: 'center' }]}>{t('a7_sub')}</Text>
+      </Animated.View>
+
+      {data.name ? (
+        <Animated.View style={[ss.nameChip, { marginTop: 16 }, chipStyle]}>
+          <Text style={ss.nameChipText}>{t('a7_welcome', { name: data.name })}</Text>
+        </Animated.View>
+      ) : null}
+
+      <View style={{ height: 36 }} />
+
+      <Animated.View style={[{ width: SW - 64 }, btnStyle]}>
         <BouncyBtn label={t('a7_cta')} onPress={onNext} style={{ width: SW - 64 }} />
       </Animated.View>
     </View>

@@ -47,8 +47,8 @@ export interface OStr {
   a5_title: string; a5_sub: string;
   a6_title: string; a6_sub: string;
 
-  // A7: Analysis complete (with button)
-  a7_title: string; a7_sub: string; a7_cta: string;
+  // A7: Blueprint ready celebration
+  a7_title: string; a7_sub: string; a7_cta: string; a7_welcome: string;
 
   // D0: Bar chart — plant lifespan
   d0_title: string; d0_sub: string;
@@ -214,9 +214,10 @@ const en: OStr = {
   a5_sub: 'Selecting the most effective strategies.',
   a6_title: 'Finalising your blueprint…',
   a6_sub: 'Almost there — putting it all together.',
-  a7_title: 'Your Blueprint is Ready.',
-  a7_sub: 'We\'ve built a personalised plant care system just for you.',
-  a7_cta: 'See the Data →',
+  a7_title: 'Your plant plan is ready!',
+  a7_sub: 'We\'ve tailored care tips and guides to your plants and experience.',
+  a7_cta: 'Let\'s start',
+  a7_welcome: 'Welcome, {{name}}',
 
   d0_title: 'Plant Lifespan',
   d0_sub: 'Plants cared for with Plantify last dramatically longer.',
@@ -427,9 +428,10 @@ const ru: OStr = {
   a5_sub: 'Выбираем наиболее эффективные стратегии.',
   a6_title: 'Завершаем ваш план…',
   a6_sub: 'Почти готово — собираем всё вместе.',
-  a7_title: 'Ваш план готов.',
-  a7_sub: 'Мы создали персональную систему ухода специально для вас.',
-  a7_cta: 'Посмотреть данные →',
+  a7_title: 'Ваш план ухода готов!',
+  a7_sub: 'Мы подготовили советы и руководства специально для ваших растений.',
+  a7_cta: 'Начнём',
+  a7_welcome: 'Добро пожаловать, {{name}}',
 
   d0_title: 'Продолжительность жизни растений',
   d0_sub: 'Растения под уходом Plantify живут значительно дольше.',
