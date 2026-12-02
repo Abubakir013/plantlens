@@ -16,6 +16,11 @@ import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { LocaleProvider } from '@/contexts/LocaleContext';
 import { ONBOARDING_KEY } from '@/app/onboarding';
+import { DEV_ALWAYS_SHOW_ONBOARDING } from '@/constants/config';
+
+// Keys written during onboarding that must be cleared when resetting the flow.
+// Plant collection, language and streak are intentionally excluded.
+const ONBOARDING_KEYS_TO_CLEAR = [ONBOARDING_KEY, 'plantlens_is_premium'];
 
 export default function RootLayout() {
   const [interLoaded] = useInter({ Inter_400Regular, Inter_600SemiBold, Inter_700Bold });
@@ -28,10 +33,20 @@ export default function RootLayout() {
 
   useEffect(() => {
     if (!interLoaded || !playfairLoaded) return;
-    AsyncStorage.getItem(ONBOARDING_KEY).then((v) => {
+    const check = async () => {
+      if (__DEV__ && DEV_ALWAYS_SHOW_ONBOARDING) {
+        // Dev-only: wipe onboarding state so the full flow reruns every launch.
+        // __DEV__ is false in EAS preview/production — App Store users are unaffected.
+        await AsyncStorage.multiRemove(ONBOARDING_KEYS_TO_CLEAR);
+        setNeedsOnboarding(true);
+        setOnboardingChecked(true);
+        return;
+      }
+      const v = await AsyncStorage.getItem(ONBOARDING_KEY);
       setNeedsOnboarding(!v);
       setOnboardingChecked(true);
-    });
+    };
+    check();
   }, [interLoaded, playfairLoaded]);
 
   if (!interLoaded || !playfairLoaded || !onboardingChecked) {
