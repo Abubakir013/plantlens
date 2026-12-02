@@ -136,15 +136,11 @@ export default function ProfileScreen() {
               end={{ x: 0.5, y: 1 }}
               style={styles.headerCard}
             >
-              <View style={styles.avatarRing}>
-                <View style={styles.avatar}>
-                  <Image
-                    source={require('../../../assets/images/flower-lily-pink.png')}
-                    style={styles.avatarPhoto}
-                    resizeMode="cover"
-                  />
-                </View>
-              </View>
+              <Image
+                source={require('../../../assets/images/flower-lily-pink.png')}
+                style={styles.avatarPhoto}
+                resizeMode="contain"
+              />
               <Text style={styles.userName}>{t('profile.userName')}</Text>
               <Text style={styles.userBio}>{t('profile.userBio')}</Text>
               <View style={styles.dividerContainer}>
@@ -290,30 +286,11 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
 
-  // Avatar with soft green glow
-  avatarRing: {
-    width: 88,
-    height: 88,
-    borderRadius: 44,
-    borderWidth: 2.5,
-    borderColor: Colors.primaryGreen,
-    padding: 3,
-    marginBottom: 4,
-    shadowColor: Colors.primaryGreen,
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.32,
-    shadowRadius: 10,
-    elevation: 4,
-  },
-  avatar: {
-    flex: 1,
-    borderRadius: 40,
-    backgroundColor: '#000',
-    overflow: 'hidden',
-  },
   avatarPhoto: {
-    width: '100%',
-    height: '100%',
+    width: 130,
+    height: 130,
+    alignSelf: 'center',
+    marginBottom: 4,
   },
   userName: {
     fontSize: 22,
