@@ -785,7 +785,7 @@ function PlanBuilding({ t, data, onNext, reduceMotion }: {
         {/* Flower image — breathing */}
         <Animated.View style={flowerStyle}>
           <Image
-            source={require('../../../assets/images/flower-lily-pink.png')}
+            source={require('../../assets/images/flower-lily-pink.png')}
             style={pbSS.flowerImg}
             resizeMode="contain"
           />
