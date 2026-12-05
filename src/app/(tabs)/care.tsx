@@ -12,6 +12,7 @@ import {
   StyleSheet,
   Text,
   TouchableOpacity,
+  useWindowDimensions,
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -778,6 +779,7 @@ function AddReminderSheet({
   const [minute, setMinute] = useState(0);
   const [saving, setSaving] = useState(false);
   const is12h = uses12h(locale);
+  const { width: screenWidth } = useWindowDimensions();
 
   const PRESETS = [1, 2, 3, 4, 7, 14, 30];
 
@@ -924,7 +926,7 @@ function AddReminderSheet({
           />
         )}
 
-        {/* Interval preset chips */}
+        {/* Interval preset chips — 2-column grid */}
         <Text style={ss.sheetSection}>{t('care.interval')}</Text>
         {(() => {
           const PRESET_KEYS: Record<number, string> = {
@@ -937,38 +939,44 @@ function AddReminderSheet({
             30: 'care.presetMonth',
           };
           const chips = [...PRESETS, -1]; // -1 = Custom
+          const chipW = (screenWidth - 48 - 10) / 2; // sheet paddingH*2=48, gap=10
+          const rows: number[][] = [];
+          for (let i = 0; i < chips.length; i += 2) rows.push(chips.slice(i, i + 2));
           return (
             <View style={ss.presetChipsWrap}>
-              {chips.map((days) => {
-                const isCustomChip = days === -1;
-                const selected = isCustomChip ? isCustom : !isCustom && intervalDays === days;
-                const isRecommended = !isCustomChip && days === recommendedDays;
-                return (
-                  <View key={days} style={ss.presetChipOuter}>
-                    {isRecommended && (
-                      <Text style={ss.presetChipRecommended}>{t('care.recommended')}</Text>
-                    )}
-                    <TouchableOpacity
-                      style={[ss.presetChip, selected && ss.presetChipSel]}
-                      onPress={() => {
-                        Haptics.selectionAsync().catch(() => {});
-                        if (isCustomChip) {
-                          setIsCustom(true);
-                          setIntervalDays(customDays);
-                        } else {
-                          setIsCustom(false);
-                          setIntervalDays(days);
-                        }
-                      }}
-                      activeOpacity={0.75}
-                    >
-                      <Text style={[ss.presetChipText, selected && ss.presetChipTextSel]}>
-                        {isCustomChip ? t('care.presetCustom') : t(PRESET_KEYS[days])}
-                      </Text>
-                    </TouchableOpacity>
-                  </View>
-                );
-              })}
+              {rows.map((row, ri) => (
+                <View key={ri} style={ss.presetChipRow}>
+                  {row.map((days) => {
+                    const isCustomChip = days === -1;
+                    const selected = isCustomChip ? isCustom : !isCustom && intervalDays === days;
+                    return (
+                      <TouchableOpacity
+                        key={days}
+                        style={[ss.presetChip, selected && ss.presetChipSel, { width: chipW }]}
+                        onPress={() => {
+                          Haptics.selectionAsync().catch(() => {});
+                          if (isCustomChip) {
+                            setIsCustom(true);
+                            setIntervalDays(customDays);
+                          } else {
+                            setIsCustom(false);
+                            setIntervalDays(days);
+                          }
+                        }}
+                        activeOpacity={0.75}
+                      >
+                        <Text
+                          style={[ss.presetChipText, selected && ss.presetChipTextSel]}
+                          numberOfLines={1}
+                          adjustsFontSizeToFit
+                        >
+                          {isCustomChip ? t('care.presetCustom') : t(PRESET_KEYS[days])}
+                        </Text>
+                      </TouchableOpacity>
+                    );
+                  })}
+                </View>
+              ))}
             </View>
           );
         })()}
@@ -1009,10 +1017,9 @@ function AddReminderSheet({
           const nextDate = new Date();
           nextDate.setDate(nextDate.getDate() + intervalDays);
           const label = new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long' }).format(nextDate);
-          const capitalized = label.charAt(0).toUpperCase() + label.slice(1);
           return (
             <Text style={ss.nextWateringPreview}>
-              {t('care.nextWateringPreview').replace('{date}', capitalized)}
+              {t('care.nextWateringPreview').replace('{date}', label)}
             </Text>
           );
         })()}
@@ -1809,29 +1816,22 @@ const ss = StyleSheet.create({
 
   // Preset chips
   presetChipsWrap: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 8,
+    gap: 10,
     marginBottom: 4,
   },
-  presetChipOuter: {
-    alignItems: 'center',
-  },
-  presetChipRecommended: {
-    fontSize: 10,
-    color: Colors.primaryGreen,
-    fontFamily: 'Inter_600SemiBold',
-    marginBottom: 2,
+  presetChipRow: {
+    flexDirection: 'row',
+    gap: 10,
   },
   presetChip: {
-    height: 40,
-    paddingHorizontal: 14,
-    borderRadius: 20,
+    height: 46,
+    borderRadius: 14,
     borderWidth: 1,
     borderColor: '#DDE6E0',
     backgroundColor: Colors.white,
     alignItems: 'center',
     justifyContent: 'center',
+    paddingHorizontal: 6,
   },
   presetChipSel: {
     backgroundColor: Colors.darkGreen,
