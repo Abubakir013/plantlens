@@ -281,9 +281,6 @@
     "recommended": "Recommended",
     "editReminderTitle": "Edit reminder",
     "saveChanges": "Save changes",
-    "nextWateringPreview": "Next watering: {date}",
-    "timeMorning": "Morning",
-    "timeAfternoon": "Afternoon",
-    "timeEvening": "Evening"
+    "nextWateringPreview": "Next watering: {date}"
   }
 }

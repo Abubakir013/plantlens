@@ -282,9 +282,6 @@
     "recommended": "Рекомендуем",
     "editReminderTitle": "Изменить напоминание",
     "saveChanges": "Сохранить",
-    "nextWateringPreview": "Следующий полив: {date}",
-    "timeMorning": "Утро",
-    "timeAfternoon": "День",
-    "timeEvening": "Вечер"
+    "nextWateringPreview": "Следующий полив: {date}"
   }
 }

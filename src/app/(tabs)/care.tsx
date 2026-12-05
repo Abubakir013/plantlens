@@ -26,7 +26,6 @@ import { Image as ExpoImage } from 'expo-image';
 import { Asset } from 'expo-asset';
 import { GestureDetector, Gesture } from 'react-native-gesture-handler';
 import { Check, ChevronLeft, ChevronRight, Droplets, Plus } from 'lucide-react-native';
-import DateTimePicker, { DateTimePickerEvent } from '@react-native-community/datetimepicker';
 import * as Haptics from 'expo-haptics';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 
@@ -856,21 +855,16 @@ function AddReminderSheet({
     onClose();
   };
 
-  const TIME_PRESETS = [
-    { emojiKey: '🌅', labelKey: 'care.timeMorning',   hour: 8,  minute: 0 },
-    { emojiKey: '☀️', labelKey: 'care.timeAfternoon', hour: 13, minute: 0 },
-    { emojiKey: '🌙', labelKey: 'care.timeEvening',   hour: 19, minute: 0 },
-  ];
-  const activePreset = TIME_PRESETS.findIndex((p) => p.hour === hour && p.minute === minute);
-
-  const pickerDate = new Date();
-  pickerDate.setHours(hour, minute, 0, 0);
-
-  const handlePickerChange = (_: DateTimePickerEvent, selected?: Date) => {
-    if (!selected) return;
-    setHour(selected.getHours());
-    setMinute(selected.getMinutes());
-    Haptics.selectionAsync().catch(() => {});
+  const MINUTES = [0, 15, 30, 45];
+  const nextMinute = () => {
+    const idx = MINUTES.indexOf(minute);
+    setMinute(MINUTES[(idx + 1) % MINUTES.length]);
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+  };
+  const prevMinute = () => {
+    const idx = MINUTES.indexOf(minute);
+    setMinute(MINUTES[(idx - 1 + MINUTES.length) % MINUTES.length]);
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
   };
 
   return (
@@ -878,12 +872,6 @@ function AddReminderSheet({
       <TouchableOpacity style={ss.backdrop} activeOpacity={1} onPress={onClose} />
       <View style={ss.sheet}>
         <View style={ss.sheetHandle} />
-        <ScrollView
-          style={ss.sheetScroll}
-          contentContainerStyle={ss.sheetScrollContent}
-          keyboardShouldPersistTaps="handled"
-          showsVerticalScrollIndicator={false}
-        >
         <Text style={ss.sheetTitle}>
           {mode === 'edit' ? t('care.editReminderTitle') : t('care.newReminderTitle')}
         </Text>
@@ -1036,60 +1024,64 @@ function AddReminderSheet({
           );
         })()}
 
-        {/* Time presets */}
+        {/* Time picker */}
         <Text style={ss.sheetSection}>{t('care.time')}</Text>
-        <View style={ss.timePresetsRow}>
-          {TIME_PRESETS.map((preset, idx) => {
-            const sel = activePreset === idx;
-            return (
-              <TouchableOpacity
-                key={idx}
-                style={[ss.timePresetChip, sel && ss.presetChipSel, { width: (screenWidth - 48 - 20) / 3 }]}
-                onPress={() => {
-                  setHour(preset.hour);
-                  setMinute(preset.minute);
-                  Haptics.selectionAsync().catch(() => {});
-                }}
-                activeOpacity={0.75}
-              >
-                <Text style={ss.timePresetEmoji}>{preset.emojiKey}</Text>
-                <Text style={[ss.timePresetLabel, sel && ss.presetChipTextSel]}>{t(preset.labelKey)}</Text>
-                <Text style={[ss.timePresetSub, sel && ss.presetChipTextSel]}>
-                  {formatTime(preset.hour, preset.minute, locale)}
-                </Text>
-              </TouchableOpacity>
-            );
-          })}
-        </View>
-
-        {/* Native wheel picker */}
-        <DateTimePicker
-          value={pickerDate}
-          mode="time"
-          display="spinner"
-          locale={locale}
-          is24Hour={!is12h}
-          minuteInterval={5}
-          onChange={handlePickerChange}
-          style={ss.wheelPicker}
-          textColor={Colors.darkGreen}
-        />
-        </ScrollView>
-
-        {/* Save — pinned outside ScrollView */}
-        <View style={ss.savePinned}>
-          <TouchableOpacity
-            style={[ss.saveBtn, saving && { opacity: 0.6 }]}
-            onPress={handleSave}
-            disabled={saving}
-            activeOpacity={0.85}
-          >
-            <Text style={ss.saveBtnText}>
-              {mode === 'edit' ? t('care.saveChanges') : t('common.save')}
+        <View style={ss.timePicker}>
+          {/* Hour */}
+          <View style={ss.timeUnit}>
+            <TouchableOpacity onPress={() => { setHour((h) => (h + 1) % 24); Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {}); }}>
+              <Text style={ss.timeArrow}>▲</Text>
+            </TouchableOpacity>
+            <Text style={ss.timeVal}>
+              {is12h
+                ? String(hour === 0 ? 12 : hour > 12 ? hour - 12 : hour)
+                : String(hour).padStart(2, '0')}
             </Text>
-          </TouchableOpacity>
-          <View style={{ height: Platform.OS === 'ios' ? 24 : 8 }} />
+            <TouchableOpacity onPress={() => { setHour((h) => (h - 1 + 24) % 24); Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {}); }}>
+              <Text style={ss.timeArrow}>▼</Text>
+            </TouchableOpacity>
+          </View>
+          <Text style={ss.timeSep}>:</Text>
+          {/* Minute */}
+          <View style={ss.timeUnit}>
+            <TouchableOpacity onPress={nextMinute}>
+              <Text style={ss.timeArrow}>▲</Text>
+            </TouchableOpacity>
+            <Text style={ss.timeVal}>{String(minute).padStart(2, '0')}</Text>
+            <TouchableOpacity onPress={prevMinute}>
+              <Text style={ss.timeArrow}>▼</Text>
+            </TouchableOpacity>
+          </View>
+          {/* AM/PM pill for 12-hour locales */}
+          {is12h && (
+            <TouchableOpacity
+              style={ss.amPmPill}
+              onPress={() => {
+                setHour((h) => (h < 12 ? h + 12 : h - 12));
+                Haptics.selectionAsync().catch(() => {});
+              }}
+              activeOpacity={0.75}
+            >
+              <Text style={ss.amPmText}>
+                {hour < 12 ? getAmLabel(locale) : getPmLabel(locale)}
+              </Text>
+            </TouchableOpacity>
+          )}
         </View>
+
+        {/* Save */}
+        <TouchableOpacity
+          style={[ss.saveBtn, saving && { opacity: 0.6 }]}
+          onPress={handleSave}
+          disabled={saving}
+          activeOpacity={0.85}
+        >
+          <Text style={ss.saveBtnText}>
+            {mode === 'edit' ? t('care.saveChanges') : t('common.save')}
+          </Text>
+        </TouchableOpacity>
+
+        <View style={{ height: Platform.OS === 'ios' ? 24 : 8 }} />
       </View>
     </Modal>
   );
@@ -1895,31 +1887,7 @@ const ss = StyleSheet.create({
     fontFamily: 'Inter_700Bold',
   },
 
-  // Time picker (new)
-  sheetScroll: { flex: 1 },
-  sheetScrollContent: { paddingBottom: 8 },
-  savePinned: { paddingHorizontal: 24, paddingTop: 8, backgroundColor: Colors.white },
-  timePresetsRow: {
-    flexDirection: 'row',
-    gap: 10,
-    marginBottom: 4,
-  },
-  timePresetChip: {
-    height: 56,
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: '#DDE6E0',
-    backgroundColor: Colors.white,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 1,
-  },
-  timePresetEmoji: { fontSize: 16, lineHeight: 20 },
-  timePresetLabel: { fontSize: 12, fontWeight: '600', color: Colors.darkGreen, fontFamily: 'Inter_600SemiBold' },
-  timePresetSub: { fontSize: 11, color: Colors.textMuted, fontFamily: 'Inter_400Regular' },
-  wheelPicker: { width: '100%', height: 180, marginBottom: 8 },
-
-  // Old time picker (kept for reference — unused)
+  // Time picker
   timePicker: {
     flexDirection: 'row',
     alignItems: 'center',
