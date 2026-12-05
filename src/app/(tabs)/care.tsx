@@ -727,7 +727,7 @@ function PlantPickCard({
 
   return (
     <TouchableOpacity style={ss.plantPickTile} onPress={handlePress} activeOpacity={0.85}>
-      <Animated.View style={{ transform: [{ scale }] }}>
+      <Animated.View style={{ transform: [{ scale }], overflow: 'visible' }}>
         {/* Image box — fixed 76x76, border always present */}
         <View style={[ss.plantPickBox, selected && ss.plantPickBoxSel]}>
           {imgError || !item.imageUri ? (
@@ -912,8 +912,8 @@ function AddReminderSheet({
           <ScrollView
             horizontal
             showsHorizontalScrollIndicator={false}
-            style={{ marginBottom: 16 }}
-            contentContainerStyle={{ gap: 12, paddingHorizontal: 20 }}
+            style={{ flexGrow: 0, marginBottom: 16 }}
+            contentContainerStyle={{ gap: 12, paddingHorizontal: 20, paddingTop: 8, paddingBottom: 6, alignItems: 'flex-start' }}
           >
             {plants.map((item) => {
               const existingTask = existingTasks.find((et) => et.plantId === item.id);
@@ -1834,6 +1834,7 @@ const ss = StyleSheet.create({
   plantPickTile: {
     width: 84,
     alignItems: 'center',
+    overflow: 'visible',
   },
   plantPickBox: {
     width: 76,
