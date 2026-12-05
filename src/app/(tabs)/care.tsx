@@ -752,7 +752,7 @@ function AddReminderSheet({
   preselectedPlantId,
   onClose,
   onSave,
-  onEditExisting,
+  onUpdate,
   locale,
   t,
 }: {
@@ -762,11 +762,13 @@ function AddReminderSheet({
   preselectedPlantId?: string;
   onClose: () => void;
   onSave: (task: Omit<CareTask, 'id' | 'history' | 'notificationId'>, plantName: string) => Promise<void>;
-  onEditExisting: (taskId: string) => void;
+  onUpdate: (taskId: string, updates: Partial<CareTask>, plantName: string) => Promise<void>;
   locale: string;
   t: (k: string, p?: Record<string, unknown>) => string;
 }) {
   const router = useRouter();
+  const [mode, setMode] = useState<'new' | 'edit'>('new');
+  const [editingTaskId, setEditingTaskId] = useState<string | undefined>();
   const [selectedPlantId, setSelectedPlantId] = useState<string | undefined>(preselectedPlantId);
   const [intervalDays, setIntervalDays] = useState(7);
   const [customDays, setCustomDays] = useState(7);
@@ -779,25 +781,44 @@ function AddReminderSheet({
 
   const PRESETS = [1, 2, 3, 4, 7, 14, 30];
 
-  const initInterval = (plant: SavedPlant | undefined) => {
-    const suggested = parseSuggestedInterval(plant?.watering ?? '');
-    setRecommendedDays(suggested);
-    const isPreset = PRESETS.includes(suggested);
+  const loadInterval = (days: number) => {
+    const isPreset = PRESETS.includes(days);
     if (isPreset) {
-      setIntervalDays(suggested);
+      setIntervalDays(days);
       setIsCustom(false);
     } else {
-      setIntervalDays(suggested);
-      setCustomDays(suggested);
+      setIntervalDays(days);
+      setCustomDays(days);
       setIsCustom(true);
     }
+  };
+
+  const initForNewPlant = (plant: SavedPlant | undefined) => {
+    const suggested = parseSuggestedInterval(plant?.watering ?? '');
+    setRecommendedDays(suggested);
+    loadInterval(suggested);
+    setHour(9);
+    setMinute(0);
   };
 
   useEffect(() => {
     if (visible) {
       setSelectedPlantId(preselectedPlantId);
-      const plant = plants.find((p) => p.id === preselectedPlantId);
-      initInterval(plant);
+      const existing = existingTasks.find((et) => et.plantId === preselectedPlantId);
+      if (existing) {
+        setMode('edit');
+        setEditingTaskId(existing.id);
+        const suggested = parseSuggestedInterval(plants.find((p) => p.id === preselectedPlantId)?.watering ?? '');
+        setRecommendedDays(suggested);
+        loadInterval(existing.intervalDays);
+        setHour(existing.reminderHour);
+        setMinute(existing.reminderMinute);
+      } else {
+        setMode('new');
+        setEditingTaskId(undefined);
+        const plant = plants.find((p) => p.id === preselectedPlantId);
+        initForNewPlant(plant);
+      }
     }
   }, [visible, preselectedPlantId]);
 
@@ -809,18 +830,27 @@ function AddReminderSheet({
     const plant = plants.find((p) => p.id === selectedPlantId);
     if (!plant) return;
     setSaving(true);
-    await onSave(
-      {
-        plantId: selectedPlantId,
-        intervalDays,
-        reminderHour: hour,
-        reminderMinute: minute,
-        lastWatered: null,
-        enabled: true,
-      },
-      plant.name
-    );
+    if (mode === 'edit' && editingTaskId) {
+      await onUpdate(
+        editingTaskId,
+        { intervalDays, reminderHour: hour, reminderMinute: minute },
+        plant.name
+      );
+    } else {
+      await onSave(
+        {
+          plantId: selectedPlantId,
+          intervalDays,
+          reminderHour: hour,
+          reminderMinute: minute,
+          lastWatered: null,
+          enabled: true,
+        },
+        plant.name
+      );
+    }
     setSaving(false);
+    onClose();
   };
 
   const MINUTES = [0, 15, 30, 45];
@@ -841,9 +871,7 @@ function AddReminderSheet({
       <View style={ss.sheet}>
         <View style={ss.sheetHandle} />
         <Text style={ss.sheetTitle}>
-          {existingTasks.some((et) => et.plantId === selectedPlantId)
-            ? t('care.editReminderTitle')
-            : t('care.newReminderTitle')}
+          {mode === 'edit' ? t('care.editReminderTitle') : t('care.newReminderTitle')}
         </Text>
 
         {/* Plant picker */}
@@ -874,13 +902,21 @@ function AddReminderSheet({
                   selected={item.id === selectedPlantId}
                   hasReminder={!!existingTask}
                   onPress={() => {
-                    if (existingTask) {
-                      onEditExisting(existingTask.id);
-                      return;
-                    }
-                    setSelectedPlantId(item.id);
-                    setIntervalDays(parseSuggestedInterval(item.watering ?? ''));
                     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+                    setSelectedPlantId(item.id);
+                    if (existingTask) {
+                      setMode('edit');
+                      setEditingTaskId(existingTask.id);
+                      const suggested = parseSuggestedInterval(item.watering ?? '');
+                      setRecommendedDays(suggested);
+                      loadInterval(existingTask.intervalDays);
+                      setHour(existingTask.reminderHour);
+                      setMinute(existingTask.reminderMinute);
+                    } else {
+                      setMode('new');
+                      setEditingTaskId(undefined);
+                      initForNewPlant(item);
+                    }
                   }}
                 />
               );
@@ -1034,9 +1070,7 @@ function AddReminderSheet({
           activeOpacity={0.85}
         >
           <Text style={ss.saveBtnText}>
-            {existingTasks.some((et) => et.plantId === selectedPlantId)
-              ? t('care.saveChanges')
-              : t('common.save')}
+            {mode === 'edit' ? t('care.saveChanges') : t('common.save')}
           </Text>
         </TouchableOpacity>
 
@@ -1328,14 +1362,9 @@ export default function CareScreen() {
         onSave={async (taskData, plantName) => {
           await requestPermission();
           await addTask(taskData, plantName);
-          setSheetVisible(false);
         }}
-        onEditExisting={(taskId) => {
-          const task = tasks.find((tk) => tk.id === taskId);
-          if (task) {
-            setSheetVisible(false);
-            setTimeout(() => openAddSheet(task.plantId), 300);
-          }
+        onUpdate={async (taskId, updates, plantName) => {
+          await updateTask(taskId, updates, plantName);
         }}
         locale={locale}
         t={t}
