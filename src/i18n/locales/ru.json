@@ -238,7 +238,7 @@
     "time": "Время напоминания",
     "days": "дней",
     "reminderButton": "💧  Напоминание о поливе",
-    "editReminder": "Редактировать",
+    "editReminder": "Изменить напоминание",
     "pauseReminder": "Приостановить",
     "resumeReminder": "Возобновить",
     "deleteReminder": "Удалить",
@@ -271,6 +271,17 @@
     "atTime": "в {time}",
     "history": "История поливов",
     "historyEmpty": "Поливов ещё не записано.",
-    "editReminder": "Изменить напоминание"
+    "presetDay": "Каждый день",
+    "presetOtherDay": "Через день",
+    "preset3Days": "Раз в 3 дня",
+    "presetTwiceWeek": "2 раза в неделю",
+    "presetWeek": "Раз в неделю",
+    "preset2Weeks": "Раз в 2 недели",
+    "presetMonth": "Раз в месяц",
+    "presetCustom": "Свой",
+    "recommended": "Рекомендуем",
+    "editReminderTitle": "Изменить напоминание",
+    "saveChanges": "Сохранить",
+    "nextWateringPreview": "Следующий полив: {date}"
   }
 }

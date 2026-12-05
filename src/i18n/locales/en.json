@@ -270,6 +270,17 @@
     "atTime": "at {time}",
     "history": "Watering history",
     "historyEmpty": "No waterings recorded yet.",
-    "editReminder": "Edit reminder"
+    "presetDay": "Every day",
+    "presetOtherDay": "Every other day",
+    "preset3Days": "Every 3 days",
+    "presetTwiceWeek": "Twice a week",
+    "presetWeek": "Once a week",
+    "preset2Weeks": "Every 2 weeks",
+    "presetMonth": "Once a month",
+    "presetCustom": "Custom",
+    "recommended": "Recommended",
+    "editReminderTitle": "Edit reminder",
+    "saveChanges": "Save changes",
+    "nextWateringPreview": "Next watering: {date}"
   }
 }

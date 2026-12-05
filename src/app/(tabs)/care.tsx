@@ -769,16 +769,35 @@ function AddReminderSheet({
   const router = useRouter();
   const [selectedPlantId, setSelectedPlantId] = useState<string | undefined>(preselectedPlantId);
   const [intervalDays, setIntervalDays] = useState(7);
+  const [customDays, setCustomDays] = useState(7);
+  const [isCustom, setIsCustom] = useState(false);
+  const [recommendedDays, setRecommendedDays] = useState(7);
   const [hour, setHour] = useState(9);
   const [minute, setMinute] = useState(0);
   const [saving, setSaving] = useState(false);
   const is12h = uses12h(locale);
 
+  const PRESETS = [1, 2, 3, 4, 7, 14, 30];
+
+  const initInterval = (plant: SavedPlant | undefined) => {
+    const suggested = parseSuggestedInterval(plant?.watering ?? '');
+    setRecommendedDays(suggested);
+    const isPreset = PRESETS.includes(suggested);
+    if (isPreset) {
+      setIntervalDays(suggested);
+      setIsCustom(false);
+    } else {
+      setIntervalDays(suggested);
+      setCustomDays(suggested);
+      setIsCustom(true);
+    }
+  };
+
   useEffect(() => {
     if (visible) {
       setSelectedPlantId(preselectedPlantId);
       const plant = plants.find((p) => p.id === preselectedPlantId);
-      if (plant) setIntervalDays(parseSuggestedInterval(plant.watering ?? ''));
+      initInterval(plant);
     }
   }, [visible, preselectedPlantId]);
 
@@ -821,7 +840,11 @@ function AddReminderSheet({
       <TouchableOpacity style={ss.backdrop} activeOpacity={1} onPress={onClose} />
       <View style={ss.sheet}>
         <View style={ss.sheetHandle} />
-        <Text style={ss.sheetTitle}>{t('care.newReminderTitle')}</Text>
+        <Text style={ss.sheetTitle}>
+          {existingTasks.some((et) => et.plantId === selectedPlantId)
+            ? t('care.editReminderTitle')
+            : t('care.newReminderTitle')}
+        </Text>
 
         {/* Plant picker */}
         <Text style={ss.sheetSection}>{t('care.selectPlant')}</Text>
@@ -865,31 +888,98 @@ function AddReminderSheet({
           />
         )}
 
-        {/* Interval stepper */}
+        {/* Interval preset chips */}
         <Text style={ss.sheetSection}>{t('care.interval')}</Text>
-        <View style={ss.stepper}>
-          <TouchableOpacity
-            style={ss.stepperBtn}
-            onPress={() => {
-              setIntervalDays((v) => Math.max(1, v - 1));
-              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
-            }}
-          >
-            <Text style={ss.stepperBtnText}>−</Text>
-          </TouchableOpacity>
-          <Text style={ss.stepperVal}>
-            {t('care.everyNDays').replace('{n}', String(intervalDays))}
-          </Text>
-          <TouchableOpacity
-            style={ss.stepperBtn}
-            onPress={() => {
-              setIntervalDays((v) => Math.min(30, v + 1));
-              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
-            }}
-          >
-            <Text style={ss.stepperBtnText}>+</Text>
-          </TouchableOpacity>
-        </View>
+        {(() => {
+          const PRESET_KEYS: Record<number, string> = {
+            1: 'care.presetDay',
+            2: 'care.presetOtherDay',
+            3: 'care.preset3Days',
+            4: 'care.presetTwiceWeek',
+            7: 'care.presetWeek',
+            14: 'care.preset2Weeks',
+            30: 'care.presetMonth',
+          };
+          const chips = [...PRESETS, -1]; // -1 = Custom
+          return (
+            <View style={ss.presetChipsWrap}>
+              {chips.map((days) => {
+                const isCustomChip = days === -1;
+                const selected = isCustomChip ? isCustom : !isCustom && intervalDays === days;
+                const isRecommended = !isCustomChip && days === recommendedDays;
+                return (
+                  <View key={days} style={ss.presetChipOuter}>
+                    {isRecommended && (
+                      <Text style={ss.presetChipRecommended}>{t('care.recommended')}</Text>
+                    )}
+                    <TouchableOpacity
+                      style={[ss.presetChip, selected && ss.presetChipSel]}
+                      onPress={() => {
+                        Haptics.selectionAsync().catch(() => {});
+                        if (isCustomChip) {
+                          setIsCustom(true);
+                          setIntervalDays(customDays);
+                        } else {
+                          setIsCustom(false);
+                          setIntervalDays(days);
+                        }
+                      }}
+                      activeOpacity={0.75}
+                    >
+                      <Text style={[ss.presetChipText, selected && ss.presetChipTextSel]}>
+                        {isCustomChip ? t('care.presetCustom') : t(PRESET_KEYS[days])}
+                      </Text>
+                    </TouchableOpacity>
+                  </View>
+                );
+              })}
+            </View>
+          );
+        })()}
+        {/* Custom stepper — shown when Custom chip selected */}
+        {isCustom && (
+          <View style={ss.stepper}>
+            <TouchableOpacity
+              style={ss.stepperBtn}
+              onPress={() => {
+                const v = Math.max(1, customDays - 1);
+                setCustomDays(v);
+                setIntervalDays(v);
+                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+              }}
+            >
+              <Text style={ss.stepperBtnText}>−</Text>
+            </TouchableOpacity>
+            <Text style={ss.stepperVal}>
+              {customDays === 1 ? t('care.intervalDay') :
+               customDays === 7 ? t('care.intervalWeek') :
+               t('care.everyNDays').replace('{n}', String(customDays))}
+            </Text>
+            <TouchableOpacity
+              style={ss.stepperBtn}
+              onPress={() => {
+                const v = Math.min(60, customDays + 1);
+                setCustomDays(v);
+                setIntervalDays(v);
+                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+              }}
+            >
+              <Text style={ss.stepperBtnText}>+</Text>
+            </TouchableOpacity>
+          </View>
+        )}
+        {/* Next watering preview */}
+        {(() => {
+          const nextDate = new Date();
+          nextDate.setDate(nextDate.getDate() + intervalDays);
+          const label = new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long' }).format(nextDate);
+          const capitalized = label.charAt(0).toUpperCase() + label.slice(1);
+          return (
+            <Text style={ss.nextWateringPreview}>
+              {t('care.nextWateringPreview').replace('{date}', capitalized)}
+            </Text>
+          );
+        })()}
 
         {/* Time picker */}
         <Text style={ss.sheetSection}>{t('care.time')}</Text>
@@ -943,7 +1033,11 @@ function AddReminderSheet({
           disabled={saving}
           activeOpacity={0.85}
         >
-          <Text style={ss.saveBtnText}>{t('common.save')}</Text>
+          <Text style={ss.saveBtnText}>
+            {existingTasks.some((et) => et.plantId === selectedPlantId)
+              ? t('care.saveChanges')
+              : t('common.save')}
+          </Text>
         </TouchableOpacity>
 
         <View style={{ height: Platform.OS === 'ios' ? 24 : 8 }} />
@@ -1683,6 +1777,53 @@ const ss = StyleSheet.create({
     paddingVertical: 10,
   },
   noPlantsBtnText: { fontSize: 13, color: Colors.darkGreen, fontFamily: 'Inter_600SemiBold' },
+
+  // Preset chips
+  presetChipsWrap: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+    marginBottom: 4,
+  },
+  presetChipOuter: {
+    alignItems: 'center',
+  },
+  presetChipRecommended: {
+    fontSize: 10,
+    color: Colors.primaryGreen,
+    fontFamily: 'Inter_600SemiBold',
+    marginBottom: 2,
+  },
+  presetChip: {
+    height: 40,
+    paddingHorizontal: 14,
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: '#DDE6E0',
+    backgroundColor: Colors.white,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  presetChipSel: {
+    backgroundColor: Colors.darkGreen,
+    borderColor: Colors.darkGreen,
+  },
+  presetChipText: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: Colors.darkGreen,
+    fontFamily: 'Inter_600SemiBold',
+  },
+  presetChipTextSel: {
+    color: Colors.white,
+  },
+  nextWateringPreview: {
+    fontSize: 13,
+    color: Colors.textMuted,
+    fontFamily: 'Inter_400Regular',
+    marginTop: 10,
+    marginBottom: 16,
+  },
 
   // Stepper
   stepper: {
