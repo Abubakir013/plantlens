@@ -1,4 +1,4 @@
-{
+﻿{
   "common": {
     "appName": "PlantLens",
     "cancel": "Odustani",
@@ -250,6 +250,25 @@
     "wateredTodayCount": "{done} of {total} watered today",
     "tomorrow": "Tomorrow",
     "watering": "Watering",
-    "viewAll": "View all"
+    "viewAll": "View all",
+    "wateredAt": "Watered at {time}",
+    "overdue_one": "1 day overdue",
+    "overdue_other": "{n} days overdue",
+    "intervalDay": "Every day",
+    "intervalWeek": "Every week",
+    "lastWateredNever": "Never",
+    "lastWateredToday": "Today",
+    "lastWateredYesterday": "Yesterday",
+    "lastWateredNDays": "{n} days ago",
+    "statReminder": "Reminder",
+    "statTimesWatered": "Times watered",
+    "statLastWatered": "Last watered",
+    "thisWeek": "This week",
+    "markWatered": "Mark as watered",
+    "doneTapUndo": "Done · Undo",
+    "nextWatering": "Next watering",
+    "atTime": "at {time}",
+    "history": "Watering history",
+    "historyEmpty": "No waterings recorded yet."
   }
 }

@@ -290,91 +290,293 @@ function MonthCalendar({
   );
 }
 
+// ─── Task Detail Sheet ───────────────────────────────────────────────────────
+
+function TaskDetailSheet({
+  visible, task, plant, locale, onClose, onLongPress, t,
+}: {
+  visible: boolean; task: CareTask; plant: SavedPlant | undefined;
+  locale: string; onClose: () => void; onLongPress: () => void;
+  t: (k: string, p?: Record<string, unknown>) => string;
+}) {
+  const imageUri = plant ? resolveImageUri(plant.imageUri) : null;
+  const [imgError, setImgError] = useState(false);
+  const plantName = plant?.name ?? '—';
+  const timesWatered = task.history.length;
+
+  const lastWateredText = (() => {
+    if (!task.lastWatered) return t('care.lastWateredNever');
+    const lw = new Date(task.lastWatered); lw.setHours(0,0,0,0);
+    const tod = new Date(); tod.setHours(0,0,0,0);
+    const diff = Math.round((tod.getTime() - lw.getTime()) / 86400000);
+    if (diff === 0) return t('care.lastWateredToday');
+    if (diff === 1) return t('care.lastWateredYesterday');
+    return t('care.lastWateredNDays').replace('{n}', String(diff));
+  })();
+
+  const nextDue = nextDueDate(task);
+  const nextDueStr = (() => {
+    const raw = new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long' }).format(nextDue);
+    const cap = raw.charAt(0).toUpperCase() + raw.slice(1);
+    return `${cap} ${t('care.atTime').replace('{time}', formatTime(task.reminderHour, task.reminderMinute, locale))}`;
+  })();
+
+  const sortedHistory = [...task.history].sort((a, b) => b.localeCompare(a));
+
+  return (
+    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
+      <TouchableOpacity style={ss.backdrop} activeOpacity={1} onPress={onClose} />
+      <View style={ss.detailSheet}>
+        <View style={ss.sheetHandle} />
+        <View style={ss.detailHeader}>
+          {!imgError && imageUri ? (
+            <Image source={{ uri: imageUri }} style={ss.detailImg} resizeMode="cover" onError={() => setImgError(true)} />
+          ) : (
+            <View style={[ss.detailImg, ss.plantImgPlaceholder]}>
+              <Text style={{ fontSize: 24 }}>🌿</Text>
+            </View>
+          )}
+          <View style={{ flex: 1 }}>
+            <Text style={ss.detailName}>{plantName}</Text>
+            <Text style={ss.detailSub}>{t('care.nextWatering')}: {nextDueStr}</Text>
+          </View>
+        </View>
+        <View style={ss.cardStats}>
+          <View style={ss.cardStatCol}>
+            <Text style={ss.cardStatEmoji}>🔔</Text>
+            <Text style={ss.cardStatVal}>{formatTime(task.reminderHour, task.reminderMinute, locale)}</Text>
+            <Text style={ss.cardStatLabel}>{t('care.statReminder')}</Text>
+          </View>
+          <View style={ss.cardStatDivider} />
+          <View style={ss.cardStatCol}>
+            <Text style={ss.cardStatEmoji}>💧</Text>
+            <Text style={ss.cardStatVal}>{String(timesWatered)}</Text>
+            <Text style={ss.cardStatLabel}>{t('care.statTimesWatered')}</Text>
+          </View>
+          <View style={ss.cardStatDivider} />
+          <View style={ss.cardStatCol}>
+            <Text style={ss.cardStatEmoji}>📅</Text>
+            <Text style={ss.cardStatVal} numberOfLines={1} adjustsFontSizeToFit>{lastWateredText}</Text>
+            <Text style={ss.cardStatLabel}>{t('care.statLastWatered')}</Text>
+          </View>
+        </View>
+        <Text style={ss.detailHistoryTitle}>{t('care.history')}</Text>
+        <ScrollView style={ss.detailHistoryScroll} showsVerticalScrollIndicator={false}>
+          {sortedHistory.length === 0 ? (
+            <Text style={ss.detailHistoryEmpty}>{t('care.historyEmpty')}</Text>
+          ) : (
+            sortedHistory.map((entry, i) => {
+              const d = new Date(entry);
+              const dateStr = new Intl.DateTimeFormat(locale, { weekday: 'short', day: 'numeric', month: 'short' }).format(d);
+              const timeStr = formatTime(d.getHours(), d.getMinutes(), locale);
+              return (
+                <View key={i} style={ss.detailHistoryRow}>
+                  <Text style={ss.detailHistoryEmoji}>💧</Text>
+                  <Text style={ss.detailHistoryDate}>{dateStr}</Text>
+                  <Text style={ss.detailHistoryTime}>{timeStr}</Text>
+                </View>
+              );
+            })
+          )}
+        </ScrollView>
+        <TouchableOpacity
+          style={[ss.saveBtn, { marginTop: 12 }]}
+          onPress={() => { onClose(); onLongPress(); }}
+          activeOpacity={0.85}
+        >
+          <Text style={ss.saveBtnText}>{t('care.editReminder')}</Text>
+        </TouchableOpacity>
+        <View style={{ height: Platform.OS === 'ios' ? 24 : 12 }} />
+      </View>
+    </Modal>
+  );
+}
+
 // ─── Task Card ───────────────────────────────────────────────────────────────
 
 function TaskCard({
-  task,
-  plant,
-  index,
-  reducedMotion,
-  locale,
-  onWater,
-  onLongPress,
-  t,
+  task, plant, index, reducedMotion, locale,
+  onWater, onUndo, onLongPress, t, undoActive,
 }: {
-  task: CareTask;
-  plant: SavedPlant | undefined;
-  index: number;
-  reducedMotion: boolean;
-  locale: string;
+  task: CareTask; plant: SavedPlant | undefined; index: number;
+  reducedMotion: boolean; locale: string;
   onWater: (task: CareTask, name: string) => void;
+  onUndo: () => void;
   onLongPress: (task: CareTask, plant: SavedPlant | undefined) => void;
   t: (k: string, p?: Record<string, unknown>) => string;
+  undoActive?: boolean;
 }) {
-  const scale = useSharedValue(1);
-  const animStyle = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
   const watered = isWateredToday(task);
   const od = overdueDays(task);
   const plantName = plant?.name ?? '—';
   const imageUri = plant ? resolveImageUri(plant.imageUri) : null;
-
-  let chipText = t('care.dueToday');
-  let chipBg = Colors.primaryGreen + '26';
-  let chipColor = Colors.darkGreen;
-  if (watered) {
-    chipText = t('care.done');
-    chipBg = Colors.mintMid;
-    chipColor = Colors.textMuted;
-  } else if (od > 0) {
-    chipText = t('care.overdueNDays').replace('{n}', String(od));
-    chipBg = '#FEF3C7';
-    chipColor = '#B45309';
-  }
+  const [imgError, setImgError] = useState(false);
+  const [detailVisible, setDetailVisible] = useState(false);
 
   const entering = reducedMotion ? undefined : FadeInDown.delay(index * 80).duration(300);
 
+  // Status pill
+  let pillText = '';
+  let pillBg = '';
+  let pillColor = '';
+  if (watered) {
+    const wateredTime = (() => {
+      const tod = new Date();
+      const prefix = `${tod.getFullYear()}-${String(tod.getMonth()+1).padStart(2,'0')}-${String(tod.getDate()).padStart(2,'0')}`;
+      const entry = task.history.find(e => e.startsWith(prefix));
+      if (entry) { const d = new Date(entry); return formatTime(d.getHours(), d.getMinutes(), locale); }
+      return '';
+    })();
+    pillText = `✓ ${t('care.wateredAt').replace('{time}', wateredTime)}`;
+    pillBg = '#E6F4EC'; pillColor = Colors.darkGreen;
+  } else if (od > 0) {
+    pillText = `⚠️ ${t(od === 1 ? 'care.overdue_one' : 'care.overdue_other').replace('{n}', String(od))}`;
+    pillBg = '#FEF3C7'; pillColor = '#B45309';
+  } else {
+    pillText = `💧 ${t('care.dueToday')}`;
+    pillBg = '#E6F4EC'; pillColor = Colors.darkGreen;
+  }
+
+  // Interval text
+  const intervalText = (() => {
+    if (task.intervalDays === 1) return t('care.intervalDay');
+    if (task.intervalDays === 7) return t('care.intervalWeek');
+    return t('care.everyNDays').replace('{n}', String(task.intervalDays));
+  })();
+
+  // Last watered text
+  const lastWateredText = (() => {
+    if (!task.lastWatered) return t('care.lastWateredNever');
+    const lw = new Date(task.lastWatered); lw.setHours(0,0,0,0);
+    const tod = new Date(); tod.setHours(0,0,0,0);
+    const diff = Math.round((tod.getTime() - lw.getTime()) / 86400000);
+    if (diff === 0) return t('care.lastWateredToday');
+    if (diff === 1) return t('care.lastWateredYesterday');
+    return t('care.lastWateredNDays').replace('{n}', String(diff));
+  })();
+
+  const timesWatered = task.history.length;
+
+  // This week circles
+  const weekCircles = (() => {
+    const tod = new Date(); tod.setHours(0,0,0,0);
+    const dow = tod.getDay();
+    const weekStartsMonday = !locale.startsWith('en');
+    const startOffset = weekStartsMonday ? (dow === 0 ? 6 : dow - 1) : dow;
+    return Array.from({ length: 7 }, (_, i) => {
+      const d = new Date(tod);
+      d.setDate(tod.getDate() - startOffset + i);
+      const prefix = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+      return {
+        isToday: d.getTime() === tod.getTime(),
+        isFuture: d > tod,
+        watered: task.history.some(e => e.startsWith(prefix)),
+      };
+    });
+  })();
+
   return (
-    <Reanimated.View entering={entering}>
-      <TouchableOpacity
-        style={ss.card}
-        activeOpacity={0.9}
-        onLongPress={() => onLongPress(task, plant)}
-        delayLongPress={350}
-      >
-        <View style={ss.cardLeft}>
-          {imageUri ? (
-            <Image source={{ uri: imageUri }} style={ss.plantImg} resizeMode="cover" />
-          ) : (
-            <View style={[ss.plantImg, ss.plantImgPlaceholder]}>
-              <Text style={{ fontSize: 20 }}>🌿</Text>
+    <>
+      <Reanimated.View entering={entering}>
+        <TouchableOpacity
+          style={ss.card}
+          activeOpacity={0.97}
+          onPress={() => setDetailVisible(true)}
+          onLongPress={() => onLongPress(task, plant)}
+          delayLongPress={350}
+        >
+          {/* Top row */}
+          <View style={ss.cardTopRow}>
+            {!imgError && imageUri ? (
+              <Image source={{ uri: imageUri }} style={ss.cardImg} resizeMode="cover" onError={() => setImgError(true)} />
+            ) : (
+              <View style={[ss.cardImg, ss.plantImgPlaceholder]}>
+                <Text style={{ fontSize: 22 }}>🌿</Text>
+              </View>
+            )}
+            <View style={ss.cardMid}>
+              <Text style={ss.cardName} numberOfLines={1}>{plantName}</Text>
+              <Text style={ss.cardInterval}>{intervalText}</Text>
+              <View style={[ss.cardPill, { backgroundColor: pillBg }]}>
+                <Text style={[ss.cardPillText, { color: pillColor }]}>{pillText}</Text>
+              </View>
             </View>
-          )}
-        </View>
-        <View style={ss.cardMid}>
-          <Text style={ss.cardName} numberOfLines={1}>{plantName}</Text>
-          <Text style={ss.cardSub}>
-            {t('care.everyNDays').replace('{n}', String(task.intervalDays))}
-          </Text>
-          <View style={[ss.chip, { backgroundColor: chipBg }]}>
-            <Text style={[ss.chipText, { color: chipColor }]}>{chipText}</Text>
+            <TouchableOpacity
+              style={ss.cardMenu}
+              onPress={() => onLongPress(task, plant)}
+              hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+            >
+              <Text style={ss.cardMenuDots}>⋯</Text>
+            </TouchableOpacity>
           </View>
-          <Text style={ss.cardTime}>{formatTime(task.reminderHour, task.reminderMinute, locale)}</Text>
-        </View>
-        <Reanimated.View style={animStyle}>
-          <Pressable
-            style={[ss.waterBtn, watered && ss.waterBtnDone]}
-            disabled={watered}
-            onPress={() => onWater(task, plantName)}
-            onPressIn={() => { scale.value = withSpring(0.9, { damping: 12, stiffness: 300 }); }}
-            onPressOut={() => { scale.value = withSpring(1, { damping: 12, stiffness: 300 }); }}
+
+          {/* Divider */}
+          <View style={ss.cardDivider} />
+
+          {/* Stats row */}
+          <View style={ss.cardStats}>
+            <View style={ss.cardStatCol}>
+              <Text style={ss.cardStatEmoji}>🔔</Text>
+              <Text style={ss.cardStatVal}>{formatTime(task.reminderHour, task.reminderMinute, locale)}</Text>
+              <Text style={ss.cardStatLabel}>{t('care.statReminder')}</Text>
+            </View>
+            <View style={ss.cardStatDivider} />
+            <View style={ss.cardStatCol}>
+              <Text style={ss.cardStatEmoji}>💧</Text>
+              <Text style={ss.cardStatVal}>{String(timesWatered)}</Text>
+              <Text style={ss.cardStatLabel}>{t('care.statTimesWatered')}</Text>
+            </View>
+            <View style={ss.cardStatDivider} />
+            <View style={ss.cardStatCol}>
+              <Text style={ss.cardStatEmoji}>📅</Text>
+              <Text style={ss.cardStatVal} numberOfLines={1} adjustsFontSizeToFit>{lastWateredText}</Text>
+              <Text style={ss.cardStatLabel}>{t('care.statLastWatered')}</Text>
+            </View>
+          </View>
+
+          {/* This week row */}
+          <View style={ss.weekRow}>
+            <Text style={ss.weekLabel}>{t('care.thisWeek')}</Text>
+            <View style={ss.weekCircles}>
+              {weekCircles.map((day, i) => (
+                <View key={i} style={[
+                  ss.weekCircle,
+                  day.watered && ss.weekCircleWatered,
+                  day.isToday && ss.weekCircleToday,
+                  day.isFuture && ss.weekCircleFuture,
+                ]}>
+                  {day.watered && <Text style={ss.weekCircleCheck}>✓</Text>}
+                </View>
+              ))}
+            </View>
+          </View>
+
+          {/* Action button */}
+          <TouchableOpacity
+            style={[ss.cardActionBtn, watered && ss.cardActionBtnDone]}
+            activeOpacity={0.85}
+            onPress={() => {
+              if (watered && undoActive) { onUndo(); return; }
+              if (!watered) onWater(task, plantName);
+            }}
           >
-            {watered
-              ? <Check size={22} color={Colors.darkGreen} strokeWidth={2.5} />
-              : <Droplets size={22} color={Colors.white} strokeWidth={2} />}
-          </Pressable>
-        </Reanimated.View>
-      </TouchableOpacity>
-    </Reanimated.View>
+            <Text style={[ss.cardActionBtnText, watered && ss.cardActionBtnTextDone]}>
+              {watered ? `✓ ${t('care.doneTapUndo')}` : `💧 ${t('care.markWatered')}`}
+            </Text>
+          </TouchableOpacity>
+        </TouchableOpacity>
+      </Reanimated.View>
+
+      <TaskDetailSheet
+        visible={detailVisible}
+        task={task}
+        plant={plant}
+        locale={locale}
+        onClose={() => setDetailVisible(false)}
+        onLongPress={() => { setDetailVisible(false); onLongPress(task, plant); }}
+        t={t}
+      />
+    </>
   );
 }
 
@@ -415,7 +617,11 @@ function UpcomingCard({
       <View style={ss.upcomingCardMid}>
         <Text style={ss.upcomingCardName} numberOfLines={1}>{plant?.name ?? '—'}</Text>
         <Text style={ss.upcomingCardSub}>
-          {t('care.watering')} · {t('care.everyNDays').replace('{n}', String(task.intervalDays))}
+          {t('care.watering')} · {
+            task.intervalDays === 1 ? t('care.intervalDay') :
+            task.intervalDays === 7 ? t('care.intervalWeek') :
+            t('care.everyNDays').replace('{n}', String(task.intervalDays))
+          }
         </Text>
       </View>
       <View style={ss.upcomingCardRight}>
@@ -967,7 +1173,9 @@ export default function CareScreen() {
                 reducedMotion={reducedMotion}
                 locale={locale}
                 onWater={handleWater}
+                onUndo={handleUndo}
                 onLongPress={handleLongPress}
+                undoActive={!!undoToast && undoToast.taskId === task.id}
                 t={t}
               />
             ))}
@@ -1119,7 +1327,7 @@ const ss = StyleSheet.create({
   },
   calCell: {
     flex: 1,
-    height: 40,
+    height: 46,
     alignItems: 'center',
     justifyContent: 'flex-start',
     paddingTop: 2,
@@ -1186,62 +1394,94 @@ const ss = StyleSheet.create({
     marginBottom: 10,
   },
 
-  // Task card
+  // Task card — new design
   card: {
     backgroundColor: Colors.white,
-    borderRadius: 20,
+    borderRadius: 22,
     padding: 16,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    marginBottom: 10,
+    marginBottom: 12,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.07,
-    shadowRadius: 8,
+    shadowRadius: 10,
     elevation: 3,
   },
-  cardLeft: {},
-  cardMid: { flex: 1, gap: 4 },
-  cardName: {
-    fontSize: 15,
-    fontWeight: '700',
-    color: Colors.textPrimary,
-    fontFamily: 'Inter_700Bold',
-  },
-  cardSub: { fontSize: 12, color: Colors.textMuted, fontFamily: 'Inter_400Regular' },
-  chip: {
-    alignSelf: 'flex-start',
-    borderRadius: 10,
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    marginTop: 2,
-  },
-  chipText: { fontSize: 12, fontWeight: '600', fontFamily: 'Inter_600SemiBold' },
-  plantImg: { width: 48, height: 48, borderRadius: 14 },
+  cardTopRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, marginBottom: 12 },
+  cardImg: { width: 56, height: 56, borderRadius: 14 },
   plantImgPlaceholder: {
     backgroundColor: Colors.mintMid,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  waterBtn: {
-    width: 52,
-    height: 52,
-    borderRadius: 26,
+  cardMid: { flex: 1, gap: 3 },
+  cardName: { fontSize: 17, fontWeight: '700', color: Colors.textPrimary, fontFamily: 'Inter_700Bold' },
+  cardInterval: { fontSize: 13, color: Colors.textMuted, fontFamily: 'Inter_400Regular' },
+  cardPill: { alignSelf: 'flex-start', borderRadius: 10, paddingHorizontal: 9, paddingVertical: 4, marginTop: 4 },
+  cardPillText: { fontSize: 12, fontWeight: '600', fontFamily: 'Inter_600SemiBold' },
+  cardMenu: { padding: 4 },
+  cardMenuDots: { fontSize: 20, color: Colors.textMuted, lineHeight: 22 },
+  cardDivider: { height: 1, backgroundColor: '#EEF2EF', marginBottom: 12 },
+  cardStats: { flexDirection: 'row', marginBottom: 12 },
+  cardStatCol: { flex: 1, alignItems: 'center', gap: 2 },
+  cardStatEmoji: { fontSize: 18, lineHeight: 22 },
+  cardStatVal: { fontSize: 15, fontWeight: '700', color: Colors.textPrimary, fontFamily: 'Inter_700Bold', textAlign: 'center' },
+  cardStatLabel: { fontSize: 11, color: Colors.textMuted, fontFamily: 'Inter_400Regular', textAlign: 'center' },
+  cardStatDivider: { width: 1, backgroundColor: '#EEF2EF' },
+  weekRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 12 },
+  weekLabel: { fontSize: 12, color: Colors.textMuted, fontFamily: 'Inter_400Regular', minWidth: 56 },
+  weekCircles: { flexDirection: 'row', gap: 6, flex: 1, justifyContent: 'flex-end' },
+  weekCircle: {
+    width: 14, height: 14, borderRadius: 7,
+    borderWidth: 1.5, borderColor: '#D0DAD4',
+    alignItems: 'center', justifyContent: 'center',
+  },
+  weekCircleWatered: { backgroundColor: '#8CCBEB', borderColor: '#8CCBEB' },
+  weekCircleToday: { borderColor: Colors.darkGreen, borderWidth: 2 },
+  weekCircleFuture: { opacity: 0.4 },
+  weekCircleCheck: { fontSize: 8, color: Colors.white, lineHeight: 10 },
+  cardActionBtn: {
+    height: 50, borderRadius: 14,
     backgroundColor: Colors.darkGreen,
-    alignItems: 'center',
-    justifyContent: 'center',
-    shadowColor: Colors.shadowGreen,
-    shadowOffset: { width: 0, height: 3 },
-    shadowOpacity: 0.3,
-    shadowRadius: 6,
-    elevation: 4,
+    alignItems: 'center', justifyContent: 'center',
   },
-  waterBtnDone: {
-    backgroundColor: Colors.mintMid,
-    borderWidth: 1.5,
-    borderColor: Colors.primaryGreen,
+  cardActionBtnDone: { backgroundColor: '#E6F4EC' },
+  cardActionBtnText: { fontSize: 16, fontWeight: '700', color: Colors.white, fontFamily: 'Inter_700Bold' },
+  cardActionBtnTextDone: { color: Colors.darkGreen },
+
+  // Legacy kept for reference only
+  cardLeft: {},
+  cardSub: { fontSize: 12, color: Colors.textMuted, fontFamily: 'Inter_400Regular' },
+  chip: { alignSelf: 'flex-start', borderRadius: 10, paddingHorizontal: 8, paddingVertical: 3, marginTop: 2 },
+  chipText: { fontSize: 12, fontWeight: '600', fontFamily: 'Inter_600SemiBold' },
+  plantImg: { width: 48, height: 48, borderRadius: 14 },
+  waterBtn: {
+    width: 52, height: 52, borderRadius: 26,
+    backgroundColor: Colors.darkGreen,
+    alignItems: 'center', justifyContent: 'center',
   },
+  waterBtnDone: { backgroundColor: Colors.mintMid, borderWidth: 1.5, borderColor: Colors.primaryGreen },
+
+  // Detail sheet
+  detailSheet: {
+    backgroundColor: Colors.white,
+    borderTopLeftRadius: 24, borderTopRightRadius: 24,
+    paddingHorizontal: 24, paddingTop: 12,
+    maxHeight: '85%',
+  },
+  detailHeader: { flexDirection: 'row', alignItems: 'center', gap: 14, marginBottom: 16 },
+  detailImg: { width: 64, height: 64, borderRadius: 16 },
+  detailName: { fontSize: 20, fontWeight: '800', color: Colors.textPrimary, fontFamily: 'Inter_700Bold', marginBottom: 2 },
+  detailSub: { fontSize: 13, color: Colors.textMuted, fontFamily: 'Inter_400Regular', flexShrink: 1 },
+  detailHistoryTitle: {
+    fontSize: 15, fontWeight: '700', color: Colors.textPrimary,
+    fontFamily: 'Inter_700Bold', marginTop: 16, marginBottom: 8,
+  },
+  detailHistoryScroll: { maxHeight: 200 },
+  detailHistoryEmpty: { fontSize: 13, color: Colors.textMuted, fontFamily: 'Inter_400Regular', textAlign: 'center', paddingVertical: 12 },
+  detailHistoryRow: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: '#EEF2EF' },
+  detailHistoryEmoji: { fontSize: 14 },
+  detailHistoryDate: { flex: 1, fontSize: 13, color: Colors.textPrimary, fontFamily: 'Inter_400Regular' },
+  detailHistoryTime: { fontSize: 13, color: Colors.textMuted, fontFamily: 'Inter_400Regular' },
 
   // Upcoming section header
   upcomingSectionHeader: {

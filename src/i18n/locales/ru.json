@@ -250,6 +250,27 @@
     "wateredTodayCount": "{done} из {total} полито сегодня",
     "tomorrow": "Завтра",
     "watering": "Полив",
-    "viewAll": "Смотреть все"
+    "viewAll": "Смотреть все",
+    "wateredAt": "Полито в {time}",
+    "overdue_one": "Просрочен на 1 день",
+    "overdue_few": "Просрочен на {n} дня",
+    "overdue_other": "Просрочен на {n} дней",
+    "intervalDay": "Каждый день",
+    "intervalWeek": "Каждую неделю",
+    "lastWateredNever": "Никогда",
+    "lastWateredToday": "Сегодня",
+    "lastWateredYesterday": "Вчера",
+    "lastWateredNDays": "{n} дней назад",
+    "statReminder": "Напоминание",
+    "statTimesWatered": "Поливов всего",
+    "statLastWatered": "Последний полив",
+    "thisWeek": "На этой неделе",
+    "markWatered": "Отметить полив",
+    "doneTapUndo": "Готово · Отменить",
+    "nextWatering": "Следующий полив",
+    "atTime": "в {time}",
+    "history": "История поливов",
+    "historyEmpty": "Поливов ещё не записано.",
+    "editReminder": "Изменить напоминание"
   }
 }
