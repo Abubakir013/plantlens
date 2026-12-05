@@ -101,20 +101,20 @@ function WateringScene({
 
   return (
     <View style={[ss.sceneBox, style as object]}>
-      {/* Static final frame — always mounted, hidden behind animated until swap */}
+      {/* Static final frame — always mounted at absolute fill, opacity 0 until swap */}
       <ExpoImage
         source={require('../../../assets/images/care-scene-final.png')}
-        style={[ss.sceneImg, { opacity: staticVisible ? 1 : 0 }]}
+        style={[ss.sceneImgFill, { opacity: staticVisible ? 1 : 0 }]}
         contentFit="contain"
         transition={0}
         cachePolicy="memory-disk"
       />
-      {/* Animated webp — on top while playing, unmounted after static is visible */}
+      {/* Animated webp — absolute fill, on top while playing */}
       {animMounted && (
         <ExpoImage
           key={sceneKey}
           source={require('../../../assets/images/care-watering.webp')}
-          style={[ss.sceneImg, ss.sceneImgAbsolute]}
+          style={ss.sceneImgFill}
           contentFit="contain"
           autoplay
           transition={0}
@@ -1152,8 +1152,8 @@ export default function CareScreen() {
           />
         )}
 
-        {/* All-done celebration (above task list) */}
-        {allDoneToday && sortedTodayTasks.length > 0 && (
+        {/* All-done celebration — only when viewing today and all tasks watered */}
+        {allDoneToday && isViewingToday && sortedTodayTasks.length > 0 && (
           <>
             <WateringScene sceneKey={sceneKey} reduced={reducedMotion} style={ss.celebrationScene} />
             <Text style={ss.celebrationText}>{t('care.allHappy')}</Text>
@@ -1374,14 +1374,22 @@ const ss = StyleSheet.create({
     textAlign: 'center',
     marginTop: 10,
   },
-  celebrationScene: { width: 240, height: 210, alignSelf: 'center' },
+  celebrationScene: {
+    width: 240,
+    height: 208,
+    alignSelf: 'center',
+    marginTop: 16,
+    position: 'relative',
+    overflow: 'hidden',
+  },
   celebrationText: {
     fontSize: 16,
     fontWeight: '700',
     color: Colors.darkGreen,
     fontFamily: 'Inter_700Bold',
     textAlign: 'center',
-    marginBottom: 12,
+    marginTop: 8,
+    marginBottom: 20,
   },
 
   // Section
@@ -1756,15 +1764,15 @@ const ss = StyleSheet.create({
     width: 300,
     height: 260,
     alignSelf: 'center',
+    position: 'relative',
+    overflow: 'hidden',
   },
-  sceneImg: {
-    width: 300,
-    height: 260,
-  },
-  sceneImgAbsolute: {
+  sceneImgFill: {
     position: 'absolute',
     top: 0,
     left: 0,
+    width: '100%',
+    height: '100%',
   },
 
   // Plant picker placeholder (image failed / missing)
