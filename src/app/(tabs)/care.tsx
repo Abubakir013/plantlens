@@ -25,7 +25,7 @@ import Reanimated, {
 import { Image as ExpoImage } from 'expo-image';
 import { Asset } from 'expo-asset';
 import { GestureDetector, Gesture } from 'react-native-gesture-handler';
-import { Check, ChevronLeft, ChevronRight, Droplets, Plus } from 'lucide-react-native';
+import { Check, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Droplets, Plus } from 'lucide-react-native';
 import * as Haptics from 'expo-haptics';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 
@@ -855,16 +855,24 @@ function AddReminderSheet({
     onClose();
   };
 
-  const MINUTES = [0, 15, 30, 45];
-  const nextMinute = () => {
-    const idx = MINUTES.indexOf(minute);
-    setMinute(MINUTES[(idx + 1) % MINUTES.length]);
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+  const stepMinute = (dir: 1 | -1) => {
+    setMinute((m) => ((Math.round(m / 5) * 5) + dir * 5 + 60) % 60);
+    Haptics.selectionAsync().catch(() => {});
   };
-  const prevMinute = () => {
-    const idx = MINUTES.indexOf(minute);
-    setMinute(MINUTES[(idx - 1 + MINUTES.length) % MINUTES.length]);
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+  const stepHour = (dir: 1 | -1) => {
+    setHour((h) => (h + dir + 24) % 24);
+    Haptics.selectionAsync().catch(() => {});
+  };
+
+  const longPressRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const startRepeat = (fn: () => void) => {
+    fn();
+    longPressRef.current = setTimeout(() => {
+      longPressRef.current = setInterval(fn, 120);
+    }, 400) as unknown as ReturnType<typeof setInterval>;
+  };
+  const stopRepeat = () => {
+    if (longPressRef.current) { clearTimeout(longPressRef.current as unknown as ReturnType<typeof setTimeout>); clearInterval(longPressRef.current); longPressRef.current = null; }
   };
 
   return (
@@ -1029,28 +1037,52 @@ function AddReminderSheet({
         <View style={ss.timePicker}>
           {/* Hour */}
           <View style={ss.timeUnit}>
-            <TouchableOpacity onPress={() => { setHour((h) => (h + 1) % 24); Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {}); }}>
-              <Text style={ss.timeArrow}>▲</Text>
-            </TouchableOpacity>
+            <Pressable
+              style={({ pressed }) => [ss.timeChevronBtn, pressed && ss.timeChevronPressed]}
+              onPress={() => stepHour(1)}
+              onLongPress={() => startRepeat(() => stepHour(1))}
+              onPressOut={stopRepeat}
+              hitSlop={12}
+            >
+              <ChevronUp size={26} color={Colors.darkGreen} strokeWidth={2.5} />
+            </Pressable>
             <Text style={ss.timeVal}>
               {is12h
                 ? String(hour === 0 ? 12 : hour > 12 ? hour - 12 : hour)
                 : String(hour).padStart(2, '0')}
             </Text>
-            <TouchableOpacity onPress={() => { setHour((h) => (h - 1 + 24) % 24); Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {}); }}>
-              <Text style={ss.timeArrow}>▼</Text>
-            </TouchableOpacity>
+            <Pressable
+              style={({ pressed }) => [ss.timeChevronBtn, pressed && ss.timeChevronPressed]}
+              onPress={() => stepHour(-1)}
+              onLongPress={() => startRepeat(() => stepHour(-1))}
+              onPressOut={stopRepeat}
+              hitSlop={12}
+            >
+              <ChevronDown size={26} color={Colors.darkGreen} strokeWidth={2.5} />
+            </Pressable>
           </View>
           <Text style={ss.timeSep}>:</Text>
           {/* Minute */}
           <View style={ss.timeUnit}>
-            <TouchableOpacity onPress={nextMinute}>
-              <Text style={ss.timeArrow}>▲</Text>
-            </TouchableOpacity>
+            <Pressable
+              style={({ pressed }) => [ss.timeChevronBtn, pressed && ss.timeChevronPressed]}
+              onPress={() => stepMinute(1)}
+              onLongPress={() => startRepeat(() => stepMinute(1))}
+              onPressOut={stopRepeat}
+              hitSlop={12}
+            >
+              <ChevronUp size={26} color={Colors.darkGreen} strokeWidth={2.5} />
+            </Pressable>
             <Text style={ss.timeVal}>{String(minute).padStart(2, '0')}</Text>
-            <TouchableOpacity onPress={prevMinute}>
-              <Text style={ss.timeArrow}>▼</Text>
-            </TouchableOpacity>
+            <Pressable
+              style={({ pressed }) => [ss.timeChevronBtn, pressed && ss.timeChevronPressed]}
+              onPress={() => stepMinute(-1)}
+              onLongPress={() => startRepeat(() => stepMinute(-1))}
+              onPressOut={stopRepeat}
+              hitSlop={12}
+            >
+              <ChevronDown size={26} color={Colors.darkGreen} strokeWidth={2.5} />
+            </Pressable>
           </View>
           {/* AM/PM pill for 12-hour locales */}
           {is12h && (
@@ -1895,21 +1927,33 @@ const ss = StyleSheet.create({
     gap: 8,
     marginBottom: 24,
   },
-  timeUnit: { alignItems: 'center', gap: 4 },
-  timeArrow: { fontSize: 16, color: Colors.textMuted, paddingHorizontal: 8 },
+  timeUnit: { alignItems: 'center', gap: 8 },
+  timeChevronBtn: {
+    width: 52,
+    height: 52,
+    borderRadius: 26,
+    backgroundColor: '#E3EEE7',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  timeChevronPressed: {
+    backgroundColor: '#C8DDD0',
+    transform: [{ scale: 0.92 }],
+  },
   timeVal: {
-    fontSize: 28,
+    fontSize: 44,
     fontWeight: '800',
     color: Colors.textPrimary,
     fontFamily: 'Inter_700Bold',
-    minWidth: 60,
+    minWidth: 68,
     textAlign: 'center',
   },
   timeSep: {
-    fontSize: 28,
+    fontSize: 44,
     fontWeight: '800',
     color: Colors.textPrimary,
     fontFamily: 'Inter_700Bold',
+    marginBottom: 60,
   },
 
   // Save button
