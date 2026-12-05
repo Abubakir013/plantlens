@@ -715,31 +715,43 @@ function PlantPickCard({
   onPress: () => void;
 }) {
   const [imgError, setImgError] = useState(false);
+  const scale = useRef(new Animated.Value(1)).current;
   const uri = resolveImageUri(item.imageUri);
+
+  const handlePress = () => {
+    Animated.spring(scale, { toValue: 1.04, useNativeDriver: true, speed: 30, bounciness: 6 }).start(() => {
+      Animated.spring(scale, { toValue: 1, useNativeDriver: true, speed: 30, bounciness: 4 }).start();
+    });
+    onPress();
+  };
+
   return (
-    <TouchableOpacity
-      style={[
-        ss.plantPickCard,
-        selected && ss.plantPickCardSel,
-        hasReminder && !selected && ss.plantPickCardHasReminder,
-      ]}
-      onPress={onPress}
-      activeOpacity={0.8}
-    >
-      {imgError ? (
-        <View style={[ss.plantPickImg, ss.plantPickImgPlaceholder]}>
-          <Text style={ss.plantPickPlaceholderEmoji}>🌿</Text>
+    <TouchableOpacity style={ss.plantPickTile} onPress={handlePress} activeOpacity={0.85}>
+      <Animated.View style={{ transform: [{ scale }] }}>
+        {/* Image box — fixed 76x76, border always present */}
+        <View style={[ss.plantPickBox, selected && ss.plantPickBoxSel]}>
+          {imgError || !item.imageUri ? (
+            <View style={ss.plantPickInnerPlaceholder}>
+              <Text style={{ fontSize: 30 }}>🌿</Text>
+            </View>
+          ) : (
+            <ExpoImage
+              source={{ uri }}
+              style={ss.plantPickInner}
+              contentFit="cover"
+              transition={150}
+              onError={() => setImgError(true)}
+            />
+          )}
+          {/* Has-reminder badge */}
+          {hasReminder && (
+            <View style={ss.plantPickBadge}>
+              <Text style={ss.plantPickBadgeText}>✓</Text>
+            </View>
+          )}
         </View>
-      ) : (
-        <Image
-          source={{ uri }}
-          style={ss.plantPickImg}
-          resizeMode="cover"
-          onError={() => setImgError(true)}
-        />
-      )}
+      </Animated.View>
       <Text style={ss.plantPickName} numberOfLines={2}>{item.name}</Text>
-      {hasReminder && <Text style={ss.hasReminderBadge}>✓</Text>}
     </TouchableOpacity>
   );
 }
@@ -897,22 +909,22 @@ function AddReminderSheet({
             </TouchableOpacity>
           </View>
         ) : (
-          <FlatList
-            data={plants}
+          <ScrollView
             horizontal
             showsHorizontalScrollIndicator={false}
-            keyExtractor={(p) => p.id}
             style={{ marginBottom: 16 }}
-            contentContainerStyle={{ gap: 10, paddingHorizontal: 2 }}
-            renderItem={({ item }) => {
+            contentContainerStyle={{ gap: 12, paddingHorizontal: 20 }}
+          >
+            {plants.map((item) => {
               const existingTask = existingTasks.find((et) => et.plantId === item.id);
               return (
                 <PlantPickCard
+                  key={item.id}
                   item={item}
                   selected={item.id === selectedPlantId}
                   hasReminder={!!existingTask}
                   onPress={() => {
-                    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+                    Haptics.selectionAsync().catch(() => {});
                     setSelectedPlantId(item.id);
                     if (existingTask) {
                       setMode('edit');
@@ -930,8 +942,8 @@ function AddReminderSheet({
                   }}
                 />
               );
-            }}
-          />
+            })}
+          </ScrollView>
         )}
 
         {/* Interval preset chips — 2-column grid */}
@@ -1061,7 +1073,10 @@ function AddReminderSheet({
               <ChevronDown size={26} color={Colors.darkGreen} strokeWidth={2.5} />
             </Pressable>
           </View>
-          <Text style={ss.timeSep}>:</Text>
+          {/* Colon centered on the number row (52 + 8 gap above the number) */}
+          <View style={ss.timeSepWrap}>
+            <Text style={ss.timeSep}>:</Text>
+          </View>
           {/* Minute */}
           <View style={ss.timeUnit}>
             <Pressable
@@ -1816,23 +1831,61 @@ const ss = StyleSheet.create({
   },
 
   // Plant picker
-  plantPickCard: {
-    width: 72,
+  plantPickTile: {
+    width: 84,
     alignItems: 'center',
-    gap: 6,
-    padding: 4,
-    borderRadius: 14,
-    borderWidth: 2,
-    borderColor: 'transparent',
   },
-  plantPickCardSel: { borderColor: Colors.primaryGreen, backgroundColor: Colors.mintMid },
-  plantPickImg: { width: 56, height: 56, borderRadius: 14 },
+  plantPickBox: {
+    width: 76,
+    height: 76,
+    borderRadius: 20,
+    borderWidth: 2.5,
+    borderColor: 'transparent',
+    overflow: 'visible',
+  },
+  plantPickBoxSel: { borderColor: '#1F4434' },
+  plantPickInner: {
+    position: 'absolute',
+    top: 3,
+    left: 3,
+    right: 3,
+    bottom: 3,
+    borderRadius: 16,
+    overflow: 'hidden',
+  } as any,
+  plantPickInnerPlaceholder: {
+    position: 'absolute',
+    top: 3,
+    left: 3,
+    right: 3,
+    bottom: 3,
+    borderRadius: 16,
+    backgroundColor: '#DDEFE3',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  plantPickBadge: {
+    position: 'absolute',
+    top: -4,
+    right: -4,
+    width: 22,
+    height: 22,
+    borderRadius: 11,
+    backgroundColor: Colors.mintMid,
+    borderWidth: 2,
+    borderColor: Colors.white,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  plantPickBadgeText: { fontSize: 12, color: Colors.darkGreen, fontWeight: '700' },
   plantPickName: {
-    fontSize: 11,
+    marginTop: 6,
+    fontSize: 12,
     color: Colors.textSecondary,
     fontFamily: 'Inter_600SemiBold',
     textAlign: 'center',
-    lineHeight: 14,
+    lineHeight: 15,
+    width: 84,
   },
 
   // No plants in sheet
@@ -1924,7 +1977,6 @@ const ss = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 8,
     marginBottom: 24,
   },
   timeUnit: { alignItems: 'center', gap: 8 },
@@ -1942,18 +1994,25 @@ const ss = StyleSheet.create({
   },
   timeVal: {
     fontSize: 44,
+    lineHeight: 52,
     fontWeight: '800',
     color: Colors.textPrimary,
     fontFamily: 'Inter_700Bold',
-    minWidth: 68,
+    width: 84,
     textAlign: 'center',
+    fontVariant: ['tabular-nums'],
+  } as any,
+  timeSepWrap: {
+    height: 52,
+    justifyContent: 'center',
+    marginHorizontal: 8,
   },
   timeSep: {
     fontSize: 44,
+    lineHeight: 52,
     fontWeight: '800',
     color: Colors.textPrimary,
     fontFamily: 'Inter_700Bold',
-    marginBottom: 60,
   },
 
   // Save button
@@ -1989,24 +2048,6 @@ const ss = StyleSheet.create({
     height: '100%',
   },
 
-  // Plant picker placeholder (image failed / missing)
-  plantPickImgPlaceholder: {
-    backgroundColor: '#C8EDDA',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  plantPickPlaceholderEmoji: { fontSize: 20, opacity: 0.6 },
-  plantPickCardHasReminder: {
-    borderColor: Colors.primaryGreen + '60',
-    borderWidth: 2,
-  },
-  hasReminderBadge: {
-    fontSize: 9,
-    color: Colors.primaryGreen,
-    fontFamily: 'Inter_600SemiBold',
-    textAlign: 'center',
-    marginTop: 1,
-  },
 
   // AM/PM pill in 12h time picker
   amPmPill: {
