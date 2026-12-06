@@ -1,5 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { openBrowserAsync } from 'expo-web-browser';
+import * as Notifications from 'expo-notifications';
 import { router } from 'expo-router';
 import React, { useEffect, useRef, useState } from 'react';
 import {
@@ -384,6 +385,34 @@ export default function SettingsScreen() {
             a11y={t('settings.termsOfService')}
           />
         </Section>
+
+        {__DEV__ && (
+          <View style={{ marginHorizontal: 20, marginTop: 8, marginBottom: 8 }}>
+            <TouchableOpacity
+              style={{ backgroundColor: '#1F4434', borderRadius: 14, paddingVertical: 14, alignItems: 'center' }}
+              onPress={async () => {
+                const { status } = await Notifications.requestPermissionsAsync();
+                const triggerDate = new Date(Date.now() + 5000);
+                let id: string | undefined;
+                try {
+                  id = await Notifications.scheduleNotificationAsync({
+                    content: { title: '💧 Test notification', body: 'If you see this, notifications work!' },
+                    trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: triggerDate },
+                  });
+                } catch (e) {
+                  id = String(e);
+                }
+                const all = await Notifications.getAllScheduledNotificationsAsync();
+                Alert.alert(
+                  'Test notification',
+                  `Permission: ${status}\nScheduled in 5s\nID: ${id ?? 'failed'}\nTotal scheduled: ${all.length}`
+                );
+              }}
+            >
+              <Text style={{ color: '#fff', fontWeight: '700', fontSize: 15 }}>🔔 Test notification (DEV)</Text>
+            </TouchableOpacity>
+          </View>
+        )}
 
         <View style={{ height: 40 }} />
       </ScrollView>

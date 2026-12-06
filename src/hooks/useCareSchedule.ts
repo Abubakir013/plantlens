@@ -38,6 +38,31 @@ export function nextDueDate(task: CareTask): Date {
   return last;
 }
 
+function dayKey(d: Date): string {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+/** True if the task was watered on this calendar day (from history). */
+export function wateredOnDate(task: CareTask, date: Date): boolean {
+  const key = dayKey(date);
+  return task.history.some((entry) => dayKey(new Date(entry)) === key);
+}
+
+/**
+ * True if watering is scheduled on this calendar day: the next due date
+ * and every `intervalDays` after it (recurring). Paused tasks are never due.
+ */
+export function isDueOnDate(task: CareTask, date: Date): boolean {
+  if (!task.enabled) return false;
+  const d = new Date(date);
+  d.setHours(0, 0, 0, 0);
+  const next = nextDueDate(task);
+  next.setHours(0, 0, 0, 0);
+  if (d < next) return false;
+  const diff = Math.round((d.getTime() - next.getTime()) / 86400000);
+  return diff % Math.max(1, task.intervalDays) === 0;
+}
+
 export function overdueDays(task: CareTask): number {
   const due = nextDueDate(task);
   const today = new Date();
@@ -63,22 +88,40 @@ async function scheduleTaskNotification(
 ): Promise<string | undefined> {
   if (!task.enabled) return undefined;
   const dueDate = nextDueDate(task);
-  const trigger = new Date(dueDate);
-  trigger.setHours(task.reminderHour, task.reminderMinute, 0, 0);
-  if (trigger <= new Date()) {
-    trigger.setDate(trigger.getDate() + task.intervalDays);
+  const triggerDate = new Date(dueDate);
+  triggerDate.setHours(task.reminderHour, task.reminderMinute, 0, 0);
+  if (triggerDate <= new Date()) {
+    triggerDate.setDate(triggerDate.getDate() + task.intervalDays);
   }
-  const seconds = Math.max(60, Math.round((trigger.getTime() - Date.now()) / 1000));
+  const triggerInput: Notifications.NotificationTriggerInput = {
+    type: Notifications.SchedulableTriggerInputTypes.DATE,
+    date: triggerDate,
+  };
+  if (__DEV__) {
+    const { status } = await Notifications.getPermissionsAsync();
+    console.log('[Care] scheduleNotification', {
+      plantName,
+      triggerDate: triggerDate.toISOString(),
+      permissionStatus: status,
+      trigger: triggerInput,
+    });
+  }
   try {
-    return await Notifications.scheduleNotificationAsync({
+    const id = await Notifications.scheduleNotificationAsync({
       content: {
         title: `💧 Time to water ${plantName}`,
         body: 'Tap to mark it as done.',
         data: { screen: 'care', taskId: task.id },
       },
-      trigger: { seconds } as Notifications.NotificationTriggerInput,
+      trigger: triggerInput,
     });
-  } catch {
+    if (__DEV__) {
+      const all = await Notifications.getAllScheduledNotificationsAsync();
+      console.log('[Care] scheduled id:', id, '— total scheduled:', all.length);
+    }
+    return id;
+  } catch (e) {
+    console.warn('[Care] scheduleNotificationAsync failed:', e);
     return undefined;
   }
 }
