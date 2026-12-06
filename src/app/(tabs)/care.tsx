@@ -35,6 +35,8 @@ import {
   nextDueDate,
   overdueDays,
   isWateredToday,
+  isDueOnDate,
+  wateredOnDate,
   type CareTask,
 } from '@/hooks/useCareSchedule';
 import { usePlantCollection, type SavedPlant } from '@/hooks/usePlantCollection';
@@ -189,17 +191,23 @@ function MonthCalendar({
   const dotColor = (d: Date): 'done' | 'green' | 'amber' | null => {
     const dc = new Date(d);
     dc.setHours(0, 0, 0, 0);
-    const dayTasks = tasks.filter((task) => {
-      const due = nextDueDate(task);
-      due.setHours(0, 0, 0, 0);
-      return due.getTime() === dc.getTime();
-    });
-    if (dayTasks.length === 0) return null;
-    const dateStr = `${dc.getFullYear()}-${String(dc.getMonth() + 1).padStart(2, '0')}-${String(dc.getDate()).padStart(2, '0')}`;
-    const allWatered = dayTasks.every((task) => task.history.some((e) => e.startsWith(dateStr)));
-    if (allWatered) return 'done';
-    const isOverdue = dayTasks.some((task) => overdueDays(task) > 0 && dc < today);
-    return isOverdue ? 'amber' : 'green';
+    const isPastDay = dc < today;
+    const wateredAny = tasks.some((task) => wateredOnDate(task, dc));
+    if (isPastDay) {
+      if (wateredAny) return 'done';
+      // Missed: a past day that was the (still unwatered) due date
+      const missed = tasks.some((task) => {
+        if (!task.enabled || isWateredToday(task)) return false;
+        const due = nextDueDate(task);
+        due.setHours(0, 0, 0, 0);
+        return due.getTime() === dc.getTime();
+      });
+      return missed ? 'amber' : null;
+    }
+    const dueTasks = tasks.filter((task) => isDueOnDate(task, dc));
+    if (dueTasks.length === 0) return wateredAny ? 'done' : null;
+    if (dueTasks.every((task) => wateredOnDate(task, dc))) return 'done';
+    return 'green';
   };
 
   const monthTitle = (() => {
@@ -892,6 +900,12 @@ function AddReminderSheet({
       <TouchableOpacity style={ss.backdrop} activeOpacity={1} onPress={onClose} />
       <View style={ss.sheet}>
         <View style={ss.sheetHandle} />
+        <ScrollView
+          style={{ flexShrink: 1 }}
+          contentContainerStyle={{ paddingBottom: 8 }}
+          showsVerticalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
+        >
         <Text style={ss.sheetTitle}>
           {mode === 'edit' ? t('care.editReminderTitle') : t('care.newReminderTitle')}
         </Text>
@@ -912,8 +926,8 @@ function AddReminderSheet({
           <ScrollView
             horizontal
             showsHorizontalScrollIndicator={false}
-            style={{ flexGrow: 0, marginBottom: 16 }}
-            contentContainerStyle={{ gap: 12, paddingHorizontal: 20, paddingTop: 8, paddingBottom: 6, alignItems: 'flex-start' }}
+            style={{ flexGrow: 0, flexShrink: 0, marginBottom: 16, marginHorizontal: -24 }}
+            contentContainerStyle={{ gap: 12, paddingHorizontal: 24, paddingTop: 8, paddingBottom: 6, alignItems: 'flex-start' }}
           >
             {plants.map((item) => {
               const existingTask = existingTasks.find((et) => et.plantId === item.id);
@@ -1116,9 +1130,11 @@ function AddReminderSheet({
           )}
         </View>
 
-        {/* Save */}
+        </ScrollView>
+
+        {/* Save — pinned under the scrollable content */}
         <TouchableOpacity
-          style={[ss.saveBtn, saving && { opacity: 0.6 }]}
+          style={[ss.saveBtn, { marginTop: 12 }, saving && { opacity: 0.6 }]}
           onPress={handleSave}
           disabled={saving}
           activeOpacity={0.85}
@@ -1201,17 +1217,17 @@ export default function CareScreen() {
 
   const todayTasks = (() => {
     if (isViewingToday) {
+      // Due today or overdue, plus anything already watered today (stays visible as "done")
       return tasks.filter((task) => {
+        if (isWateredToday(task)) return true;
+        if (!task.enabled) return false;
         const due = nextDueDate(task);
         due.setHours(0, 0, 0, 0);
         return due <= today;
       });
     }
-    return tasks.filter((task) => {
-      const due = nextDueDate(task);
-      due.setHours(0, 0, 0, 0);
-      return due.getTime() === selD.getTime();
-    });
+    // Other days: everything scheduled on that day (recurring) or watered that day
+    return tasks.filter((task) => isDueOnDate(task, selD) || wateredOnDate(task, selD));
   })();
 
   const future30 = new Date(today);
@@ -1361,6 +1377,23 @@ export default function CareScreen() {
                 t={t}
               />
             ))}
+          </View>
+        )}
+
+        {/* Selected day with nothing scheduled */}
+        {tasks.length > 0 && sortedTodayTasks.length === 0 && (
+          <View style={ss.section}>
+            <Text style={ss.sectionTitle}>{sectionTitle}</Text>
+            <View style={ss.noTasksDay}>
+              <Text style={ss.noTasksDayEmoji}>🌿</Text>
+              <Text style={ss.noTasksDayText}>
+                {(() => {
+                  const v = t('care.nothingThisDay');
+                  if (v && v !== 'care.nothingThisDay') return v;
+                  return locale.startsWith('ru') ? 'В этот день поливать не нужно' : 'Nothing to water this day';
+                })()}
+              </Text>
+            </View>
           </View>
         )}
 
@@ -1803,7 +1836,7 @@ const ss = StyleSheet.create({
     borderTopRightRadius: 24,
     paddingHorizontal: 24,
     paddingTop: 12,
-    maxHeight: '80%',
+    maxHeight: '90%',
   },
   sheetHandle: {
     width: 40,
@@ -1829,6 +1862,17 @@ const ss = StyleSheet.create({
     letterSpacing: 0.6,
     marginBottom: 10,
   },
+
+  // Empty selected day
+  noTasksDay: {
+    backgroundColor: Colors.white,
+    borderRadius: 20,
+    paddingVertical: 22,
+    alignItems: 'center',
+    gap: 6,
+  },
+  noTasksDayEmoji: { fontSize: 28 },
+  noTasksDayText: { fontSize: 15, color: Colors.textMuted, fontFamily: 'Inter_400Regular', textAlign: 'center' },
 
   // Plant picker
   plantPickTile: {

@@ -14,7 +14,7 @@ import { Redirect, Stack, useRouter } from 'expo-router';
 import * as Notifications from 'expo-notifications';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
-import { View } from 'react-native';
+import { Platform, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { LocaleProvider } from '@/contexts/LocaleContext';
 import { ONBOARDING_KEY } from '@/app/onboarding';
@@ -22,11 +22,19 @@ import { DEV_ALWAYS_SHOW_ONBOARDING } from '@/constants/config';
 
 Notifications.setNotificationHandler({
   handleNotification: async () => ({
-    shouldShowAlert: true,
-    shouldPlaySound: false,
+    shouldShowBanner: true,
+    shouldShowList: true,
+    shouldPlaySound: true,
     shouldSetBadge: false,
   }),
 });
+
+if (Platform.OS === 'android') {
+  Notifications.setNotificationChannelAsync('default', {
+    name: 'Watering reminders',
+    importance: Notifications.AndroidImportance.HIGH,
+  }).catch(() => {});
+}
 
 // Keys written during onboarding that must be cleared when resetting the flow.
 // Plant collection, language and streak are intentionally excluded.

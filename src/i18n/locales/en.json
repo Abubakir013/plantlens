@@ -134,8 +134,6 @@
   "settings": {
     "title": "Settings",
     "general": "General",
-    "careReminder": "Care Reminders",
-    "careReminderPick": "Choose reminder time",
     "permissions": "Allow Access",
     "permissionsDesc": "Camera & Photo Library",
     "help": "Help",

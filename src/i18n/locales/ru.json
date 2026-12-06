@@ -134,8 +134,6 @@
   "settings": {
     "title": "Настройки",
     "general": "Общие настройки",
-    "careReminder": "Уведомление об уходе",
-    "careReminderPick": "Выберите время напоминания",
     "permissions": "Разрешить доступ",
     "permissionsDesc": "Камера и библиотека фото",
     "help": "Помощь",

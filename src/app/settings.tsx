@@ -1,8 +1,7 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import { openBrowserAsync } from 'expo-web-browser';
 import * as Notifications from 'expo-notifications';
 import { router } from 'expo-router';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef } from 'react';
 import {
   Alert,
   Animated,
@@ -11,7 +10,6 @@ import {
   ScrollView,
   Share,
   StyleSheet,
-  Switch,
   Text,
   TouchableOpacity,
   View,
@@ -23,8 +21,6 @@ import { Colors } from '@/constants/colors';
 import { LANGUAGES } from '@/constants/languages';
 import { useLocale } from '@/hooks/useLocale';
 
-const REMINDER_ENABLED_KEY = 'plantlens_care_reminder_enabled';
-const REMINDER_TIME_KEY = 'plantlens_care_reminder_time';
 const STORE_URL =
   Platform.OS === 'ios'
     ? 'https://apps.apple.com/app/id000000000'
@@ -40,14 +36,6 @@ function IconGlobe() {
       <Path d="M12 22c5.52 0 10-4.48 10-10S17.52 2 12 2 2 6.48 2 12s4.48 10 10 10z" stroke="#2D6A4F" strokeWidth={2} strokeLinecap="round" />
       <Path d="M2 12h20" stroke="#2D6A4F" strokeWidth={2} strokeLinecap="round" />
       <Path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" stroke="#2D6A4F" strokeWidth={2} strokeLinecap="round" />
-    </Svg>
-  );
-}
-function IconBell() {
-  return (
-    <Svg width={20} height={20} viewBox="0 0 24 24" fill="none">
-      <Path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" stroke="#2D6A4F" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
-      <Path d="M13.73 21a2 2 0 0 1-3.46 0" stroke="#2D6A4F" strokeWidth={2} strokeLinecap="round" />
     </Svg>
   );
 }
@@ -189,9 +177,6 @@ export default function SettingsScreen() {
   const { t, locale } = useLocale();
   const currentLang = LANGUAGES.find((l) => l.code === locale);
 
-  const [reminderEnabled, setReminderEnabled] = useState(false);
-  const [reminderTime, setReminderTime] = useState('08:00');
-
   // Four section animations
   const a0op = useRef(new Animated.Value(0)).current; const a0y = useRef(new Animated.Value(22)).current;
   const a1op = useRef(new Animated.Value(0)).current; const a1y = useRef(new Animated.Value(22)).current;
@@ -199,13 +184,6 @@ export default function SettingsScreen() {
   const a3op = useRef(new Animated.Value(0)).current; const a3y = useRef(new Animated.Value(22)).current;
 
   useEffect(() => {
-    AsyncStorage.multiGet([REMINDER_ENABLED_KEY, REMINDER_TIME_KEY]).then(
-      ([[, enabled], [, time]]) => {
-        if (enabled != null) setReminderEnabled(enabled === 'true');
-        if (time != null) setReminderTime(time);
-      },
-    );
-
     const sections = [
       { op: a0op, y: a0y }, { op: a1op, y: a1y },
       { op: a2op, y: a2y }, { op: a3op, y: a3y },
@@ -220,31 +198,6 @@ export default function SettingsScreen() {
       ),
     ).start();
   }, []);
-
-  const toggleReminder = async (val: boolean) => {
-    setReminderEnabled(val);
-    await AsyncStorage.setItem(REMINDER_ENABLED_KEY, val ? 'true' : 'false');
-  };
-
-  const pickReminderTime = () => {
-    if (!reminderEnabled) return;
-    Alert.alert(
-      t('settings.careReminder'),
-      t('settings.careReminderPick'),
-      [
-        ...['06:00', '07:00', '08:00', '09:00', '10:00', '18:00', '19:00', '20:00', '21:00'].map(
-          (h) => ({
-            text: h,
-            onPress: async () => {
-              setReminderTime(h);
-              await AsyncStorage.setItem(REMINDER_TIME_KEY, h);
-            },
-          }),
-        ),
-        { text: t('common.cancel'), style: 'cancel' as const },
-      ],
-    );
-  };
 
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
@@ -289,23 +242,6 @@ export default function SettingsScreen() {
               </View>
             }
             a11y={t('profile.language')}
-          />
-          <RowDivider />
-          <Row
-            icon={<IconBell />}
-            label={t('settings.careReminder')}
-            subtitle={reminderEnabled ? reminderTime : undefined}
-            onPress={pickReminderTime}
-            trailing={
-              <Switch
-                value={reminderEnabled}
-                onValueChange={toggleReminder}
-                trackColor={{ false: '#D1D5DB', true: Colors.primaryGreen }}
-                thumbColor={reminderEnabled ? '#2D6A4F' : '#F3F4F6'}
-                ios_backgroundColor="#D1D5DB"
-              />
-            }
-            a11y={t('settings.careReminder')}
           />
           <RowDivider />
           <Row
