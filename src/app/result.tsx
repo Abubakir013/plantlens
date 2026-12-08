@@ -33,7 +33,11 @@ import { plantResultStore } from '@/stores/plantResultStore';
 async function copyPhotoToPermanent(srcUri: string): Promise<string> {
   const dir = `${FileSystem.documentDirectory}plantlens/`;
   await FileSystem.makeDirectoryAsync(dir, { intermediates: true });
-  const ext = srcUri.split('?')[0].split('.').pop() ?? 'jpg';
+  // ph:// and assets-library:// URIs have no file extension in the path;
+  // fall back to 'jpg' so the copy target has a valid name.
+  const pathPart = srcUri.split('?')[0];
+  const rawExt = pathPart.split('.').pop() ?? '';
+  const ext = /^[a-zA-Z0-9]{2,5}$/.test(rawExt) ? rawExt : 'jpg';
   const filename = `${Date.now()}_${Math.random().toString(36).slice(2)}.${ext}`;
   await FileSystem.copyAsync({ from: srcUri, to: `${dir}${filename}` });
   // Store relative path so it survives iOS container path changes after updates
