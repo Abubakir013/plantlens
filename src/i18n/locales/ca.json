@@ -49,7 +49,11 @@
     "captureError": "No s'ha pogut fer la foto. Si us plau, torna-ho a intentar.",
     "unknownError": "Unknown technical error",
     "galleryPermissionTitle": "Permission Needed",
-    "galleryPermissionText": "Allow photo access to pick from gallery."
+    "galleryPermissionText": "Allow photo access to pick from gallery.",
+    "analyzingHeadline": "AI is identifying your plant",
+    "step1": "Looking at leaf shape and colour",
+    "step2": "Comparing with plant database",
+    "step3": "Preparing care tips"
   },
   "result": {
     "noResult": "No s'ha trobat cap resultat. Si us plau, torna-ho a intentar.",

@@ -4,9 +4,8 @@ import * as ImageManipulator from 'expo-image-manipulator';
 import * as ImagePicker from 'expo-image-picker';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
-  AccessibilityInfo,
   Alert,
   Animated,
   Dimensions,
@@ -18,18 +17,10 @@ import {
 } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, Path } from 'react-native-svg';
-import Reanimated, {
-  Easing,
-  useAnimatedStyle,
-  useSharedValue,
-  withDelay,
-  withRepeat,
-  withSequence,
-  withTiming,
-} from 'react-native-reanimated';
 
 import { Stethoscope } from 'lucide-react-native';
 
+import { AnalysisLoadingScreen } from '@/components/AnalysisLoadingScreen';
 import { Colors } from '@/constants/colors';
 import { usePlantDiagnosis } from '@/hooks/usePlantDiagnosis';
 import { useLocale } from '@/hooks/useLocale';
@@ -192,277 +183,6 @@ function PermissionScreen({ onRequest, title, text, btnLabel }: {
   );
 }
 
-// ── Diagnosis loading screen ──────────────────────────────────────────────────
-const STEPS_DEF = [
-  { emoji: '🔍', key: 'diagnose.step1' as const },
-  { emoji: '🐛', key: 'diagnose.step2' as const },
-  { emoji: '💧', key: 'diagnose.step3' as const },
-  { emoji: '📚', key: 'diagnose.step4' as const },
-  { emoji: '🩺', key: 'diagnose.step5' as const },
-];
-
-function DiagnosisLoading({
-  uri,
-  apiDone,
-  onComplete,
-  t,
-}: {
-  uri: string;
-  apiDone: boolean;
-  onComplete: () => void;
-  t: (key: any) => string;
-}) {
-  const { height: SCREEN_H } = useMemo(() => Dimensions.get('window'), []);
-  const PHOTO_H = SCREEN_H * 0.45;
-
-  const [rm, setRm]               = useState(false);
-  const [currentStep, setCurrentStep] = useState(0);
-  const [doneSteps, setDoneSteps]  = useState<Set<number>>(new Set());
-  const [isDone, setIsDone]        = useState(false);
-  const [dotCount, setDotCount]    = useState(1);
-
-  const stepRef         = useRef(0);
-  const normalTimers    = useRef<ReturnType<typeof setTimeout>[]>([]);
-  const finishTimers    = useRef<ReturnType<typeof setTimeout>[]>([]);
-
-  // Reanimated shared values
-  const kbScale   = useSharedValue(1);
-  const beamY     = useSharedValue(0);
-  const shimmerX  = useSharedValue(-SCREEN_W);
-  const breathOp  = useSharedValue(1);
-  const progVal   = useSharedValue(0);
-  const ringScale = useSharedValue(1);
-  const ringOp    = useSharedValue(0.55);
-
-  // Per-step entrance (5 steps, hooks called at top level)
-  const op0 = useSharedValue(0); const ty0 = useSharedValue(14);
-  const op1 = useSharedValue(0); const ty1 = useSharedValue(14);
-  const op2 = useSharedValue(0); const ty2 = useSharedValue(14);
-  const op3 = useSharedValue(0); const ty3 = useSharedValue(14);
-  const op4 = useSharedValue(0); const ty4 = useSharedValue(14);
-
-  const stepStyle0 = useAnimatedStyle(() => ({ opacity: op0.value, transform: [{ translateY: ty0.value }] }));
-  const stepStyle1 = useAnimatedStyle(() => ({ opacity: op1.value, transform: [{ translateY: ty1.value }] }));
-  const stepStyle2 = useAnimatedStyle(() => ({ opacity: op2.value, transform: [{ translateY: ty2.value }] }));
-  const stepStyle3 = useAnimatedStyle(() => ({ opacity: op3.value, transform: [{ translateY: ty3.value }] }));
-  const stepStyle4 = useAnimatedStyle(() => ({ opacity: op4.value, transform: [{ translateY: ty4.value }] }));
-
-  const stepOps    = [op0, op1, op2, op3, op4];
-  const stepTys    = [ty0, ty1, ty2, ty3, ty4];
-  const stepStyles = [stepStyle0, stepStyle1, stepStyle2, stepStyle3, stepStyle4];
-
-  const photoStyle   = useAnimatedStyle(() => ({ transform: [{ scale: kbScale.value }] }));
-  const beamStyle    = useAnimatedStyle(() => ({ transform: [{ translateY: beamY.value }] }));
-  const shimmerStyle = useAnimatedStyle(() => ({ transform: [{ translateX: shimmerX.value }, { rotate: '18deg' }] }));
-  const headStyle    = useAnimatedStyle(() => ({ opacity: breathOp.value }));
-  const progStyle    = useAnimatedStyle(() => ({ width: `${progVal.value * 100}%` as any }));
-  const ringStyle    = useAnimatedStyle(() => ({ transform: [{ scale: ringScale.value }], opacity: ringOp.value }));
-
-  const showStep = useCallback((idx: number, instant = false) => {
-    if (instant) { stepOps[idx].value = 1; stepTys[idx].value = 0; return; }
-    stepOps[idx].value = withTiming(1, { duration: 260 });
-    stepTys[idx].value = withTiming(0, { duration: 280, easing: Easing.out(Easing.quad) });
-  }, []);
-
-  const advanceStep = useCallback(() => {
-    const done = stepRef.current;
-    const next = done + 1;
-    setDoneSteps(prev => { const n = new Set(prev); n.add(done); return n; });
-    stepRef.current = next;
-    setCurrentStep(next);
-    showStep(next);
-    progVal.value = withTiming(Math.min(0.9, (next + 1) / 5 * 0.9), { duration: 300 });
-    Haptics.selectionAsync().catch(() => {});
-  }, [showStep]);
-
-  // Mount: check reduce-motion, start photo animations, schedule step advances
-  useEffect(() => {
-    AccessibilityInfo.isReduceMotionEnabled().then(reducedMotion => {
-      setRm(reducedMotion);
-
-      if (reducedMotion) {
-        // Show all steps immediately at final state
-        for (let i = 0; i < 5; i++) showStep(i, true);
-        progVal.value = 0.18;
-      } else {
-        showStep(0);
-        progVal.value = withTiming(0.18, { duration: 300 });
-
-        // Ken Burns: scale 1 → 1.08 over 8s, loop reverse
-        kbScale.value = withRepeat(
-          withTiming(1.08, { duration: 8000, easing: Easing.inOut(Easing.ease) }),
-          -1, true
-        );
-
-        // Scanner beam: top → bottom → top in 2.2s total (1.1s each way)
-        beamY.value = withRepeat(
-          withTiming(PHOTO_H, { duration: 1100, easing: Easing.inOut(Easing.ease) }),
-          -1, true
-        );
-
-        // Shimmer diagonal sweep every 3s (1.2s sweep + 1.8s pause)
-        shimmerX.value = withRepeat(
-          withSequence(
-            withTiming(SCREEN_W * 1.5, { duration: 1200, easing: Easing.out(Easing.ease) }),
-            withDelay(1800, withTiming(-SCREEN_W, { duration: 0 })),
-          ),
-          -1, false
-        );
-
-        // Headline breathing opacity
-        breathOp.value = withRepeat(
-          withSequence(
-            withTiming(0.45, { duration: 1600 }),
-            withTiming(1, { duration: 1600 }),
-          ),
-          -1, false
-        );
-
-        // Pulsing ring behind active emoji
-        ringScale.value = withRepeat(
-          withSequence(withTiming(1.45, { duration: 850 }), withTiming(1, { duration: 850 })),
-          -1, false
-        );
-        ringOp.value = withRepeat(
-          withSequence(withTiming(0, { duration: 850 }), withTiming(0.55, { duration: 850 })),
-          -1, false
-        );
-      }
-
-      // Schedule steps 0→1→2→3; step 4 stays active until API responds
-      for (let i = 0; i < 4; i++) {
-        const timer = setTimeout(advanceStep, (i + 1) * (reducedMotion ? 80 : 1800));
-        normalTimers.current.push(timer);
-      }
-    });
-
-    return () => { normalTimers.current.forEach(clearTimeout); };
-  }, []);
-
-  // Animated dot counter
-  useEffect(() => {
-    if (rm) return;
-    const interval = setInterval(() => setDotCount(c => (c % 3) + 1), 500);
-    return () => clearInterval(interval);
-  }, [rm]);
-
-  // When API is done: cancel normal timers, fast-finish remaining steps, then navigate
-  useEffect(() => {
-    if (!apiDone) return;
-
-    // Cancel pending step timers
-    normalTimers.current.forEach(clearTimeout);
-    normalTimers.current = [];
-
-    const stepsLeft = 4 - stepRef.current; // steps needed to reach step 4
-    let delay = 0;
-    for (let i = 0; i < stepsLeft; i++) {
-      delay += 150;
-      const t = setTimeout(advanceStep, delay);
-      finishTimers.current.push(t);
-    }
-
-    // After all steps shown, mark done and navigate
-    delay += 400;
-    const doneTimer = setTimeout(() => {
-      setIsDone(true);
-      progVal.value = withTiming(1, { duration: 350 });
-      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
-      setTimeout(onComplete, 350);
-    }, delay);
-    finishTimers.current.push(doneTimer);
-
-    return () => { finishTimers.current.forEach(clearTimeout); };
-  }, [apiDone]);
-
-  const dots = '.'.repeat(dotCount);
-
-  return (
-    <View style={[dlSS.container, { backgroundColor: Colors.lightMintBg }]}>
-      {/* Photo card */}
-      <View style={[dlSS.photoCard, { height: PHOTO_H }]}>
-        <Reanimated.View style={[{ flex: 1 }, photoStyle]}>
-          <Image source={{ uri }} style={{ width: '100%', height: '100%' }} resizeMode="cover" />
-        </Reanimated.View>
-
-        {/* Scanner beam */}
-        {!rm && (
-          <Reanimated.View pointerEvents="none" style={[dlSS.beamWrap, beamStyle]}>
-            <LinearGradient
-              colors={['transparent', 'rgba(255,255,255,0.72)', 'rgba(200,255,230,0.55)', 'transparent']}
-              start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }}
-              style={dlSS.beamLine}
-            />
-            <LinearGradient
-              colors={['transparent', 'rgba(255,255,255,0.10)', 'transparent']}
-              start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }}
-              style={dlSS.beamTrail}
-            />
-          </Reanimated.View>
-        )}
-
-        {/* Diagonal shimmer */}
-        {!rm && (
-          <Reanimated.View pointerEvents="none" style={[dlSS.shimmerWrap, shimmerStyle]}>
-            <LinearGradient
-              colors={['transparent', 'rgba(255,255,255,0.20)', 'transparent']}
-              start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }}
-              style={dlSS.shimmer}
-            />
-          </Reanimated.View>
-        )}
-      </View>
-
-      {/* AI steps */}
-      <View style={dlSS.stepsContainer}>
-        <Reanimated.Text style={[dlSS.headline, headStyle]}>
-          {t('diagnose.analyzing')}
-        </Reanimated.Text>
-
-        <View style={dlSS.stepsList}>
-          {STEPS_DEF.map((step, i) => {
-            const isActive  = i === currentStep && !isDone;
-            const isDoneStep = doneSteps.has(i);
-            return (
-              <Reanimated.View key={i} style={[dlSS.stepRow, stepStyles[i]]}>
-                {/* Emoji with optional pulsing ring */}
-                <View style={dlSS.emojiWrap}>
-                  {isActive && !rm && (
-                    <Reanimated.View style={[dlSS.pulseRing, ringStyle]} />
-                  )}
-                  <Text style={dlSS.stepEmoji}>{step.emoji}</Text>
-                </View>
-
-                {/* Label */}
-                <Text
-                  style={[
-                    dlSS.stepLabel,
-                    isActive  && dlSS.stepLabelActive,
-                    isDoneStep && dlSS.stepLabelDone,
-                  ]}
-                  numberOfLines={2}
-                >
-                  {t(step.key)}{isActive && !rm ? dots : ''}
-                </Text>
-
-                {/* Checkmark for done steps */}
-                {isDoneStep && (
-                  <Text style={dlSS.checkmark}>✓</Text>
-                )}
-              </Reanimated.View>
-            );
-          })}
-        </View>
-
-        {/* Progress bar */}
-        <View style={dlSS.progTrack}>
-          <Reanimated.View style={[dlSS.progFill, progStyle]} />
-        </View>
-      </View>
-    </View>
-  );
-}
-
 // ── Main screen ───────────────────────────────────────────────────────────────
 export default function DiagnoseScreen() {
   const [permission, requestPermission] = useCameraPermissions();
@@ -553,12 +273,20 @@ export default function DiagnoseScreen() {
 
   // ── Loading / analysis state ──────────────────────────────────────────────
   if (isAnalysing && capturedUri) {
+    const diagSteps = [
+      { emoji: '🔍', label: t('diagnose.step1') },
+      { emoji: '🐛', label: t('diagnose.step2') },
+      { emoji: '💧', label: t('diagnose.step3') },
+      { emoji: '📚', label: t('diagnose.step4') },
+      { emoji: '🩺', label: t('diagnose.step5') },
+    ];
     return (
-      <DiagnosisLoading
+      <AnalysisLoadingScreen
         uri={capturedUri}
         apiDone={apiDone}
         onComplete={() => router.push('/diagnosis-result')}
-        t={t}
+        steps={diagSteps}
+        headline={t('diagnose.analyzing')}
       />
     );
   }
@@ -678,30 +406,6 @@ export default function DiagnoseScreen() {
     </View>
   );
 }
-
-// ── DiagnosisLoading styles ───────────────────────────────────────────────────
-const dlSS = StyleSheet.create({
-  container:    { flex: 1, paddingTop: 0 },
-  photoCard:    { marginHorizontal: 16, marginTop: 56, borderRadius: 24, overflow: 'hidden' },
-  beamWrap:     { position: 'absolute', left: 0, right: 0, top: 0 },
-  beamLine:     { height: 3 },
-  beamTrail:    { height: 60, marginTop: -3 },
-  shimmerWrap:  { position: 'absolute', top: -120, bottom: -120, left: 0, width: 60 },
-  shimmer:      { flex: 1 },
-  stepsContainer: { flex: 1, paddingHorizontal: 24, paddingTop: 20, paddingBottom: 24, justifyContent: 'space-between' },
-  headline:     { fontSize: 17, fontWeight: '700', color: Colors.textPrimary, fontFamily: 'Inter_700Bold', marginBottom: 14, textAlign: 'center', letterSpacing: -0.2 },
-  stepsList:    { flex: 1, gap: 10, justifyContent: 'center' },
-  stepRow:      { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  emojiWrap:    { width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
-  pulseRing:    { position: 'absolute', width: 36, height: 36, borderRadius: 18, backgroundColor: Colors.primaryGreen + '30' },
-  stepEmoji:    { fontSize: 22, lineHeight: 28 },
-  stepLabel:    { flex: 1, fontSize: 14, color: Colors.textSecondary, fontFamily: 'Inter_400Regular', lineHeight: 20 },
-  stepLabelActive: { fontWeight: '700', color: Colors.textPrimary, fontFamily: 'Inter_700Bold' },
-  stepLabelDone:   { color: Colors.primaryGreen },
-  checkmark:    { fontSize: 13, color: Colors.primaryGreen, fontFamily: 'Inter_600SemiBold', marginLeft: 2 },
-  progTrack:    { height: 3, backgroundColor: Colors.cardBorder, borderRadius: 2, marginTop: 12, overflow: 'hidden' },
-  progFill:     { height: '100%', backgroundColor: Colors.primaryGreen, borderRadius: 2 },
-});
 
 const styles = StyleSheet.create({
   bg: { flex: 1, backgroundColor: '#000' },

@@ -49,7 +49,11 @@
     "captureError": "फोटो लेने में विफल। कृपया पुनः प्रयास करें।",
     "unknownError": "Unknown technical error",
     "galleryPermissionTitle": "Permission Needed",
-    "galleryPermissionText": "Allow photo access to pick from gallery."
+    "galleryPermissionText": "Allow photo access to pick from gallery.",
+    "analyzingHeadline": "AI आपके पौधे की पहचान कर रहा है",
+    "step1": "पत्ती का आकार और रंग देख रहे हैं",
+    "step2": "पौधों के डेटाबेस से तुलना कर रहे हैं",
+    "step3": "देखभाल के सुझाव तैयार कर रहे हैं"
   },
   "result": {
     "noResult": "कोई परिणाम नहीं मिला। कृपया पुनः प्रयास करें।",

@@ -49,7 +49,11 @@
     "captureError": "Foto konnte nicht aufgenommen werden. Bitte versuche es erneut.",
     "unknownError": "Unknown technical error",
     "galleryPermissionTitle": "Permission Needed",
-    "galleryPermissionText": "Allow photo access to pick from gallery."
+    "galleryPermissionText": "Allow photo access to pick from gallery.",
+    "analyzingHeadline": "KI identifiziert Ihre Pflanze",
+    "step1": "Blattform und Farbe analysieren",
+    "step2": "Mit Pflanzendatenbank vergleichen",
+    "step3": "Pflegetipps vorbereiten"
   },
   "result": {
     "noResult": "Kein Ergebnis gefunden. Bitte versuche es erneut.",

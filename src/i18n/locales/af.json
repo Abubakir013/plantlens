@@ -49,7 +49,11 @@
     "captureError": "Kon nie foto neem nie. Probeer asseblief weer.",
     "unknownError": "Unknown technical error",
     "galleryPermissionTitle": "Permission Needed",
-    "galleryPermissionText": "Allow photo access to pick from gallery."
+    "galleryPermissionText": "Allow photo access to pick from gallery.",
+    "analyzingHeadline": "AI is identifying your plant",
+    "step1": "Looking at leaf shape and colour",
+    "step2": "Comparing with plant database",
+    "step3": "Preparing care tips"
   },
   "result": {
     "noResult": "Geen resultaat gevind nie. Probeer asseblief weer.",

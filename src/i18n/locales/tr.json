@@ -49,7 +49,11 @@
     "captureError": "Fotoğraf çekilemedi. Lütfen tekrar deneyin.",
     "unknownError": "Unknown technical error",
     "galleryPermissionTitle": "Permission Needed",
-    "galleryPermissionText": "Allow photo access to pick from gallery."
+    "galleryPermissionText": "Allow photo access to pick from gallery.",
+    "analyzingHeadline": "Yapay Zeka bitkini tanımlıyor",
+    "step1": "Yaprak şekli ve rengi analiz ediliyor",
+    "step2": "Bitki veritabanıyla karşılaştırılıyor",
+    "step3": "Bakım ipuçları hazırlanıyor"
   },
   "result": {
     "noResult": "Sonuç bulunamadı. Lütfen tekrar deneyin.",

@@ -49,7 +49,11 @@
     "captureError": "사진 촬영에 실패했습니다. 다시 시도해 주세요.",
     "unknownError": "Unknown technical error",
     "galleryPermissionTitle": "Permission Needed",
-    "galleryPermissionText": "Allow photo access to pick from gallery."
+    "galleryPermissionText": "Allow photo access to pick from gallery.",
+    "analyzingHeadline": "AI가 식물을 식별하고 있습니다",
+    "step1": "잎의 모양과 색상 분석 중",
+    "step2": "식물 데이터베이스와 비교 중",
+    "step3": "관리 팁 준비 중"
   },
   "result": {
     "noResult": "결과를 찾을 수 없습니다. 다시 시도해 주세요.",

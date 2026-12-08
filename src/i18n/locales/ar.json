@@ -49,7 +49,11 @@
     "captureError": "فشل التقاط الصورة. يرجى المحاولة مرة أخرى.",
     "unknownError": "Unknown technical error",
     "galleryPermissionTitle": "Permission Needed",
-    "galleryPermissionText": "Allow photo access to pick from gallery."
+    "galleryPermissionText": "Allow photo access to pick from gallery.",
+    "analyzingHeadline": "الذكاء الاصطناعي يحدد نباتك",
+    "step1": "تحليل شكل الأوراق ولونها",
+    "step2": "المقارنة مع قاعدة بيانات النباتات",
+    "step3": "إعداد نصائح الرعاية"
   },
   "result": {
     "noResult": "لم يتم العثور على نتيجة. يرجى المحاولة مرة أخرى.",

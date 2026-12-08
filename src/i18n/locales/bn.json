@@ -49,7 +49,11 @@
     "captureError": "ছবি তোলা যায়নি। অনুগ্রহ করে আবার চেষ্টা করুন।",
     "unknownError": "Unknown technical error",
     "galleryPermissionTitle": "Permission Needed",
-    "galleryPermissionText": "Allow photo access to pick from gallery."
+    "galleryPermissionText": "Allow photo access to pick from gallery.",
+    "analyzingHeadline": "AI is identifying your plant",
+    "step1": "Looking at leaf shape and colour",
+    "step2": "Comparing with plant database",
+    "step3": "Preparing care tips"
   },
   "result": {
     "noResult": "কোনো ফলাফল পাওয়া যায়নি। অনুগ্রহ করে আবার চেষ্টা করুন।",

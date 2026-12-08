@@ -49,7 +49,11 @@
     "captureError": "写真の撮影に失敗しました。もう一度お試しください。",
     "unknownError": "Unknown technical error",
     "galleryPermissionTitle": "Permission Needed",
-    "galleryPermissionText": "Allow photo access to pick from gallery."
+    "galleryPermissionText": "Allow photo access to pick from gallery.",
+    "analyzingHeadline": "AIが植物を識別しています",
+    "step1": "葉の形と色を分析中",
+    "step2": "植物データベースと照合中",
+    "step3": "ケアのアドバイスを準備中"
   },
   "result": {
     "noResult": "結果が見つかりませんでした。もう一度お試しください。",

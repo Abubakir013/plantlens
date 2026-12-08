@@ -19,7 +19,7 @@ import Svg, { Circle, Path } from 'react-native-svg';
 
 import { Camera } from 'lucide-react-native';
 
-import { LeafLoader } from '@/components/LeafLoader';
+import { AnalysisLoadingScreen } from '@/components/AnalysisLoadingScreen';
 import { Colors } from '@/constants/colors';
 import { useClaudeVision } from '@/hooks/useClaudeVision';
 import { useLocale } from '@/hooks/useLocale';
@@ -214,6 +214,7 @@ export default function IdentifyScreen() {
   const [capturedBase64, setCapturedBase64] = useState<string | null>(null);
   const [cameraReady, setCameraReady] = useState(false);
   const [facing, setFacing] = useState<'back' | 'front'>('back');
+  const [apiDone, setApiDone] = useState(false);
 
   useEffect(() => {
     const uri = pendingImageStore.getUri();
@@ -264,7 +265,7 @@ export default function IdentifyScreen() {
     const result = await identify(capturedBase64);
     if (!result) return;
     plantResultStore.set(result, capturedUri);
-    router.push('/result');
+    setApiDone(true);
   };
 
   const handleRetake = () => {
@@ -286,11 +287,20 @@ export default function IdentifyScreen() {
     }
   }
 
-  if (loading) {
+  if (loading && capturedUri) {
+    const identifySteps = [
+      { emoji: '🌿', label: t('identify.step1') },
+      { emoji: '🔬', label: t('identify.step2') },
+      { emoji: '💡', label: t('identify.step3') },
+    ];
     return (
-      <View style={[styles.bg, styles.loadingContainer]}>
-        <LeafLoader label={t('identify.loading')} />
-      </View>
+      <AnalysisLoadingScreen
+        uri={capturedUri}
+        apiDone={apiDone}
+        onComplete={() => router.push('/result')}
+        steps={identifySteps}
+        headline={t('identify.analyzingHeadline')}
+      />
     );
   }
 

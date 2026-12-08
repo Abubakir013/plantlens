@@ -49,7 +49,11 @@
     "captureError": "拍照失败，请重试。",
     "unknownError": "Unknown technical error",
     "galleryPermissionTitle": "Permission Needed",
-    "galleryPermissionText": "Allow photo access to pick from gallery."
+    "galleryPermissionText": "Allow photo access to pick from gallery.",
+    "analyzingHeadline": "AI正在识别您的植物",
+    "step1": "分析叶片形状和颜色",
+    "step2": "与植物数据库比对",
+    "step3": "准备养护建议"
   },
   "result": {
     "noResult": "未找到结果，请重试。",

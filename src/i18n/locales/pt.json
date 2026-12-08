@@ -49,7 +49,11 @@
     "captureError": "Falha ao tirar a foto. Por favor, tente novamente.",
     "unknownError": "Unknown technical error",
     "galleryPermissionTitle": "Permission Needed",
-    "galleryPermissionText": "Allow photo access to pick from gallery."
+    "galleryPermissionText": "Allow photo access to pick from gallery.",
+    "analyzingHeadline": "A IA está a identificar a sua planta",
+    "step1": "A analisar a forma e cor das folhas",
+    "step2": "A comparar com a base de dados",
+    "step3": "A preparar dicas de cuidado"
   },
   "result": {
     "noResult": "Nenhum resultado encontrado. Por favor, tente novamente.",
