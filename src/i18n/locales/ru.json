@@ -280,6 +280,7 @@
     "recommended": "Рекомендуем",
     "editReminderTitle": "Изменить напоминание",
     "saveChanges": "Сохранить",
-    "nextWateringPreview": "Следующий полив: {date}"
+    "nextWateringPreview": "Следующий полив: {date}",
+    "scheduledCount": "{n} запланировано"
   }
 }

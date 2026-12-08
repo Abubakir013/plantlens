@@ -137,6 +137,8 @@ function MonthCalendar({
   locale,
   doneCount,
   totalCount,
+  isViewingToday,
+  scheduledCount,
   onSelectDate,
   onPrevMonth,
   onNextMonth,
@@ -148,6 +150,8 @@ function MonthCalendar({
   locale: string;
   doneCount: number;
   totalCount: number;
+  isViewingToday: boolean;
+  scheduledCount: number;
   onSelectDate: (d: Date) => void;
   onPrevMonth: () => void;
   onNextMonth: () => void;
@@ -287,11 +291,16 @@ function MonthCalendar({
         })()}
 
         {/* Watered summary inside card */}
-        {totalCount > 0 && (
+        {isViewingToday && totalCount > 0 && (
           <Text style={ss.calWateredLine}>
             {t('care.wateredTodayCount')
               .replace('{done}', String(doneCount))
               .replace('{total}', String(totalCount))}
+          </Text>
+        )}
+        {!isViewingToday && scheduledCount > 0 && (
+          <Text style={ss.calWateredLine}>
+            {t('care.scheduledCount').replace('{n}', String(scheduledCount))}
           </Text>
         )}
       </View>
@@ -1241,9 +1250,14 @@ export default function CareScreen() {
     : [];
   const visibleUpcoming = showAllUpcoming ? upcomingTasks : upcomingTasks.slice(0, 3);
 
-  const doneCount = tasks.filter((tk) => isWateredToday(tk)).length;
+  // doneCount: watered today AND in today's task list (so X can never exceed Y)
+  const doneCount = todayTasks.filter((tk) => isWateredToday(tk)).length;
   const totalCount = todayTasks.length;
   const allDoneToday = totalCount > 0 && doneCount >= totalCount;
+  // For non-today days: how many tasks are scheduled on the selected date
+  const scheduledOnSelected = isViewingToday
+    ? 0
+    : tasks.filter((tk) => isDueOnDate(tk, selD)).length;
 
   // Sort: not-yet-watered first, watered to bottom
   const sortedTodayTasks = [...todayTasks].sort(
@@ -1343,6 +1357,8 @@ export default function CareScreen() {
             locale={locale}
             doneCount={doneCount}
             totalCount={totalCount}
+            isViewingToday={isViewingToday}
+            scheduledCount={scheduledOnSelected}
             onSelectDate={setSelectedDate}
             onPrevMonth={handlePrevMonth}
             onNextMonth={handleNextMonth}

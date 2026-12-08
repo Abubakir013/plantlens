@@ -279,6 +279,7 @@
     "recommended": "Recommended",
     "editReminderTitle": "Edit reminder",
     "saveChanges": "Save changes",
-    "nextWateringPreview": "Next watering: {date}"
+    "nextWateringPreview": "Next watering: {date}",
+    "scheduledCount": "{n} scheduled"
   }
 }
