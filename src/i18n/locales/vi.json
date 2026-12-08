@@ -202,7 +202,8 @@
       "title": "Chẩn đoán thất bại",
       "retry": "Thử lại"
     },
-    "disclaimer": "Chỉ là hướng dẫn do AI tạo ra. Đối với bệnh cây nghiêm trọng, hãy tham khảo ý kiến nhà làm vườn chuyên nghiệp."
+    "disclaimer": "Chỉ là hướng dẫn do AI tạo ra. Đối với bệnh cây nghiêm trọng, hãy tham khảo ý kiến nhà làm vườn chuyên nghiệp.",
+    "whatNextCard": "Việc cần làm tiếp theo"
   },
   "guide": {
     "loading": "Đang tải hướng dẫn…",

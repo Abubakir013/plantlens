@@ -202,7 +202,8 @@
       "title": "Uchunguzi Umeshindwa",
       "retry": "Jaribu Tena"
     },
-    "disclaimer": "Mwongozo ulioundwa na AI pekee. Kwa magonjwa makubwa ya mimea, wasiliana na mtaalamu wa kilimo."
+    "disclaimer": "Mwongozo ulioundwa na AI pekee. Kwa magonjwa makubwa ya mimea, wasiliana na mtaalamu wa kilimo.",
+    "whatNextCard": "Nini cha kufanya baadaye"
   },
   "guide": {
     "loading": "Inapakia mwongozo…",

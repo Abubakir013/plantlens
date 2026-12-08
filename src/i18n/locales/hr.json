@@ -202,7 +202,8 @@
       "title": "Dijagnoza nije uspjela",
       "retry": "Pokušajte ponovo"
     },
-    "disclaimer": "Samo smjernice generirane AI-jem. Za ozbiljne bolesti biljaka posavjetujte se s profesionalnim hortikulturistom."
+    "disclaimer": "Samo smjernice generirane AI-jem. Za ozbiljne bolesti biljaka posavjetujte se s profesionalnim hortikulturistom.",
+    "whatNextCard": "Što učiniti dalje"
   },
   "guide": {
     "loading": "Učitavanje vodiča…",

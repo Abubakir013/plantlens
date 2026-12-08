@@ -202,7 +202,8 @@
       "title": "Diagnoosi epäonnistui",
       "retry": "Yritä uudelleen"
     },
-    "disclaimer": "Vain tekoälyn luomia ohjeita. Vakavissa kasvitaudeissa ota yhteyttä ammattipuutarhurin."
+    "disclaimer": "Vain tekoälyn luomia ohjeita. Vakavissa kasvitaudeissa ota yhteyttä ammattipuutarhurin.",
+    "whatNextCard": "Mitä tehdä seuraavaksi"
   },
   "guide": {
     "loading": "Ladataan opasta…",

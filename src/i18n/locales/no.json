@@ -202,7 +202,8 @@
       "title": "Diagnose mislyktes",
       "retry": "Prøv igjen"
     },
-    "disclaimer": "Kun AI-generert veiledning. Konsulter en profesjonell hagebruker ved alvorlige plantesjukdommer."
+    "disclaimer": "Kun AI-generert veiledning. Konsulter en profesjonell hagebruker ved alvorlige plantesjukdommer.",
+    "whatNextCard": "Hva du skal gjøre videre"
   },
   "guide": {
     "loading": "Laster guide…",

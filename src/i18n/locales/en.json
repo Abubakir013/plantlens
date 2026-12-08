@@ -211,7 +211,8 @@
       "title": "Diagnosis Failed",
       "retry": "Try Again"
     },
-    "disclaimer": "AI-generated guidance only. For serious plant diseases, consult a professional horticulturist or plant pathologist."
+    "disclaimer": "AI-generated guidance only. For serious plant diseases, consult a professional horticulturist or plant pathologist.",
+    "whatNextCard": "What to Do Next"
   },
   "care": {
     "header": "Care",

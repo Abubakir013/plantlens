@@ -516,23 +516,42 @@ export default function DiagnosisResultScreen() {
           </DiagCard>
         )}
 
-        {/* Prevention card */}
-        <DiagCard
-          icon={<BookHeart size={20} color={Colors.darkGreen} />}
-          title={t('diagnose.preventionCard')}
-          delay={CARD_DELAY_BASE * 4}
-          reduced={reducedMotion}
-        >
-          {prevention.summary ? (
-            <Text style={styles.causeSummary}>{prevention.summary}</Text>
-          ) : null}
-          {prevention.tips.length > 0 && (
-            <BulletList items={prevention.tips} />
-          )}
-        </DiagCard>
+        {/* For healthy plants: single "What to Do Next" block */}
+        {result.isHealthy && (prevention.summary || prevention.tips.length > 0) && (
+          <DiagCard
+            icon={<BookHeart size={20} color={Colors.darkGreen} />}
+            title={t('diagnose.whatNextCard')}
+            delay={CARD_DELAY_BASE * 2}
+            reduced={reducedMotion}
+          >
+            {prevention.summary ? (
+              <Text style={styles.causeSummary}>{prevention.summary}</Text>
+            ) : null}
+            {prevention.tips.length > 0 && (
+              <BulletList items={prevention.tips} />
+            )}
+          </DiagCard>
+        )}
 
-        {/* Expected recovery */}
-        {result.expectedRecovery ? (
+        {/* Prevention card — only for unhealthy plants */}
+        {!result.isHealthy && (
+          <DiagCard
+            icon={<BookHeart size={20} color={Colors.darkGreen} />}
+            title={t('diagnose.preventionCard')}
+            delay={CARD_DELAY_BASE * 4}
+            reduced={reducedMotion}
+          >
+            {prevention.summary ? (
+              <Text style={styles.causeSummary}>{prevention.summary}</Text>
+            ) : null}
+            {prevention.tips.length > 0 && (
+              <BulletList items={prevention.tips} />
+            )}
+          </DiagCard>
+        )}
+
+        {/* Expected recovery — only for unhealthy plants */}
+        {!result.isHealthy && result.expectedRecovery ? (
           <DiagCard
             icon={<ShieldCheck size={20} color={Colors.darkGreen} />}
             title={t('diagnose.recovery')}
@@ -584,7 +603,7 @@ const styles = StyleSheet.create({
   heroWrap: { borderRadius: 20, overflow: 'hidden', height: 200, marginBottom: 16, backgroundColor: Colors.mintMid },
   heroImage: { width: '100%', height: '100%' },
   heroGradient: { position: 'absolute', bottom: 0, left: 0, right: 0, height: 80 },
-  heroPlantName: { position: 'absolute', bottom: 12, left: 16 },
+  heroPlantName: { position: 'absolute', bottom: 0, left: 0, right: 0, paddingHorizontal: 16, paddingBottom: 12 },
   heroPlantNameText: { fontSize: 18, fontWeight: '700', color: Colors.textPrimary, fontFamily: 'Inter_700Bold' },
 
   // Score + severity

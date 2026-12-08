@@ -202,7 +202,8 @@
       "title": "Diagnos misslyckades",
       "retry": "Försök igen"
     },
-    "disclaimer": "Endast AI-genererade råd. Konsultera en professionell hortikulturalist vid allvarliga växtsjukdomar."
+    "disclaimer": "Endast AI-genererade råd. Konsultera en professionell hortikulturalist vid allvarliga växtsjukdomar.",
+    "whatNextCard": "Vad du ska göra härnäst"
   },
   "guide": {
     "loading": "Laddar guide…",

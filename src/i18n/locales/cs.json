@@ -202,7 +202,8 @@
       "title": "Diagnóza selhala",
       "retry": "Zkusit znovu"
     },
-    "disclaimer": "Pouze pokyny generované umělou inteligencí. Při závažných chorobách rostlin se poraďte s profesionálním zahradníkem."
+    "disclaimer": "Pouze pokyny generované umělou inteligencí. Při závažných chorobách rostlin se poraďte s profesionálním zahradníkem.",
+    "whatNextCard": "Co dělat dál"
   },
   "guide": {
     "loading": "Načítání průvodce…",

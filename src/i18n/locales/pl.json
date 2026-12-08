@@ -202,7 +202,8 @@
       "title": "Diagnoza nie powiodła się",
       "retry": "Spróbuj ponownie"
     },
-    "disclaimer": "Tylko wskazówki generowane przez AI. W przypadku poważnych chorób roślin skonsultuj się z ogrodnikiem."
+    "disclaimer": "Tylko wskazówki generowane przez AI. W przypadku poważnych chorób roślin skonsultuj się z ogrodnikiem.",
+    "whatNextCard": "Co robić dalej"
   },
   "guide": {
     "loading": "Ładowanie przewodnika…",

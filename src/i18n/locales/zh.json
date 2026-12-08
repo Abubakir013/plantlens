@@ -202,7 +202,8 @@
       "title": "诊断失败",
       "retry": "重试"
     },
-    "disclaimer": "仅为AI生成的建议。对于严重植物病害，请咨询专业园艺师。"
+    "disclaimer": "仅为AI生成的建议。对于严重植物病害，请咨询专业园艺师。",
+    "whatNextCard": "接下来做什么"
   },
   "guide": {
     "loading": "加载指南中…",

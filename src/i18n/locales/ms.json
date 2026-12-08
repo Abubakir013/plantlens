@@ -202,7 +202,8 @@
       "title": "Diagnosis Gagal",
       "retry": "Cuba Lagi"
     },
-    "disclaimer": "Panduan yang dijana AI sahaja. Untuk penyakit tanaman yang serius, rujuk pakar hortikultur profesional."
+    "disclaimer": "Panduan yang dijana AI sahaja. Untuk penyakit tanaman yang serius, rujuk pakar hortikultur profesional.",
+    "whatNextCard": "Apa yang perlu dilakukan seterusnya"
   },
   "guide": {
     "loading": "Memuatkan panduan…",

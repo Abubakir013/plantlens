@@ -202,7 +202,8 @@
       "title": "Diagnose mislykkedes",
       "retry": "Prøv igen"
     },
-    "disclaimer": "Kun AI-genereret vejledning. Kontakt en professionel havebruger ved alvorlige plantesjugdomme."
+    "disclaimer": "Kun AI-genereret vejledning. Kontakt en professionel havebruger ved alvorlige plantesjugdomme.",
+    "whatNextCard": "Hvad du skal gøre nu"
   },
   "guide": {
     "loading": "Indlæser guide…",

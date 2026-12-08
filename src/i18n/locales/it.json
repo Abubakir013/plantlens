@@ -202,7 +202,8 @@
       "title": "Diagnosi fallita",
       "retry": "Riprova"
     },
-    "disclaimer": "Solo indicazioni IA. Per malattie gravi, consulta un orticoltore professionista."
+    "disclaimer": "Solo indicazioni IA. Per malattie gravi, consulta un orticoltore professionista.",
+    "whatNextCard": "Cosa fare dopo"
   },
   "guide": {
     "loading": "Caricamento guida…",

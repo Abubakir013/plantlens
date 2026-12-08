@@ -202,7 +202,8 @@
       "title": "El diagnòstic ha fallat",
       "retry": "Torna-ho a intentar"
     },
-    "disclaimer": "Només orientació generada per IA. Per a malalties greus, consulteu un horticultor professional."
+    "disclaimer": "Només orientació generada per IA. Per a malalties greus, consulteu un horticultor professional.",
+    "whatNextCard": "Què fer a continuació"
   },
   "guide": {
     "loading": "Carregant la guia…",

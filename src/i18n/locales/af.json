@@ -202,7 +202,8 @@
       "title": "Diagnose misluk",
       "retry": "Probeer weer"
     },
-    "disclaimer": "Slegs KI-gegenereerde leiding. Raadpleeg 'n professionele tuinman vir ernstige plantsiekte."
+    "disclaimer": "Slegs KI-gegenereerde leiding. Raadpleeg 'n professionele tuinman vir ernstige plantsiekte.",
+    "whatNextCard": "Wat om volgende te doen"
   },
   "guide": {
     "loading": "Gids laai…",

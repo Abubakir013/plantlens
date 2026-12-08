@@ -202,7 +202,8 @@
       "title": "Nabigong Mag-diagnose",
       "retry": "Subukang Muli"
     },
-    "disclaimer": "Gabay na gawa ng AI lamang. Para sa malalang sakit ng halaman, kumonsulta sa propesyonal na hortikulturista."
+    "disclaimer": "Gabay na gawa ng AI lamang. Para sa malalang sakit ng halaman, kumonsulta sa propesyonal na hortikulturista.",
+    "whatNextCard": "Ano ang susunod na gagawin"
   },
   "guide": {
     "loading": "Nilo-load ang gabay…",

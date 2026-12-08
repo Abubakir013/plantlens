@@ -202,7 +202,8 @@
       "title": "Diagnóstico falhou",
       "retry": "Tentar novamente"
     },
-    "disclaimer": "Apenas orientação de IA. Para doenças graves, consulte um horticultor profissional."
+    "disclaimer": "Apenas orientação de IA. Para doenças graves, consulte um horticultor profissional.",
+    "whatNextCard": "O que fazer a seguir"
   },
   "guide": {
     "loading": "Carregando guia…",

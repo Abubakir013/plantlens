@@ -202,7 +202,8 @@
       "title": "Diagnosis Gagal",
       "retry": "Coba Lagi"
     },
-    "disclaimer": "Hanya panduan yang dihasilkan AI. Untuk penyakit tanaman serius, konsultasikan dengan ahli hortikultura profesional."
+    "disclaimer": "Hanya panduan yang dihasilkan AI. Untuk penyakit tanaman serius, konsultasikan dengan ahli hortikultura profesional.",
+    "whatNextCard": "Apa yang harus dilakukan selanjutnya"
   },
   "guide": {
     "loading": "Memuat panduan…",

@@ -202,7 +202,8 @@
       "title": "Diagnose fehlgeschlagen",
       "retry": "Erneut versuchen"
     },
-    "disclaimer": "Nur KI-generierte Empfehlungen. Bei schweren Pflanzenkrankheiten wenden Sie sich an einen Fachgärtner."
+    "disclaimer": "Nur KI-generierte Empfehlungen. Bei schweren Pflanzenkrankheiten wenden Sie sich an einen Fachgärtner.",
+    "whatNextCard": "Was als Nächstes tun"
   },
   "guide": {
     "loading": "Leitfaden wird geladen…",

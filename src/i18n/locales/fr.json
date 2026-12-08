@@ -202,7 +202,8 @@
       "title": "Diagnostic échoué",
       "retry": "Réessayer"
     },
-    "disclaimer": "Recommandations IA uniquement. Pour les maladies graves, consultez un horticulteur professionnel."
+    "disclaimer": "Recommandations IA uniquement. Pour les maladies graves, consultez un horticulteur professionnel.",
+    "whatNextCard": "Que faire ensuite"
   },
   "guide": {
     "loading": "Chargement du guide…",

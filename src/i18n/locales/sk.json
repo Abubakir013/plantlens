@@ -202,7 +202,8 @@
       "title": "Diagnóza zlyhala",
       "retry": "Skúsiť znova"
     },
-    "disclaimer": "Iba usmernenia generované umelou inteligenciou. Pri závažných chorobách rastlín sa poraďte s odborným záhradníkom."
+    "disclaimer": "Iba usmernenia generované umelou inteligenciou. Pri závažných chorobách rastlín sa poraďte s odborným záhradníkom.",
+    "whatNextCard": "Čo robiť ďalej"
   },
   "guide": {
     "loading": "Načítanie sprievodcu…",

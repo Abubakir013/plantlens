@@ -202,7 +202,8 @@
       "title": "Diagnosticul a eșuat",
       "retry": "Încearcă din nou"
     },
-    "disclaimer": "Numai îndrumări generate de AI. Pentru boli grave ale plantelor, consultați un horticultor profesionist."
+    "disclaimer": "Numai îndrumări generate de AI. Pentru boli grave ale plantelor, consultați un horticultor profesionist.",
+    "whatNextCard": "Ce să faci în continuare"
   },
   "guide": {
     "loading": "Se încarcă ghidul…",

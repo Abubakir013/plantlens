@@ -202,7 +202,8 @@
       "title": "A diagnózis sikertelen",
       "retry": "Próbálja újra"
     },
-    "disclaimer": "Csak mesterséges intelligencia által generált útmutatás. Súlyos növénybetegségek esetén konzultáljon szakember kertésszel."
+    "disclaimer": "Csak mesterséges intelligencia által generált útmutatás. Súlyos növénybetegségek esetén konzultáljon szakember kertésszel.",
+    "whatNextCard": "Mi a következő lépés"
   },
   "guide": {
     "loading": "Útmutató betöltése…",

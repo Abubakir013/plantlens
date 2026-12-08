@@ -202,7 +202,8 @@
       "title": "Teşhis başarısız",
       "retry": "Tekrar dene"
     },
-    "disclaimer": "Yalnızca yapay zeka tarafından oluşturulan rehberlik. Ciddi bitki hastalıkları için uzman bir bahçeciye danışın."
+    "disclaimer": "Yalnızca yapay zeka tarafından oluşturulan rehberlik. Ciddi bitki hastalıkları için uzman bir bahçeciye danışın.",
+    "whatNextCard": "Bundan sonra ne yapmalı"
   },
   "guide": {
     "loading": "Kılavuz yükleniyor…",

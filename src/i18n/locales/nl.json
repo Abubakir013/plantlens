@@ -202,7 +202,8 @@
       "title": "Diagnose mislukt",
       "retry": "Opnieuw proberen"
     },
-    "disclaimer": "Alleen AI-gegenereerde adviezen. Raadpleeg voor ernstige plantenziekten een professionele tuinman."
+    "disclaimer": "Alleen AI-gegenereerde adviezen. Raadpleeg voor ernstige plantenziekten een professionele tuinman.",
+    "whatNextCard": "Wat nu te doen"
   },
   "guide": {
     "loading": "Gids laden…",
