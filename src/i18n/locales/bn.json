@@ -282,6 +282,10 @@
     "nextWateringPreview": "Next watering: {date}",
     "scheduledCount": "{n} scheduled",
     "scheduledLabel": "Scheduled",
-    "missedLabel": "Missed"
+    "missedLabel": "Missed",
+    "everyNDays_one": "প্রতি {{n}} দিনে",
+    "everyNDays_other": "প্রতি {{n}} দিনে",
+    "inNDays_one": "in {{n}} day",
+    "inNDays_other": "in {{n}} days"
   }
 }

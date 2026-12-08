@@ -282,6 +282,17 @@
     "nextWateringPreview": "Next watering: {date}",
     "scheduledCount": "{n} scheduled",
     "scheduledLabel": "Scheduled",
-    "missedLabel": "Missed"
+    "missedLabel": "Missed",
+    "everyNDays_zero": "كل {{n}} يوم",
+    "everyNDays_one": "كل يوم",
+    "everyNDays_two": "كل يومين",
+    "everyNDays_few": "كل {{n}} أيام",
+    "everyNDays_many": "كل {{n}} يومًا",
+    "everyNDays_other": "كل {{n}} يوم",
+    "inNDays_one": "خلال يوم",
+    "inNDays_two": "خلال يومين",
+    "inNDays_few": "خلال {{n}} أيام",
+    "inNDays_many": "خلال {{n}} يومًا",
+    "inNDays_other": "خلال {{n}} يوم"
   }
 }

@@ -414,7 +414,7 @@ function TaskDetailSheet({
 
 function TaskCard({
   task, plant, index, reducedMotion, locale, viewDate,
-  onWater, onUndo, onLongPress, t, undoActive,
+  onWater, onUndo, onLongPress, t, tPlural, undoActive,
 }: {
   task: CareTask; plant: SavedPlant | undefined; index: number;
   reducedMotion: boolean; locale: string; viewDate: Date;
@@ -422,6 +422,7 @@ function TaskCard({
   onUndo: () => void;
   onLongPress: (task: CareTask, plant: SavedPlant | undefined) => void;
   t: (k: string, p?: Record<string, unknown>) => string;
+  tPlural: (baseKey: string, count: number) => string;
   undoActive?: boolean;
 }) {
   const tod = new Date(); tod.setHours(0, 0, 0, 0);
@@ -481,11 +482,11 @@ function TaskCard({
     }
   }
 
-  // Interval text
+  // Interval text — uses CLDR plural forms via tPlural
   const intervalText = (() => {
     if (task.intervalDays === 1) return t('care.intervalDay');
     if (task.intervalDays === 7) return t('care.intervalWeek');
-    return t('care.everyNDays').replace('{n}', String(task.intervalDays));
+    return tPlural('care.everyNDays', task.intervalDays);
   })();
 
   // Last watered text
@@ -633,11 +634,13 @@ function UpcomingCard({
   plant,
   locale,
   t,
+  tPlural,
 }: {
   task: CareTask;
   plant: SavedPlant | undefined;
   locale: string;
   t: (k: string, p?: Record<string, unknown>) => string;
+  tPlural: (baseKey: string, count: number) => string;
 }) {
   const due = nextDueDate(task);
   const today = new Date(); today.setHours(0, 0, 0, 0);
@@ -666,7 +669,7 @@ function UpcomingCard({
           {t('care.watering')} · {
             task.intervalDays === 1 ? t('care.intervalDay') :
             task.intervalDays === 7 ? t('care.intervalWeek') :
-            t('care.everyNDays').replace('{n}', String(task.intervalDays))
+            tPlural('care.everyNDays', task.intervalDays)
           }
         </Text>
       </View>
@@ -829,6 +832,7 @@ function AddReminderSheet({
   onUpdate: (taskId: string, updates: Partial<CareTask>, plantName: string) => Promise<void>;
   locale: string;
   t: (k: string, p?: Record<string, unknown>) => string;
+  tPlural: (baseKey: string, count: number) => string;
 }) {
   const router = useRouter();
   const [mode, setMode] = useState<'new' | 'edit'>('new');
@@ -1074,7 +1078,7 @@ function AddReminderSheet({
             <Text style={ss.stepperVal}>
               {customDays === 1 ? t('care.intervalDay') :
                customDays === 7 ? t('care.intervalWeek') :
-               t('care.everyNDays').replace('{n}', String(customDays))}
+               tPlural('care.everyNDays', customDays)}
             </Text>
             <TouchableOpacity
               style={ss.stepperBtn}
@@ -1208,7 +1212,7 @@ export default function CareScreen() {
     requestPermission,
   } = useCareSchedule();
   const { plants } = usePlantCollection();
-  const { t, locale } = useLocale();
+  const { t, tPlural, locale } = useLocale();
   const { openFor } = useLocalSearchParams<{ openFor?: string }>();
   const insets = useSafeAreaInsets();
   const [reducedMotion, setReducedMotion] = useState(false);
@@ -1435,6 +1439,7 @@ export default function CareScreen() {
                 onLongPress={handleLongPress}
                 undoActive={!!undoToast && undoToast.taskId === task.id}
                 t={t}
+                tPlural={tPlural}
               />
             ))}
           </View>
@@ -1469,7 +1474,7 @@ export default function CareScreen() {
               )}
             </View>
             {visibleUpcoming.map((task) => (
-              <UpcomingCard key={task.id} task={task} plant={getPlant(task.plantId)} locale={locale} t={t} />
+              <UpcomingCard key={task.id} task={task} plant={getPlant(task.plantId)} locale={locale} t={t} tPlural={tPlural} />
             ))}
           </View>
         )}
@@ -1520,6 +1525,7 @@ export default function CareScreen() {
         }}
         locale={locale}
         t={t}
+        tPlural={tPlural}
       />
     </SafeAreaView>
   );

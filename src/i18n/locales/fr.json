@@ -282,6 +282,10 @@
     "nextWateringPreview": "Next watering: {date}",
     "scheduledCount": "{n} scheduled",
     "scheduledLabel": "Scheduled",
-    "missedLabel": "Missed"
+    "missedLabel": "Missed",
+    "everyNDays_one": "Tous les {{n}} jour",
+    "everyNDays_other": "Tous les {{n}} jours",
+    "inNDays_one": "dans {{n}} jour",
+    "inNDays_other": "dans {{n}} jours"
   }
 }

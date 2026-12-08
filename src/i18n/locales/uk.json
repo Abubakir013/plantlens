@@ -282,6 +282,14 @@
     "nextWateringPreview": "Next watering: {date}",
     "scheduledCount": "{n} scheduled",
     "scheduledLabel": "Scheduled",
-    "missedLabel": "Missed"
+    "missedLabel": "Missed",
+    "everyNDays_one": "Кожен {{n}} день",
+    "everyNDays_few": "Кожні {{n}} дні",
+    "everyNDays_many": "Кожні {{n}} днів",
+    "everyNDays_other": "Кожні {{n}} днів",
+    "inNDays_one": "через {{n}} день",
+    "inNDays_few": "через {{n}} дні",
+    "inNDays_many": "через {{n}} днів",
+    "inNDays_other": "через {{n}} днів"
   }
 }

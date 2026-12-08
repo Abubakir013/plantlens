@@ -283,6 +283,14 @@
     "nextWateringPreview": "Следующий полив: {date}",
     "scheduledCount": "{n} запланировано",
     "scheduledLabel": "Запланировано",
-    "missedLabel": "Пропущено"
+    "missedLabel": "Пропущено",
+    "everyNDays_one": "Каждый {{n}} день",
+    "everyNDays_few": "Каждые {{n}} дня",
+    "everyNDays_many": "Каждые {{n}} дней",
+    "everyNDays_other": "Каждые {{n}} дней",
+    "inNDays_one": "через {{n}} день",
+    "inNDays_few": "через {{n}} дня",
+    "inNDays_many": "через {{n}} дней",
+    "inNDays_other": "через {{n}} дней"
   }
 }
