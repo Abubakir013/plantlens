@@ -280,6 +280,8 @@
     "editReminderTitle": "Edit reminder",
     "saveChanges": "Save changes",
     "nextWateringPreview": "Next watering: {date}",
-    "scheduledCount": "{n} scheduled"
+    "scheduledCount": "{n} scheduled",
+    "scheduledLabel": "Scheduled",
+    "missedLabel": "Missed"
   }
 }

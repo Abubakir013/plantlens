@@ -413,18 +413,26 @@ function TaskDetailSheet({
 // ─── Task Card ───────────────────────────────────────────────────────────────
 
 function TaskCard({
-  task, plant, index, reducedMotion, locale,
+  task, plant, index, reducedMotion, locale, viewDate,
   onWater, onUndo, onLongPress, t, undoActive,
 }: {
   task: CareTask; plant: SavedPlant | undefined; index: number;
-  reducedMotion: boolean; locale: string;
+  reducedMotion: boolean; locale: string; viewDate: Date;
   onWater: (task: CareTask, name: string) => void;
   onUndo: () => void;
   onLongPress: (task: CareTask, plant: SavedPlant | undefined) => void;
   t: (k: string, p?: Record<string, unknown>) => string;
   undoActive?: boolean;
 }) {
+  const tod = new Date(); tod.setHours(0, 0, 0, 0);
+  const vd = new Date(viewDate); vd.setHours(0, 0, 0, 0);
+  const dayKind: 'today' | 'future' | 'past' =
+    vd.getTime() === tod.getTime() ? 'today'
+    : vd > tod ? 'future'
+    : 'past';
+
   const watered = isWateredToday(task);
+  const wateredOnViewDate = wateredOnDate(task, vd);
   const od = overdueDays(task);
   const plantName = plant?.name ?? '—';
   const imageUri = plant ? resolveImageUri(plant.imageUri) : null;
@@ -433,26 +441,44 @@ function TaskCard({
 
   const entering = reducedMotion ? undefined : FadeInDown.delay(index * 80).duration(300);
 
-  // Status pill
+  // Status pill — depends on day context
   let pillText = '';
   let pillBg = '';
   let pillColor = '';
-  if (watered) {
-    const wateredTime = (() => {
-      const tod = new Date();
-      const prefix = `${tod.getFullYear()}-${String(tod.getMonth()+1).padStart(2,'0')}-${String(tod.getDate()).padStart(2,'0')}`;
-      const entry = task.history.find(e => e.startsWith(prefix));
-      if (entry) { const d = new Date(entry); return formatTime(d.getHours(), d.getMinutes(), locale); }
-      return '';
-    })();
-    pillText = `✓ ${t('care.wateredAt').replace('{time}', wateredTime)}`;
-    pillBg = '#E6F4EC'; pillColor = Colors.darkGreen;
-  } else if (od > 0) {
-    pillText = `⚠️ ${t(od === 1 ? 'care.overdue_one' : 'care.overdue_other').replace('{n}', String(od))}`;
-    pillBg = '#FEF3C7'; pillColor = '#B45309';
+  if (dayKind === 'future') {
+    pillText = `📅 ${t('care.scheduledLabel')}`;
+    pillBg = '#F0F7F3'; pillColor = Colors.textMuted;
+  } else if (dayKind === 'past') {
+    if (wateredOnViewDate) {
+      const entry = task.history.find(e => {
+        const prefix = `${vd.getFullYear()}-${String(vd.getMonth()+1).padStart(2,'0')}-${String(vd.getDate()).padStart(2,'0')}`;
+        return e.startsWith(prefix);
+      });
+      const timeStr = entry ? formatTime(new Date(entry).getHours(), new Date(entry).getMinutes(), locale) : '';
+      pillText = `✓ ${t('care.wateredAt').replace('{time}', timeStr)}`;
+      pillBg = '#E6F4EC'; pillColor = Colors.darkGreen;
+    } else {
+      pillText = `⚠️ ${t('care.missedLabel')}`;
+      pillBg = '#FEF3C7'; pillColor = '#B45309';
+    }
   } else {
-    pillText = `💧 ${t('care.dueToday')}`;
-    pillBg = '#E6F4EC'; pillColor = Colors.darkGreen;
+    // today
+    if (watered) {
+      const wateredTime = (() => {
+        const prefix = `${tod.getFullYear()}-${String(tod.getMonth()+1).padStart(2,'0')}-${String(tod.getDate()).padStart(2,'0')}`;
+        const entry = task.history.find(e => e.startsWith(prefix));
+        if (entry) { const d = new Date(entry); return formatTime(d.getHours(), d.getMinutes(), locale); }
+        return '';
+      })();
+      pillText = `✓ ${t('care.wateredAt').replace('{time}', wateredTime)}`;
+      pillBg = '#E6F4EC'; pillColor = Colors.darkGreen;
+    } else if (od > 0) {
+      pillText = `⚠️ ${t(od === 1 ? 'care.overdue_one' : 'care.overdue_other').replace('{n}', String(od))}`;
+      pillBg = '#FEF3C7'; pillColor = '#B45309';
+    } else {
+      pillText = `💧 ${t('care.dueToday')}`;
+      pillBg = '#E6F4EC'; pillColor = Colors.darkGreen;
+    }
   }
 
   // Interval text
@@ -569,19 +595,21 @@ function TaskCard({
             </View>
           </View>
 
-          {/* Action button */}
-          <TouchableOpacity
-            style={[ss.cardActionBtn, watered && ss.cardActionBtnDone]}
-            activeOpacity={0.85}
-            onPress={() => {
-              if (watered && undoActive) { onUndo(); return; }
-              if (!watered) onWater(task, plantName);
-            }}
-          >
-            <Text style={[ss.cardActionBtnText, watered && ss.cardActionBtnTextDone]}>
-              {watered ? `✓ ${t('care.doneTapUndo')}` : `💧 ${t('care.markWatered')}`}
-            </Text>
-          </TouchableOpacity>
+          {/* Action button — only for today */}
+          {dayKind === 'today' && (
+            <TouchableOpacity
+              style={[ss.cardActionBtn, watered && ss.cardActionBtnDone]}
+              activeOpacity={0.85}
+              onPress={() => {
+                if (watered && undoActive) { onUndo(); return; }
+                if (!watered) onWater(task, plantName);
+              }}
+            >
+              <Text style={[ss.cardActionBtnText, watered && ss.cardActionBtnTextDone]}>
+                {watered ? `✓ ${t('care.doneTapUndo')}` : `💧 ${t('care.markWatered')}`}
+              </Text>
+            </TouchableOpacity>
+          )}
         </TouchableOpacity>
       </Reanimated.View>
 
@@ -1386,6 +1414,7 @@ export default function CareScreen() {
                 index={i}
                 reducedMotion={reducedMotion}
                 locale={locale}
+                viewDate={selectedDate}
                 onWater={handleWater}
                 onUndo={handleUndo}
                 onLongPress={handleLongPress}

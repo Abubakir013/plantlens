@@ -281,6 +281,8 @@
     "editReminderTitle": "Изменить напоминание",
     "saveChanges": "Сохранить",
     "nextWateringPreview": "Следующий полив: {date}",
-    "scheduledCount": "{n} запланировано"
+    "scheduledCount": "{n} запланировано",
+    "scheduledLabel": "Запланировано",
+    "missedLabel": "Пропущено"
   }
 }
