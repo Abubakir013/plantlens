@@ -15,7 +15,7 @@ import {
   useWindowDimensions,
   View,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import Reanimated, {
   FadeInDown,
   useSharedValue,
@@ -722,7 +722,11 @@ function EmptyState({
 
 // ─── Undo Toast ───────────────────────────────────────────────────────────────
 
-function UndoToast({ plantName, onUndo, t }: { plantName: string; onUndo: () => void; t: (k: string, p?: Record<string, unknown>) => string }) {
+function UndoToast({ plantName, onUndo, bottomInset, t }: {
+  plantName: string; onUndo: () => void;
+  bottomInset: number;
+  t: (k: string, p?: Record<string, unknown>) => string;
+}) {
   const anim = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
@@ -730,16 +734,18 @@ function UndoToast({ plantName, onUndo, t }: { plantName: string; onUndo: () => 
   }, []);
 
   const translateY = anim.interpolate({ inputRange: [0, 1], outputRange: [20, 0] });
+  // bottom = safe-area inset + tab bar (~49) + FAB (56+24) + gap
+  const toastBottom = bottomInset + 49 + 56 + 24 + 8;
 
   return (
     <Animated.View
-      style={[ss.toast, { opacity: anim, transform: [{ translateY }] }]}
+      style={[ss.toast, { bottom: toastBottom, opacity: anim, transform: [{ translateY }] }]}
       pointerEvents="box-none"
     >
       <Text style={ss.toastText}>
         {t('care.wateredToast').replace('{plant}', plantName)}
       </Text>
-      <TouchableOpacity onPress={onUndo}>
+      <TouchableOpacity onPress={onUndo} hitSlop={8}>
         <Text style={ss.toastUndo}>{t('care.undo')}</Text>
       </TouchableOpacity>
     </Animated.View>
@@ -1204,6 +1210,7 @@ export default function CareScreen() {
   const { plants } = usePlantCollection();
   const { t, locale } = useLocale();
   const { openFor } = useLocalSearchParams<{ openFor?: string }>();
+  const insets = useSafeAreaInsets();
   const [reducedMotion, setReducedMotion] = useState(false);
   const [sceneKey, setSceneKey] = useState(0);
   const [selectedDate, setSelectedDate] = useState<Date>(() => {
@@ -1233,7 +1240,11 @@ export default function CareScreen() {
 
   useFocusEffect(useCallback(() => {
     setSceneKey((k) => k + 1);
-    return () => {};
+    return () => {
+      // dismiss undo toast when leaving the tab
+      if (undoTimer.current) clearTimeout(undoTimer.current);
+      setUndoToast(null);
+    };
   }, []));
 
   // Auto-open sheet when navigated from plant-detail
@@ -1387,7 +1398,11 @@ export default function CareScreen() {
             totalCount={totalCount}
             isViewingToday={isViewingToday}
             scheduledCount={scheduledOnSelected}
-            onSelectDate={setSelectedDate}
+            onSelectDate={(d) => {
+              setSelectedDate(d);
+              if (undoTimer.current) clearTimeout(undoTimer.current);
+              setUndoToast(null);
+            }}
             onPrevMonth={handlePrevMonth}
             onNextMonth={handleNextMonth}
             t={t}
@@ -1481,7 +1496,12 @@ export default function CareScreen() {
 
       {/* Undo Toast */}
       {undoToast && (
-        <UndoToast plantName={undoToast.plantName} onUndo={handleUndo} t={t} />
+        <UndoToast
+          plantName={undoToast.plantName}
+          onUndo={handleUndo}
+          bottomInset={insets.bottom}
+          t={t}
+        />
       )}
 
       {/* Add Reminder Sheet */}
@@ -1824,12 +1844,11 @@ const ss = StyleSheet.create({
     fontFamily: 'Inter_600SemiBold',
   },
 
-  // Toast — left of FAB (right: 16 + FAB_W 56 + gap 12 = 84)
+  // Toast — centered above tab bar + FAB (bottom set dynamically in component)
   toast: {
     position: 'absolute',
-    bottom: 92,
-    left: 16,
-    right: 84,
+    left: 20,
+    right: 20,
     backgroundColor: Colors.white,
     borderRadius: 16,
     paddingHorizontal: 16,
@@ -1839,9 +1858,10 @@ const ss = StyleSheet.create({
     justifyContent: 'space-between',
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.12,
-    shadowRadius: 12,
-    elevation: 8,
+    shadowOpacity: 0.14,
+    shadowRadius: 14,
+    elevation: 10,
+    zIndex: 100,
   },
   toastText: { fontSize: 14, color: Colors.textPrimary, fontFamily: 'Inter_400Regular', flex: 1 },
   toastUndo: {
