@@ -78,7 +78,7 @@ function fetchOneWithRetry(
         return guide;
       } catch (e) {
         const msg = e instanceof Error ? e.message : 'unknown';
-        console.log(`[Guide] ${topicId} attempt ${attempt + 1}/${maxRetries + 1} failed: ${msg}`);
+        if (__DEV__) console.log(`[Guide] ${topicId} attempt ${attempt + 1}/${maxRetries + 1} failed: ${msg}`);
         if (attempt === maxRetries) return null;
       }
     }
@@ -162,7 +162,7 @@ export async function persistGuideForPlant(
     };
     await AsyncStorage.setItem(PLANT_STORAGE_KEY, JSON.stringify(plants));
   } catch (e) {
-    console.log('[Guide] persistGuideForPlant error:', e);
+    if (__DEV__) console.log('[Guide] persistGuideForPlant error:', e);
   }
 }
 

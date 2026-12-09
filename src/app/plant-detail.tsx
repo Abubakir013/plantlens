@@ -93,7 +93,7 @@ export default function PlantDetailScreen() {
   const heroUri = plant ? resolveImageUri(plant.imageUri) : '';
 
   useEffect(() => {
-    console.log('[PlantDetail] loaded id:', id, 'found:', !!plant, 'loading:', loading);
+    if (__DEV__) console.log('[PlantDetail] loaded id:', id, 'found:', !!plant, 'loading:', loading);
   }, [loading]);
 
   useEffect(() => {

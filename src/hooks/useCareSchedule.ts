@@ -295,7 +295,7 @@ export function useCareSchedule(locale: string = 'en') {
   }, []); // run once on mount
 
   // ── Reschedule when app returns to foreground ─────────────────────────────
-  const appStateRef = useRef<AppStateStatus>(AppState.currentState);
+  const appStateRef = useRef<AppStateStatus>((AppState.currentState ?? 'active') as AppStateStatus);
   useEffect(() => {
     const sub = AppState.addEventListener('change', (nextState) => {
       if (appStateRef.current.match(/inactive|background/) && nextState === 'active') {

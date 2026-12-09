@@ -824,6 +824,7 @@ function AddReminderSheet({
   onUpdate,
   locale,
   t,
+  tPlural,
 }: {
   visible: boolean;
   plants: SavedPlant[];
@@ -1203,6 +1204,8 @@ function AddReminderSheet({
 
 export default function CareScreen() {
   const { t, tPlural, locale } = useLocale();
+  // Sub-components expect the looser (k: string) => string signature; cast once here
+  const tStr = t as (k: string, p?: Record<string, unknown>) => string;
   const {
     tasks,
     loading,
@@ -1415,7 +1418,7 @@ export default function CareScreen() {
             }}
             onPrevMonth={handlePrevMonth}
             onNextMonth={handleNextMonth}
-            t={t}
+            t={tStr}
           />
         )}
 
@@ -1444,7 +1447,7 @@ export default function CareScreen() {
                 onUndo={handleUndo}
                 onLongPress={handleLongPress}
                 undoActive={!!undoToast && undoToast.taskId === task.id}
-                t={t}
+                t={tStr}
                 tPlural={tPlural}
               />
             ))}
@@ -1457,13 +1460,7 @@ export default function CareScreen() {
             <Text style={ss.sectionTitle}>{sectionTitle}</Text>
             <View style={ss.noTasksDay}>
               <Text style={ss.noTasksDayEmoji}>🌿</Text>
-              <Text style={ss.noTasksDayText}>
-                {(() => {
-                  const v = t('care.nothingThisDay');
-                  if (v && v !== 'care.nothingThisDay') return v;
-                  return locale.startsWith('ru') ? 'В этот день поливать не нужно' : 'Nothing to water this day';
-                })()}
-              </Text>
+              <Text style={ss.noTasksDayText}>{t('care.nothingThisDay')}</Text>
             </View>
           </View>
         )}
@@ -1480,7 +1477,7 @@ export default function CareScreen() {
               )}
             </View>
             {visibleUpcoming.map((task) => (
-              <UpcomingCard key={task.id} task={task} plant={getPlant(task.plantId)} locale={locale} t={t} tPlural={tPlural} />
+              <UpcomingCard key={task.id} task={task} plant={getPlant(task.plantId)} locale={locale} t={tStr} tPlural={tPlural} />
             ))}
           </View>
         )}
@@ -1493,7 +1490,7 @@ export default function CareScreen() {
             sceneKey={sceneKey}
             onAdd={() => openAddSheet()}
             onReplay={() => setSceneKey((k) => k + 1)}
-            t={t}
+            t={tStr}
           />
         )}
 
@@ -1511,7 +1508,7 @@ export default function CareScreen() {
           plantName={undoToast.plantName}
           onUndo={handleUndo}
           bottomInset={insets.bottom}
-          t={t}
+          t={tStr}
         />
       )}
 
@@ -1530,7 +1527,7 @@ export default function CareScreen() {
           await updateTask(taskId, updates, plantName);
         }}
         locale={locale}
-        t={t}
+        t={tStr}
         tPlural={tPlural}
       />
 

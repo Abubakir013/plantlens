@@ -87,7 +87,6 @@ export default function CollectionScreen() {
         confidence={item.confidence}
         dateIdentified={item.dateIdentified}
         onPress={() => {
-          console.log('[Collection] tapped plant id:', item.id);
           router.push({ pathname: '/plant-detail', params: { id: item.id } });
         }}
         onLongPress={() => handleLongPress(item)}

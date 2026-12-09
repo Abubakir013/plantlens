@@ -74,7 +74,7 @@ export function useClaudeVision() {
         };
       } catch (e) {
         const msg = e instanceof Error ? e.message : 'Failed to identify plant';
-        console.log('[identify] error:', msg);
+        if (__DEV__) console.log('[identify] error:', msg);
         setError(msg);
         return null;
       } finally {
