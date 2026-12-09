@@ -1,13 +1,20 @@
 import * as FileSystem from 'expo-file-system/legacy';
 import React, { useEffect, useState } from 'react';
 import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import Svg, { Path } from 'react-native-svg';
 
 import { Colors } from '@/constants/colors';
 import { useLocale } from '@/hooks/useLocale';
 import { formatDate } from '@/utils/formatDate';
 import { resolveImageUri } from '@/utils/resolveImageUri';
 import { InfoChip } from './InfoChip';
+
+// Cycle through plant illustrations for the placeholder so cards look varied
+const PLACEHOLDER_IMAGES = [
+  require('../../assets/images/flower-lily-pink.png'),
+  require('../../assets/images/flower-orchid.png'),
+  require('../../assets/images/flower-gerbera.png'),
+  require('../../assets/images/flower-tulip.png'),
+];
 
 interface Props {
   name: string;
@@ -20,24 +27,16 @@ interface Props {
   onLongPress?: () => void;
 }
 
-function LeafPlaceholder() {
+function PlantIllustrationPlaceholder({ name }: { name: string }) {
+  // Pick illustration deterministically from the plant name so it stays stable
+  const idx = name.split('').reduce((acc, c) => acc + c.charCodeAt(0), 0) % PLACEHOLDER_IMAGES.length;
   return (
     <View style={styles.placeholder}>
-      <Svg width={64} height={64} viewBox="0 0 28 28">
-        <Path
-          d="M14 3 C10 5 6 9 6 13 C6 17 9 20 13 21 C13 19 11 15 12 12 C14 16 17 19 20 19 C22 17 23 14 23 11 C23 8 21 5 14 3 Z"
-          fill={Colors.primaryGreen}
-          opacity={0.7}
-        />
-        <Path
-          d="M13 21 C13.5 17 14.5 13 16 10"
-          stroke={Colors.darkGreen}
-          strokeWidth={1.5}
-          fill="none"
-          strokeLinecap="round"
-          opacity={0.6}
-        />
-      </Svg>
+      <Image
+        source={PLACEHOLDER_IMAGES[idx]}
+        style={styles.placeholderImg}
+        resizeMode="contain"
+      />
     </View>
   );
 }
@@ -57,10 +56,32 @@ export function PlantCard({
   const [imgMissing, setImgMissing] = useState(false);
 
   useEffect(() => {
-    if (!resolved) { setImgMissing(true); return; }
+    if (!resolved) {
+      if (__DEV__) console.log('[PlantCard] no resolved URI for', name, '| stored:', imageUri);
+      setImgMissing(true);
+      return;
+    }
     FileSystem.getInfoAsync(resolved)
-      .then((info) => { if (!info.exists) setImgMissing(true); })
-      .catch(() => {});
+      .then((info) => {
+        if (__DEV__) {
+          console.log('[PlantCard]', name, {
+            stored: imageUri,
+            resolved,
+            exists: info.exists,
+          });
+        }
+        if (!info.exists) setImgMissing(true);
+      })
+      .catch((err) => {
+        if (__DEV__) {
+          console.log('[PlantCard] getInfoAsync error for', name, {
+            stored: imageUri,
+            resolved,
+            error: String(err),
+          });
+        }
+        // Let Image try; onError will set imgMissing if it fails
+      });
   }, [resolved]);
 
   return (
@@ -71,7 +92,7 @@ export function PlantCard({
       activeOpacity={0.87}
     >
       {imgMissing ? (
-        <LeafPlaceholder />
+        <PlantIllustrationPlaceholder name={name} />
       ) : (
         <Image
           source={{ uri: resolved }}
@@ -129,9 +150,14 @@ const styles = StyleSheet.create({
   placeholder: {
     width: '100%',
     height: 140,
-    backgroundColor: '#C8EDDA',
+    backgroundColor: '#E0F2E9',
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  placeholderImg: {
+    width: 96,
+    height: 96,
+    opacity: 0.7,
   },
   content: {
     padding: 12,
