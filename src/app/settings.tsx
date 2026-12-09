@@ -1,3 +1,4 @@
+import Constants from 'expo-constants';
 import { openBrowserAsync } from 'expo-web-browser';
 import * as Notifications from 'expo-notifications';
 import { router } from 'expo-router';
@@ -283,18 +284,11 @@ export default function SettingsScreen() {
           <Row
             icon={<IconInfo />}
             label={t('settings.appInfo')}
-            subtitle="PlantLens · v1.0.0"
+            subtitle={`PlantLens · v${Constants.expoConfig?.version ?? '1.0.0'}`}
             onPress={() =>
               Alert.alert(t('settings.appVersionTitle'), `${t('settings.appInfoText')}\n\n${t('settings.poweredBy')}`)
             }
             a11y={t('settings.appInfo')}
-          />
-          <RowDivider />
-          <Row
-            icon={<IconStar />}
-            label={t('settings.rateApp')}
-            onPress={() => Linking.openURL(STORE_URL).catch(() => {})}
-            a11y={t('settings.rateApp')}
           />
           <RowDivider />
           <Row

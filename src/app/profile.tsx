@@ -1,3 +1,4 @@
+import Constants from 'expo-constants';
 import { Award, ChevronLeft, ChevronRight, Flame, Flower, Microscope, Settings, Sprout, Target } from 'lucide-react-native';
 import React, { useEffect, useState } from 'react';
 import { Image, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -206,7 +207,7 @@ export default function ProfileScreen() {
         <Animated.View entering={FadeInDown.delay(300).duration(560)}>
           <View style={styles.aboutCard}>
             <Text style={styles.aboutTitle}>{t('common.appName')}</Text>
-            <Text style={styles.aboutVersion}>{t('profile.version')}</Text>
+            <Text style={styles.aboutVersion}>{`Version ${Constants.expoConfig?.version ?? '1.0.0'} · Powered by Claude AI`}</Text>
             <Text style={styles.aboutText}>{t('profile.aboutText')}</Text>
           </View>
         </Animated.View>

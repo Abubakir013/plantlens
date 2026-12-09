@@ -396,15 +396,11 @@ export default function DiagnosisResultScreen() {
         {imageUri && (
           <View style={styles.heroWrap}>
             <Image source={{ uri: imageUri }} style={styles.heroImage} resizeMode="cover" />
-            <LinearGradient
-              colors={['transparent', 'rgba(243,246,241,0.85)']}
-              style={styles.heroGradient}
-            />
-            <View style={styles.heroPlantName}>
-              <Text style={styles.heroPlantNameText}>{result.plantName}</Text>
-            </View>
           </View>
         )}
+        {result.plantName ? (
+          <Text style={styles.heroPlantNameText}>{result.plantName}</Text>
+        ) : null}
 
         {/* Health score + severity */}
         <View style={styles.scoreRow}>
@@ -600,11 +596,10 @@ const styles = StyleSheet.create({
   backBtn: { width: 40, height: 40, borderRadius: 20, backgroundColor: Colors.white, alignItems: 'center', justifyContent: 'center', shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.08, shadowRadius: 6, elevation: 3 },
 
   // Hero
-  heroWrap: { borderRadius: 20, overflow: 'hidden', height: 200, marginBottom: 16, backgroundColor: Colors.mintMid },
+  heroWrap: { borderRadius: 20, overflow: 'hidden', height: 200, marginBottom: 0, backgroundColor: Colors.mintMid },
   heroImage: { width: '100%', height: '100%' },
   heroGradient: { position: 'absolute', bottom: 0, left: 0, right: 0, height: 80 },
-  heroPlantName: { position: 'absolute', bottom: 0, left: 0, right: 0, paddingHorizontal: 16, paddingBottom: 12 },
-  heroPlantNameText: { fontSize: 18, fontWeight: '700', color: Colors.textPrimary, fontFamily: 'Inter_700Bold' },
+  heroPlantNameText: { fontSize: 18, fontWeight: '700', color: Colors.textPrimary, fontFamily: 'Inter_700Bold', marginTop: 16, marginBottom: 16 },
 
   // Score + severity
   scoreRow: { flexDirection: 'row', alignItems: 'center', gap: 20, marginBottom: 12 },
