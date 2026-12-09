@@ -39,6 +39,8 @@ import {
   wateredOnDate,
   type CareTask,
 } from '@/hooks/useCareSchedule';
+import { getCareNotifVariants, formatNotifVariant } from '@/i18n/careNotifVariants';
+import * as Notifications from 'expo-notifications';
 import { usePlantCollection, type SavedPlant } from '@/hooks/usePlantCollection';
 import { useLocale } from '@/hooks/useLocale';
 import { resolveImageUri } from '@/utils/resolveImageUri';
@@ -1200,6 +1202,7 @@ function AddReminderSheet({
 // ─── Main Screen ─────────────────────────────────────────────────────────────
 
 export default function CareScreen() {
+  const { t, tPlural, locale } = useLocale();
   const {
     tasks,
     loading,
@@ -1210,9 +1213,8 @@ export default function CareScreen() {
     deleteTask,
     toggleEnabled,
     requestPermission,
-  } = useCareSchedule();
+  } = useCareSchedule(locale);
   const { plants } = usePlantCollection();
-  const { t, tPlural, locale } = useLocale();
   const { openFor } = useLocalSearchParams<{ openFor?: string }>();
   const insets = useSafeAreaInsets();
   const [reducedMotion, setReducedMotion] = useState(false);
@@ -1531,6 +1533,29 @@ export default function CareScreen() {
         t={t}
         tPlural={tPlural}
       />
+
+      {__DEV__ && (
+        <TouchableOpacity
+          style={ss.devBtn}
+          onPress={async () => {
+            const { status } = await Notifications.getPermissionsAsync();
+            if (status !== 'granted') await Notifications.requestPermissionsAsync();
+            const variants = getCareNotifVariants(locale);
+            const v = variants[Math.floor(Math.random() * variants.length)];
+            const plantName = plants[0]?.name ?? 'Monstera';
+            const { title, body } = formatNotifVariant(v, plantName);
+            await Notifications.scheduleNotificationAsync({
+              content: { title, body, data: { screen: 'care', taskId: 'dev-test' } },
+              trigger: {
+                type: Notifications.SchedulableTriggerInputTypes.DATE,
+                date: new Date(Date.now() + 3000),
+              },
+            });
+          }}
+        >
+          <Text style={ss.devBtnText}>🔔 DEV — test notif in 3 s</Text>
+        </TouchableOpacity>
+      )}
     </SafeAreaView>
   );
 }
@@ -2189,4 +2214,16 @@ const ss = StyleSheet.create({
     fontFamily: 'Inter_700Bold',
     textAlign: 'center',
   },
+
+  devBtn: {
+    position: 'absolute',
+    bottom: 100,
+    alignSelf: 'center',
+    backgroundColor: '#FF6B35',
+    borderRadius: 20,
+    paddingHorizontal: 20,
+    paddingVertical: 10,
+    opacity: 0.9,
+  },
+  devBtnText: { color: '#fff', fontSize: 13, fontWeight: '700' },
 });

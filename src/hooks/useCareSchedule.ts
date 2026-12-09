@@ -1,6 +1,8 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Notifications from 'expo-notifications';
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
+import { AppState, AppStateStatus } from 'react-native';
+import { getCareNotifVariants, formatNotifVariant } from '@/i18n/careNotifVariants';
 
 export interface CareTask {
   id: string;
@@ -11,10 +13,15 @@ export interface CareTask {
   lastWatered: string | null;
   history: string[];
   enabled: boolean;
-  notificationId?: string;
+  plantName?: string;         // cached name so reschedule works without a plant lookup
+  notificationId?: string;    // legacy single ID (kept for migration)
+  notificationIds?: string[]; // current: up to 10 scheduled future occurrences
+  lastVariantIndex?: number;  // last variant index used to avoid consecutive repeats
 }
 
 const STORAGE_KEY = 'plantlens_care_v1';
+
+// ─── Pure helpers ─────────────────────────────────────────────────────────────
 
 export function parseSuggestedInterval(wateringText: string): number {
   if (!wateringText) return 7;
@@ -42,16 +49,11 @@ function dayKey(d: Date): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
-/** True if the task was watered on this calendar day (from history). */
 export function wateredOnDate(task: CareTask, date: Date): boolean {
   const key = dayKey(date);
   return task.history.some((entry) => dayKey(new Date(entry)) === key);
 }
 
-/**
- * True if watering is scheduled on this calendar day: the next due date
- * and every `intervalDays` after it (recurring). Paused tasks are never due.
- */
 export function isDueOnDate(task: CareTask, date: Date): boolean {
   if (!task.enabled) return false;
   const d = new Date(date);
@@ -77,68 +79,122 @@ export function isWateredToday(task: CareTask): boolean {
   return task.history.some((entry) => entry.startsWith(todayPrefix));
 }
 
-async function cancelNotification(notificationId: string | undefined) {
-  if (!notificationId) return;
-  await Notifications.cancelScheduledNotificationAsync(notificationId).catch(() => {});
-}
-
-async function scheduleTaskNotification(
-  task: CareTask,
-  plantName: string
-): Promise<string | undefined> {
-  if (!task.enabled) return undefined;
-  const dueDate = nextDueDate(task);
-  const triggerDate = new Date(dueDate);
-  triggerDate.setHours(task.reminderHour, task.reminderMinute, 0, 0);
-  if (triggerDate <= new Date()) {
-    triggerDate.setDate(triggerDate.getDate() + task.intervalDays);
-  }
-  const triggerInput: Notifications.NotificationTriggerInput = {
-    type: Notifications.SchedulableTriggerInputTypes.DATE,
-    date: triggerDate,
-  };
-  if (__DEV__) {
-    const { status } = await Notifications.getPermissionsAsync();
-    console.log('[Care] scheduleNotification', {
-      plantName,
-      triggerDate: triggerDate.toISOString(),
-      permissionStatus: status,
-      trigger: triggerInput,
-    });
-  }
-  try {
-    const id = await Notifications.scheduleNotificationAsync({
-      content: {
-        title: `💧 Time to water ${plantName}`,
-        body: 'Tap to mark it as done.',
-        data: { screen: 'care', taskId: task.id },
-      },
-      trigger: triggerInput,
-    });
-    if (__DEV__) {
-      const all = await Notifications.getAllScheduledNotificationsAsync();
-      console.log('[Care] scheduled id:', id, '— total scheduled:', all.length);
-    }
-    return id;
-  } catch (e) {
-    console.warn('[Care] scheduleNotificationAsync failed:', e);
-    return undefined;
-  }
-}
-
 export function hasReminderForPlant(tasks: CareTask[], plantId: string): boolean {
   return tasks.some((t) => t.plantId === plantId);
 }
 
-/** Cancel and remove all care tasks for a given plant. Works directly on
- *  AsyncStorage so it can be called from outside the hook (e.g. deletePlant). */
+// ─── Notification helpers ─────────────────────────────────────────────────────
+
+async function cancelAllTaskNotifications(task: CareTask): Promise<void> {
+  if (task.notificationIds) {
+    for (const id of task.notificationIds) {
+      await Notifications.cancelScheduledNotificationAsync(id).catch(() => {});
+    }
+  }
+  if (task.notificationId) {
+    await Notifications.cancelScheduledNotificationAsync(task.notificationId).catch(() => {});
+  }
+}
+
+function pickVariantOrder(count: number, lastIndex: number | undefined): number[] {
+  // Shuffle indices 0–9
+  const pool = Array.from({ length: 10 }, (_, i) => i);
+  for (let i = pool.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [pool[i], pool[j]] = [pool[j], pool[i]];
+  }
+  // Ensure first index != last used (avoid back-to-back repeat)
+  if (lastIndex !== undefined && pool[0] === lastIndex && pool.length > 1) {
+    [pool[0], pool[1]] = [pool[1], pool[0]];
+  }
+  return pool.slice(0, count);
+}
+
+async function scheduleTaskOccurrences(
+  task: CareTask,
+  plantName: string,
+  locale: string,
+  totalEnabledTasks: number
+): Promise<{ ids: string[]; lastVariantIndex: number }> {
+  if (!task.enabled) return { ids: [], lastVariantIndex: task.lastVariantIndex ?? 0 };
+
+  // Keep total pending notifications under iOS's 64-notification limit
+  const perTask = Math.min(10, Math.max(1, Math.floor(63 / Math.max(1, totalEnabledTasks))));
+
+  const variants = getCareNotifVariants(locale);
+  const order = pickVariantOrder(perTask, task.lastVariantIndex);
+  const lastVariantIndex = order[order.length - 1];
+
+  // Find first trigger time in the future
+  const now = new Date();
+  const dueBase = nextDueDate(task);
+  let firstTrigger = new Date(dueBase);
+  firstTrigger.setHours(task.reminderHour, task.reminderMinute, 0, 0);
+  if (firstTrigger <= now) {
+    firstTrigger.setDate(firstTrigger.getDate() + task.intervalDays);
+  }
+
+  const ids: string[] = [];
+  for (let i = 0; i < perTask; i++) {
+    const triggerDate = new Date(firstTrigger);
+    triggerDate.setDate(firstTrigger.getDate() + i * task.intervalDays);
+    if (triggerDate <= now) continue; // skip any still-past slot
+
+    const variant = variants[order[i] % variants.length];
+    const { title, body } = formatNotifVariant(variant, plantName);
+
+    try {
+      const id = await Notifications.scheduleNotificationAsync({
+        content: { title, body, data: { screen: 'care', taskId: task.id } },
+        trigger: {
+          type: Notifications.SchedulableTriggerInputTypes.DATE,
+          date: triggerDate,
+        },
+      });
+      ids.push(id);
+    } catch (e) {
+      console.warn('[Care] scheduleNotificationAsync failed:', e);
+    }
+  }
+
+  if (__DEV__) {
+    console.log('[Care] scheduleTaskOccurrences', {
+      plantName, locale, perTask, totalEnabledTasks, scheduled: ids.length,
+    });
+  }
+
+  return { ids, lastVariantIndex };
+}
+
+/** Cancel all existing notifications for each task and schedule fresh 10-occurrence sets. */
+async function rescheduleAllTasks(
+  currentTasks: CareTask[],
+  locale: string
+): Promise<CareTask[]> {
+  const enabledCount = currentTasks.filter((t) => t.enabled).length;
+  return Promise.all(
+    currentTasks.map(async (task) => {
+      await cancelAllTaskNotifications(task);
+      if (!task.enabled || !task.plantName) {
+        return { ...task, notificationIds: [], notificationId: undefined };
+      }
+      const { ids, lastVariantIndex } = await scheduleTaskOccurrences(
+        task, task.plantName, locale, enabledCount
+      );
+      return { ...task, notificationIds: ids, notificationId: undefined, lastVariantIndex };
+    })
+  );
+}
+
+/** Standalone helper: cancel notifications + remove all tasks for a plant from storage.
+ *  Used by usePlantCollection.deletePlant so it works without the hook mounted. */
 export async function deleteTasksForPlant(plantId: string): Promise<void> {
   try {
     const raw = await AsyncStorage.getItem(STORAGE_KEY);
     if (!raw) return;
     const all: CareTask[] = JSON.parse(raw);
     const toDelete = all.filter((t) => t.plantId === plantId);
-    for (const t of toDelete) await cancelNotification(t.notificationId);
+    for (const t of toDelete) await cancelAllTaskNotifications(t);
     const remaining = all.filter((t) => t.plantId !== plantId);
     await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(remaining));
   } catch (e) {
@@ -146,90 +202,119 @@ export async function deleteTasksForPlant(plantId: string): Promise<void> {
   }
 }
 
-export function useCareSchedule() {
+// ─── Hook ──────────────────────────────────────────────────────────────────────
+
+export function useCareSchedule(locale: string = 'en') {
   const [tasks, setTasks] = useState<CareTask[]>([]);
   const [loading, setLoading] = useState(true);
+  const localeRef = useRef(locale);
+  useEffect(() => { localeRef.current = locale; }, [locale]);
 
+  // Keep a ref so the AppState callback always sees fresh tasks
+  const tasksRef = useRef<CareTask[]>([]);
+  useEffect(() => { tasksRef.current = tasks; }, [tasks]);
+
+  const persist = useCallback(async (updated: CareTask[]) => {
+    setTasks(updated);
+    tasksRef.current = updated;
+    await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(updated)).catch(console.error);
+  }, []);
+
+  // ── Initial load ──────────────────────────────────────────────────────────
   useEffect(() => {
-    AsyncStorage.getItem(STORAGE_KEY)
-      .then(async (raw) => {
+    (async () => {
+      try {
+        const raw = await AsyncStorage.getItem(STORAGE_KEY);
         if (!raw) return;
         let parsed: CareTask[] = JSON.parse(raw);
 
-        // Deduplicate: keep one reminder per plantId (merge history, cancel extras)
+        // 1. Deduplicate: keep one reminder per plantId (merge history, cancel extras)
         const byPlant = new Map<string, CareTask[]>();
         for (const t of parsed) {
           const bucket = byPlant.get(t.plantId) ?? [];
           bucket.push(t);
           byPlant.set(t.plantId, bucket);
         }
-
         let didMigrate = false;
-        const migrated: CareTask[] = [];
-
+        const deduped: CareTask[] = [];
         for (const [, group] of byPlant) {
-          if (group.length <= 1) {
-            migrated.push(...group);
-            continue;
-          }
+          if (group.length <= 1) { deduped.push(...group); continue; }
           didMigrate = true;
-          // Winner = most recently watered (or first if all null)
           const winner = group.slice().sort((a, b) => {
             if (!a.lastWatered && !b.lastWatered) return 0;
             if (!a.lastWatered) return 1;
             if (!b.lastWatered) return -1;
             return new Date(b.lastWatered).getTime() - new Date(a.lastWatered).getTime();
           })[0];
-          // Cancel losers' notifications
           for (const loser of group) {
-            if (loser.id !== winner.id) {
-              await cancelNotification(loser.notificationId);
-            }
+            if (loser.id !== winner.id) await cancelAllTaskNotifications(loser);
           }
-          // Merge and dedupe history by YYYY-MM-DD prefix
           const allHistory = group.flatMap((t) => t.history);
           const seenDates = new Set<string>();
-          const mergedHistory = allHistory
-            .sort()
-            .filter((entry) => {
-              const prefix = entry.slice(0, 10);
-              if (seenDates.has(prefix)) return false;
-              seenDates.add(prefix);
-              return true;
-            });
-          migrated.push({ ...winner, history: mergedHistory });
+          const mergedHistory = allHistory.sort().filter((entry) => {
+            const prefix = entry.slice(0, 10);
+            if (seenDates.has(prefix)) return false;
+            seenDates.add(prefix);
+            return true;
+          });
+          deduped.push({ ...winner, history: mergedHistory });
         }
-
         if (didMigrate) {
-          await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(migrated)).catch(console.error);
+          await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(deduped)).catch(console.error);
         }
 
-        // Orphan cleanup: remove tasks whose plant no longer exists
+        // 2. Orphan cleanup: remove tasks whose plant no longer exists
         const plantRaw = await AsyncStorage.getItem('plantlens_collection_v1');
-        const validIds = new Set<string>(
-          plantRaw
-            ? (JSON.parse(plantRaw) as Array<{ id: string }>).map((p) => p.id)
-            : []
-        );
-        const orphans = migrated.filter((t) => !validIds.has(t.plantId));
-        if (orphans.length > 0) {
-          for (const o of orphans) await cancelNotification(o.notificationId);
-          const cleaned = migrated.filter((t) => validIds.has(t.plantId));
-          await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(cleaned)).catch(console.error);
-          setTasks(cleaned);
-          return;
+        const plantMap = new Map<string, string>(); // id → name
+        if (plantRaw) {
+          (JSON.parse(plantRaw) as Array<{ id: string; name: string }>).forEach((p) =>
+            plantMap.set(p.id, p.name)
+          );
         }
+        const orphans = deduped.filter((t) => !plantMap.has(t.plantId));
+        for (const o of orphans) await cancelAllTaskNotifications(o);
+        const withoutOrphans = deduped.filter((t) => plantMap.has(t.plantId));
 
-        setTasks(migrated);
-      })
-      .catch(console.error)
-      .finally(() => setLoading(false));
+        // 3. Backfill plantName from collection (migration for old tasks that lack it)
+        const withNames: CareTask[] = withoutOrphans.map((t) => ({
+          ...t,
+          plantName: t.plantName ?? plantMap.get(t.plantId) ?? '',
+        }));
+
+        // 4. Reschedule all tasks (cancel old IDs, schedule fresh 10 occurrences each)
+        const rescheduled = await rescheduleAllTasks(withNames, localeRef.current);
+        await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(rescheduled)).catch(console.error);
+        setTasks(rescheduled);
+        tasksRef.current = rescheduled;
+      } catch (err) {
+        console.error('[Care] load error:', err);
+      } finally {
+        setLoading(false);
+      }
+    })();
+  }, []); // run once on mount
+
+  // ── Reschedule when app returns to foreground ─────────────────────────────
+  const appStateRef = useRef<AppStateStatus>(AppState.currentState);
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', (nextState) => {
+      if (appStateRef.current.match(/inactive|background/) && nextState === 'active') {
+        const current = tasksRef.current;
+        if (current.length === 0) return;
+        rescheduleAllTasks(current, localeRef.current)
+          .then(async (rescheduled) => {
+            await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(rescheduled)).catch(console.error);
+            setTasks(rescheduled);
+            tasksRef.current = rescheduled;
+          })
+          .catch(console.error);
+      }
+      appStateRef.current = nextState;
+    });
+    return () => sub.remove();
   }, []);
 
-  const persist = useCallback(async (updated: CareTask[]) => {
-    setTasks(updated);
-    await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(updated)).catch(console.error);
-  }, []);
+  // ── Public API ────────────────────────────────────────────────────────────
 
   const requestPermission = useCallback(async (): Promise<boolean> => {
     const { status } = await Notifications.requestPermissionsAsync();
@@ -238,13 +323,25 @@ export function useCareSchedule() {
 
   const addTask = useCallback(
     async (
-      task: Omit<CareTask, 'id' | 'history' | 'notificationId'>,
+      task: Omit<CareTask, 'id' | 'history' | 'notificationId' | 'notificationIds' | 'lastVariantIndex'>,
       plantName: string
     ): Promise<CareTask> => {
       const id = `care_${Date.now()}_${Math.random().toString(36).slice(2)}`;
-      const newTask: CareTask = { ...task, id, history: [], notificationId: undefined };
+      const totalEnabled = tasks.filter((t) => t.enabled).length + (task.enabled ? 1 : 0);
+      const newTask: CareTask = {
+        ...task,
+        id,
+        history: [],
+        plantName,
+        notificationIds: [],
+        lastVariantIndex: undefined,
+      };
       if (task.enabled) {
-        newTask.notificationId = await scheduleTaskNotification(newTask, plantName);
+        const { ids, lastVariantIndex } = await scheduleTaskOccurrences(
+          newTask, plantName, localeRef.current, totalEnabled
+        );
+        newTask.notificationIds = ids;
+        newTask.lastVariantIndex = lastVariantIndex;
       }
       await persist([...tasks, newTask]);
       return newTask;
@@ -256,10 +353,15 @@ export function useCareSchedule() {
     async (taskId: string, updates: Partial<CareTask>, plantName: string) => {
       const existing = tasks.find((t) => t.id === taskId);
       if (!existing) return;
-      await cancelNotification(existing.notificationId);
-      const merged = { ...existing, ...updates };
-      const notificationId = await scheduleTaskNotification(merged, plantName);
-      const updated = tasks.map((t) => (t.id === taskId ? { ...merged, notificationId } : t));
+      await cancelAllTaskNotifications(existing);
+      const merged: CareTask = { ...existing, ...updates, plantName };
+      const totalEnabled = tasks.filter((t) => t.enabled).length;
+      const { ids, lastVariantIndex } = await scheduleTaskOccurrences(
+        merged, plantName, localeRef.current, totalEnabled
+      );
+      const updated = tasks.map((t) =>
+        t.id === taskId ? { ...merged, notificationIds: ids, lastVariantIndex } : t
+      );
       await persist(updated);
     },
     [tasks, persist]
@@ -269,12 +371,23 @@ export function useCareSchedule() {
     async (taskId: string, plantName: string) => {
       const existing = tasks.find((t) => t.id === taskId);
       if (!existing) return;
-      await cancelNotification(existing.notificationId);
+      await cancelAllTaskNotifications(existing);
       const now = new Date().toISOString();
-      const updatedTask = { ...existing, lastWatered: now, history: [...existing.history, now] };
-      const notificationId = await scheduleTaskNotification(updatedTask, plantName);
-      const updated = tasks.map((t) => (t.id === taskId ? { ...updatedTask, notificationId } : t));
-      await persist(updated);
+      const updated: CareTask = {
+        ...existing,
+        plantName,
+        lastWatered: now,
+        history: [...existing.history, now],
+      };
+      const totalEnabled = tasks.filter((t) => t.enabled).length;
+      const { ids, lastVariantIndex } = await scheduleTaskOccurrences(
+        updated, plantName, localeRef.current, totalEnabled
+      );
+      await persist(
+        tasks.map((t) =>
+          t.id === taskId ? { ...updated, notificationIds: ids, lastVariantIndex } : t
+        )
+      );
     },
     [tasks, persist]
   );
@@ -288,11 +401,22 @@ export function useCareSchedule() {
     ) => {
       const existing = tasks.find((t) => t.id === taskId);
       if (!existing) return;
-      await cancelNotification(existing.notificationId);
-      const reverted = { ...existing, lastWatered: prevLastWatered, history: prevHistory };
-      const notificationId = await scheduleTaskNotification(reverted, plantName);
-      const updated = tasks.map((t) => (t.id === taskId ? { ...reverted, notificationId } : t));
-      await persist(updated);
+      await cancelAllTaskNotifications(existing);
+      const reverted: CareTask = {
+        ...existing,
+        plantName,
+        lastWatered: prevLastWatered,
+        history: prevHistory,
+      };
+      const totalEnabled = tasks.filter((t) => t.enabled).length;
+      const { ids, lastVariantIndex } = await scheduleTaskOccurrences(
+        reverted, plantName, localeRef.current, totalEnabled
+      );
+      await persist(
+        tasks.map((t) =>
+          t.id === taskId ? { ...reverted, notificationIds: ids, lastVariantIndex } : t
+        )
+      );
     },
     [tasks, persist]
   );
@@ -300,7 +424,7 @@ export function useCareSchedule() {
   const deleteTask = useCallback(
     async (taskId: string) => {
       const task = tasks.find((t) => t.id === taskId);
-      await cancelNotification(task?.notificationId);
+      if (task) await cancelAllTaskNotifications(task);
       await persist(tasks.filter((t) => t.id !== taskId));
     },
     [tasks, persist]
@@ -310,18 +434,27 @@ export function useCareSchedule() {
     async (taskId: string, plantName: string) => {
       const task = tasks.find((t) => t.id === taskId);
       if (!task) return;
+      await cancelAllTaskNotifications(task);
       if (task.enabled) {
-        await cancelNotification(task.notificationId);
-        const updated = tasks.map((t) =>
-          t.id === taskId ? { ...t, enabled: false, notificationId: undefined } : t
+        await persist(
+          tasks.map((t) =>
+            t.id === taskId
+              ? { ...t, enabled: false, notificationIds: [], notificationId: undefined, plantName }
+              : t
+          )
         );
-        await persist(updated);
       } else {
-        const notificationId = await scheduleTaskNotification({ ...task, enabled: true }, plantName);
-        const updated = tasks.map((t) =>
-          t.id === taskId ? { ...t, enabled: true, notificationId } : t
+        const totalEnabled = tasks.filter((t) => t.enabled).length + 1;
+        const { ids, lastVariantIndex } = await scheduleTaskOccurrences(
+          { ...task, enabled: true, plantName }, plantName, localeRef.current, totalEnabled
         );
-        await persist(updated);
+        await persist(
+          tasks.map((t) =>
+            t.id === taskId
+              ? { ...t, enabled: true, notificationIds: ids, notificationId: undefined, plantName, lastVariantIndex }
+              : t
+          )
+        );
       }
     },
     [tasks, persist]
