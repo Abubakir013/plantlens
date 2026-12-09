@@ -2,6 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useState, useEffect, useCallback } from 'react';
 import type { GuideTopic } from '@/hooks/useClaudeVision';
 import type { PlantGuide } from '@/hooks/usePlantGuide';
+import { deleteTasksForPlant } from '@/hooks/useCareSchedule';
 import { toRelativeImagePath } from '@/utils/resolveImageUri';
 
 /** Convert any absolute documentDirectory path to a portable relative path. */
@@ -85,6 +86,7 @@ export function usePlantCollection() {
 
   const deletePlant = useCallback(
     async (id: string) => {
+      await deleteTasksForPlant(id);
       const updated = plants.filter((p) => p.id !== id);
       setPlants(updated);
       await persist(updated);

@@ -1263,6 +1263,10 @@ export default function CareScreen() {
   const today = new Date();
   today.setHours(0, 0, 0, 0);
 
+  // Safety net: ignore tasks whose plant was deleted
+  const validPlantIds = new Set(plants.map((p) => p.id));
+  const validTasks = tasks.filter((t) => validPlantIds.has(t.plantId));
+
   const selD = new Date(selectedDate);
   selD.setHours(0, 0, 0, 0);
   const isViewingToday = selD.getTime() === today.getTime();
@@ -1270,7 +1274,7 @@ export default function CareScreen() {
   const todayTasks = (() => {
     if (isViewingToday) {
       // Due today or overdue, plus anything already watered today (stays visible as "done")
-      return tasks.filter((task) => {
+      return validTasks.filter((task) => {
         if (isWateredToday(task)) return true;
         if (!task.enabled) return false;
         const due = nextDueDate(task);
@@ -1279,13 +1283,13 @@ export default function CareScreen() {
       });
     }
     // Other days: everything scheduled on that day (recurring) or watered that day
-    return tasks.filter((task) => isDueOnDate(task, selD) || wateredOnDate(task, selD));
+    return validTasks.filter((task) => isDueOnDate(task, selD) || wateredOnDate(task, selD));
   })();
 
   const future30 = new Date(today);
   future30.setDate(future30.getDate() + 31);
   const upcomingTasks = isViewingToday
-    ? tasks.filter((task) => {
+    ? validTasks.filter((task) => {
         const due = nextDueDate(task);
         due.setHours(0, 0, 0, 0);
         return due > today && due < future30;
@@ -1300,7 +1304,7 @@ export default function CareScreen() {
   // For non-today days: how many tasks are scheduled on the selected date
   const scheduledOnSelected = isViewingToday
     ? 0
-    : tasks.filter((tk) => isDueOnDate(tk, selD)).length;
+    : validTasks.filter((tk) => isDueOnDate(tk, selD)).length;
 
   // Sort: not-yet-watered first, watered to bottom
   const sortedTodayTasks = [...todayTasks].sort(
@@ -1392,9 +1396,9 @@ export default function CareScreen() {
         </View>
 
         {/* Month calendar */}
-        {tasks.length > 0 && (
+        {validTasks.length > 0 && (
           <MonthCalendar
-            tasks={tasks}
+            tasks={validTasks}
             selectedDate={selectedDate}
             viewMonth={viewMonth}
             locale={locale}
@@ -1446,7 +1450,7 @@ export default function CareScreen() {
         )}
 
         {/* Selected day with nothing scheduled */}
-        {tasks.length > 0 && sortedTodayTasks.length === 0 && (
+        {validTasks.length > 0 && sortedTodayTasks.length === 0 && (
           <View style={ss.section}>
             <Text style={ss.sectionTitle}>{sectionTitle}</Text>
             <View style={ss.noTasksDay}>
@@ -1480,7 +1484,7 @@ export default function CareScreen() {
         )}
 
         {/* Empty state */}
-        {tasks.length === 0 && !loading && (
+        {validTasks.length === 0 && !loading && (
           <EmptyState
             plants={plants}
             reduced={reducedMotion}
@@ -1513,7 +1517,7 @@ export default function CareScreen() {
       <AddReminderSheet
         visible={sheetVisible}
         plants={plants}
-        existingTasks={tasks}
+        existingTasks={validTasks}
         preselectedPlantId={preselectedPlantId}
         onClose={() => setSheetVisible(false)}
         onSave={async (taskData, plantName) => {

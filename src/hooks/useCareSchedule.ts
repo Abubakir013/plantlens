@@ -130,6 +130,22 @@ export function hasReminderForPlant(tasks: CareTask[], plantId: string): boolean
   return tasks.some((t) => t.plantId === plantId);
 }
 
+/** Cancel and remove all care tasks for a given plant. Works directly on
+ *  AsyncStorage so it can be called from outside the hook (e.g. deletePlant). */
+export async function deleteTasksForPlant(plantId: string): Promise<void> {
+  try {
+    const raw = await AsyncStorage.getItem(STORAGE_KEY);
+    if (!raw) return;
+    const all: CareTask[] = JSON.parse(raw);
+    const toDelete = all.filter((t) => t.plantId === plantId);
+    for (const t of toDelete) await cancelNotification(t.notificationId);
+    const remaining = all.filter((t) => t.plantId !== plantId);
+    await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(remaining));
+  } catch (e) {
+    console.error('[Care] deleteTasksForPlant error:', e);
+  }
+}
+
 export function useCareSchedule() {
   const [tasks, setTasks] = useState<CareTask[]>([]);
   const [loading, setLoading] = useState(true);
@@ -187,6 +203,23 @@ export function useCareSchedule() {
         if (didMigrate) {
           await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(migrated)).catch(console.error);
         }
+
+        // Orphan cleanup: remove tasks whose plant no longer exists
+        const plantRaw = await AsyncStorage.getItem('plantlens_collection_v1');
+        const validIds = new Set<string>(
+          plantRaw
+            ? (JSON.parse(plantRaw) as Array<{ id: string }>).map((p) => p.id)
+            : []
+        );
+        const orphans = migrated.filter((t) => !validIds.has(t.plantId));
+        if (orphans.length > 0) {
+          for (const o of orphans) await cancelNotification(o.notificationId);
+          const cleaned = migrated.filter((t) => validIds.has(t.plantId));
+          await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(cleaned)).catch(console.error);
+          setTasks(cleaned);
+          return;
+        }
+
         setTasks(migrated);
       })
       .catch(console.error)
