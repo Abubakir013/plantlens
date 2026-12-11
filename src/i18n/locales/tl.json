@@ -8,7 +8,13 @@
     "remove": "Alisin",
     "share": "Ibahagi",
     "save": "I-save",
-    "close": "Isara"
+    "close": "Isara",
+    "networkError": {
+      "title": "Walang koneksyon",
+      "body": "Hindi makontak ang server. Suriin ang internet o i-disable ang VPN at subukan ulit.",
+      "retry": "Subukan ulit",
+      "cancel": "Kanselahin"
+    }
   },
   "tabs": {
     "home": "Home",

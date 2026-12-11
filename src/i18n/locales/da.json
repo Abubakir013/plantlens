@@ -8,7 +8,13 @@
     "remove": "Fjern",
     "share": "Del",
     "save": "Gem",
-    "close": "Luk"
+    "close": "Luk",
+    "networkError": {
+      "title": "Ingen forbindelse",
+      "body": "Kunne ikke nå serveren. Tjek din internetforbindelse eller deaktiver VPN og prøv igen.",
+      "retry": "Prøv igen",
+      "cancel": "Annuller"
+    }
   },
   "tabs": {
     "home": "Hjem",

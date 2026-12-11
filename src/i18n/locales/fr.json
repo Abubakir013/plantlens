@@ -8,7 +8,13 @@
     "remove": "Supprimer",
     "share": "Partager",
     "save": "Enregistrer",
-    "close": "Fermer"
+    "close": "Fermer",
+    "networkError": {
+      "title": "Pas de connexion",
+      "body": "Impossible de joindre le serveur. Vérifiez votre connexion ou désactivez le VPN et réessayez.",
+      "retry": "Réessayer",
+      "cancel": "Annuler"
+    }
   },
   "tabs": {
     "home": "Accueil",

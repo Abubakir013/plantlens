@@ -8,7 +8,13 @@
     "remove": "Verwijderen",
     "share": "Delen",
     "save": "Opslaan",
-    "close": "Sluiten"
+    "close": "Sluiten",
+    "networkError": {
+      "title": "Geen verbinding",
+      "body": "Kan de server niet bereiken. Controleer je internetverbinding of schakel de VPN uit en probeer opnieuw.",
+      "retry": "Opnieuw proberen",
+      "cancel": "Annuleren"
+    }
   },
   "tabs": {
     "home": "Home",

@@ -8,7 +8,13 @@
     "remove": "Buang",
     "share": "Kongsi",
     "save": "Simpan",
-    "close": "Tutup"
+    "close": "Tutup",
+    "networkError": {
+      "title": "Tiada sambungan",
+      "body": "Tidak dapat menghubungi pelayan. Semak internet anda atau nyahaktifkan VPN dan cuba lagi.",
+      "retry": "Cuba lagi",
+      "cancel": "Batal"
+    }
   },
   "tabs": {
     "home": "Utama",

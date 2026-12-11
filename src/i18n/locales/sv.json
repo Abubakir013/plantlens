@@ -8,7 +8,13 @@
     "remove": "Ta bort",
     "share": "Dela",
     "save": "Spara",
-    "close": "Stäng"
+    "close": "Stäng",
+    "networkError": {
+      "title": "Ingen anslutning",
+      "body": "Kunde inte nå servern. Kontrollera din internetanslutning eller inaktivera VPN och försök igen.",
+      "retry": "Försök igen",
+      "cancel": "Avbryt"
+    }
   },
   "tabs": {
     "home": "Hem",

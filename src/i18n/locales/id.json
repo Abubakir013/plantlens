@@ -8,7 +8,13 @@
     "remove": "Hapus",
     "share": "Bagikan",
     "save": "Simpan",
-    "close": "Tutup"
+    "close": "Tutup",
+    "networkError": {
+      "title": "Tidak ada koneksi",
+      "body": "Tidak dapat menghubungi server. Periksa internet Anda atau nonaktifkan VPN dan coba lagi.",
+      "retry": "Coba lagi",
+      "cancel": "Batal"
+    }
   },
   "tabs": {
     "home": "Beranda",

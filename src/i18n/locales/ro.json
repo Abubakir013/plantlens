@@ -8,7 +8,13 @@
     "remove": "Elimină",
     "share": "Distribuie",
     "save": "Salvează",
-    "close": "Închide"
+    "close": "Închide",
+    "networkError": {
+      "title": "Fără conexiune",
+      "body": "Nu s-a putut contacta serverul. Verifică internetul sau dezactivează VPN-ul și încearcă din nou.",
+      "retry": "Reîncearcă",
+      "cancel": "Anulează"
+    }
   },
   "tabs": {
     "home": "Acasă",

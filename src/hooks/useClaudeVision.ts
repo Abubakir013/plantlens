@@ -1,6 +1,7 @@
 import { useState, useCallback } from 'react';
 import { useLocale } from '@/hooks/useLocale';
 import { API_BASE_URL } from '@/api/config';
+import { apiFetch } from '@/api/apiFetch';
 
 export interface GuideTopic {
   id: string;
@@ -43,7 +44,7 @@ export function useClaudeVision() {
       try {
         const mediaType = detectMediaType(base64Image);
 
-        const response = await fetch(`${API_BASE_URL}/identify`, {
+        const response = await apiFetch(`${API_BASE_URL}/identify`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ base64: base64Image, mediaType, language: locale }),
@@ -74,7 +75,7 @@ export function useClaudeVision() {
         };
       } catch (e) {
         const msg = e instanceof Error ? e.message : 'Failed to identify plant';
-        if (__DEV__) console.log('[identify] error:', msg);
+        console.warn('[identify] error:', msg);
         setError(msg);
         return null;
       } finally {

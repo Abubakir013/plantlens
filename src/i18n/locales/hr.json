@@ -8,7 +8,13 @@
     "remove": "Ukloni",
     "share": "Dijeli",
     "save": "Spremi",
-    "close": "Zatvori"
+    "close": "Zatvori",
+    "networkError": {
+      "title": "Nema veze",
+      "body": "Nije moguće dosegnuti poslužitelj. Provjerite internet ili onemogućite VPN i pokušajte ponovo.",
+      "retry": "Pokušaj ponovo",
+      "cancel": "Odustani"
+    }
   },
   "tabs": {
     "home": "Početna",

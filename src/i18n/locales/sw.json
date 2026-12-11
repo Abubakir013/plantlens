@@ -8,7 +8,13 @@
     "remove": "Ondoa",
     "share": "Shiriki",
     "save": "Hifadhi",
-    "close": "Funga"
+    "close": "Funga",
+    "networkError": {
+      "title": "Hakuna muunganiko",
+      "body": "Haikuwezekana kufikia seva. Angalia muunganiko wa intaneti au zima VPN kisha jaribu tena.",
+      "retry": "Jaribu tena",
+      "cancel": "Ghairi"
+    }
   },
   "tabs": {
     "home": "Nyumbani",

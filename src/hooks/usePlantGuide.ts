@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useState, useCallback } from 'react';
 import { API_BASE_URL } from '@/api/config';
+import { apiFetch } from '@/api/apiFetch';
 import type { SavedPlant } from '@/hooks/usePlantCollection';
 
 
@@ -35,7 +36,7 @@ async function callProxyForGuide(
   topicTitle: string,
   language: string
 ): Promise<PlantGuide> {
-  const response = await fetch(`${API_BASE_URL}/guide`, {
+  const response = await apiFetch(`${API_BASE_URL}/guide`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ plantLatinName: latinName, topicId, topicTitle, language }),

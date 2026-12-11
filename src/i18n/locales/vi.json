@@ -8,7 +8,13 @@
     "remove": "Xóa",
     "share": "Chia sẻ",
     "save": "Lưu",
-    "close": "Đóng"
+    "close": "Đóng",
+    "networkError": {
+      "title": "Không có kết nối",
+      "body": "Không thể kết nối với máy chủ. Kiểm tra kết nối internet hoặc tắt VPN rồi thử lại.",
+      "retry": "Thử lại",
+      "cancel": "Hủy"
+    }
   },
   "tabs": {
     "home": "Trang chủ",

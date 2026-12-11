@@ -8,7 +8,13 @@
     "remove": "Usuń",
     "share": "Udostępnij",
     "save": "Zapisz",
-    "close": "Zamknij"
+    "close": "Zamknij",
+    "networkError": {
+      "title": "Brak połączenia",
+      "body": "Nie można połączyć się z serwerem. Sprawdź internet lub wyłącz VPN i spróbuj ponownie.",
+      "retry": "Spróbuj ponownie",
+      "cancel": "Anuluj"
+    }
   },
   "tabs": {
     "home": "Główna",

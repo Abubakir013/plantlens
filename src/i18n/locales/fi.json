@@ -8,7 +8,13 @@
     "remove": "Poista",
     "share": "Jaa",
     "save": "Tallenna",
-    "close": "Sulje"
+    "close": "Sulje",
+    "networkError": {
+      "title": "Ei yhteyttä",
+      "body": "Palvelimeen ei saatu yhteyttä. Tarkista internet-yhteys tai poista VPN käytöstä ja yritä uudelleen.",
+      "retry": "Yritä uudelleen",
+      "cancel": "Peruuta"
+    }
   },
   "tabs": {
     "home": "Koti",

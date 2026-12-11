@@ -8,7 +8,13 @@
     "remove": "Eliminar",
     "share": "Compartir",
     "save": "Guardar",
-    "close": "Cerrar"
+    "close": "Cerrar",
+    "networkError": {
+      "title": "Sin conexión",
+      "body": "No se pudo conectar con el servidor. Comprueba tu conexión o desactiva la VPN e inténtalo de nuevo.",
+      "retry": "Reintentar",
+      "cancel": "Cancelar"
+    }
   },
   "tabs": {
     "home": "Inicio",

@@ -1,4 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { API_BASE_URL } from '@/api/config';
 import {
   Inter_400Regular,
   Inter_600SemiBold,
@@ -41,6 +42,9 @@ if (Platform.OS === 'android') {
 const ONBOARDING_KEYS_TO_CLEAR = [ONBOARDING_KEY, 'plantlens_is_premium'];
 
 export default function RootLayout() {
+  // Warm up Railway on app start — fire and forget, never shows errors
+  useEffect(() => { fetch(`${API_BASE_URL}/health`).catch(() => {}); }, []);
+
   const [interLoaded] = useInter({ Inter_400Regular, Inter_600SemiBold, Inter_700Bold });
   const [playfairLoaded] = usePlayfair({
     PlayfairDisplay_700Bold,

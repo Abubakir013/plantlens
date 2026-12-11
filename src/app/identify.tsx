@@ -202,13 +202,9 @@ function PermissionScreen({ onRequest, title, text, btnLabel }: {
 export default function IdentifyScreen() {
   const [permission, requestPermission] = useCameraPermissions();
   const cameraRef = useRef<CameraView>(null);
-  const { identify, loading, error } = useClaudeVision();
+  const { identify, loading } = useClaudeVision();
   const { t } = useLocale();
   const insets = useSafeAreaInsets();
-
-  useEffect(() => {
-    if (error) Alert.alert(t('common.error'), error ?? t('identify.unknownError'));
-  }, [error]);
 
   const [capturedUri, setCapturedUri] = useState<string | null>(null);
   const [capturedBase64, setCapturedBase64] = useState<string | null>(null);
@@ -263,7 +259,17 @@ export default function IdentifyScreen() {
   const handleIdentify = async () => {
     if (!capturedBase64 || !capturedUri) return;
     const result = await identify(capturedBase64);
-    if (!result) return;
+    if (!result) {
+      Alert.alert(
+        t('common.networkError.title'),
+        t('common.networkError.body'),
+        [
+          { text: t('common.networkError.cancel'), style: 'cancel' },
+          { text: t('common.networkError.retry'), onPress: handleIdentify },
+        ]
+      );
+      return;
+    }
     plantResultStore.set(result, capturedUri);
     setApiDone(true);
   };

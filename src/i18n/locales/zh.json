@@ -8,7 +8,13 @@
     "remove": "删除",
     "share": "分享",
     "save": "保存",
-    "close": "关闭"
+    "close": "关闭",
+    "networkError": {
+      "title": "无网络连接",
+      "body": "无法连接到服务器。请检查网络连接或关闭 VPN 后重试。",
+      "retry": "重试",
+      "cancel": "取消"
+    }
   },
   "tabs": {
     "home": "首页",

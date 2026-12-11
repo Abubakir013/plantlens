@@ -8,7 +8,13 @@
     "remove": "Odstrániť",
     "share": "Zdieľať",
     "save": "Uložiť",
-    "close": "Zavrieť"
+    "close": "Zavrieť",
+    "networkError": {
+      "title": "Žiadne pripojenie",
+      "body": "Nepodarilo sa spojiť so serverom. Skontrolujte internet alebo vypnite VPN a skúste znova.",
+      "retry": "Skúsiť znova",
+      "cancel": "Zrušiť"
+    }
   },
   "tabs": {
     "home": "Domov",

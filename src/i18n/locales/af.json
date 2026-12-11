@@ -8,7 +8,13 @@
     "remove": "Verwyder",
     "share": "Deel",
     "save": "Stoor",
-    "close": "Sluit"
+    "close": "Sluit",
+    "networkError": {
+      "title": "Geen verbinding",
+      "body": "Kon nie die bediener bereik nie. Gaan internet na of skakel VPN af en probeer weer.",
+      "retry": "Probeer weer",
+      "cancel": "Kanselleer"
+    }
   },
   "tabs": {
     "home": "Tuis",

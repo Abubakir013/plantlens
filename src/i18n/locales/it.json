@@ -8,7 +8,13 @@
     "remove": "Rimuovi",
     "share": "Condividi",
     "save": "Salva",
-    "close": "Chiudi"
+    "close": "Chiudi",
+    "networkError": {
+      "title": "Nessuna connessione",
+      "body": "Impossibile raggiungere il server. Controlla la connessione o disabilita la VPN e riprova.",
+      "retry": "Riprova",
+      "cancel": "Annulla"
+    }
   },
   "tabs": {
     "home": "Home",

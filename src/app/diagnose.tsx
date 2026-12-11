@@ -245,9 +245,20 @@ export default function DiagnoseScreen() {
     setIsAnalysing(true);
     setApiDone(false);
     const result = await diagnose(capturedBase64);
-    if (!result) { setIsAnalysing(false); return; }
+    if (!result) {
+      setIsAnalysing(false);
+      Alert.alert(
+        t('common.networkError.title'),
+        t('common.networkError.body'),
+        [
+          { text: t('common.networkError.cancel'), style: 'cancel' },
+          { text: t('common.networkError.retry'), onPress: handleDiagnose },
+        ]
+      );
+      return;
+    }
     diagnosisStore.set(result, capturedUri);
-    setApiDone(true); // signal DiagnosisLoading to finish steps then navigate
+    setApiDone(true); // signal AnalysisLoadingScreen to finish steps then navigate
   };
 
   const handleRetake = () => {

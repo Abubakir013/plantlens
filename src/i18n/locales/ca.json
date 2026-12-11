@@ -8,7 +8,13 @@
     "remove": "Eliminar",
     "share": "Compartir",
     "save": "Desar",
-    "close": "Tanca"
+    "close": "Tanca",
+    "networkError": {
+      "title": "Sense connexió",
+      "body": "No s'ha pogut contactar amb el servidor. Comprova la connexió o desactiva la VPN i torna-ho a provar.",
+      "retry": "Torna a provar",
+      "cancel": "Cancel·la"
+    }
   },
   "tabs": {
     "home": "Inici",

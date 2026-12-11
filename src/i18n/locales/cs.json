@@ -8,7 +8,13 @@
     "remove": "Odebrat",
     "share": "Sdílet",
     "save": "Uložit",
-    "close": "Zavřít"
+    "close": "Zavřít",
+    "networkError": {
+      "title": "Žádné připojení",
+      "body": "Nepodařilo se spojit se serverem. Zkontrolujte internet nebo vypněte VPN a zkuste to znovu.",
+      "retry": "Zkusit znovu",
+      "cancel": "Zrušit"
+    }
   },
   "tabs": {
     "home": "Domů",

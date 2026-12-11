@@ -8,7 +8,13 @@
     "remove": "Kaldır",
     "share": "Paylaş",
     "save": "Kaydet",
-    "close": "Kapat"
+    "close": "Kapat",
+    "networkError": {
+      "title": "Bağlantı yok",
+      "body": "Sunucuya ulaşılamadı. İnternet bağlantınızı kontrol edin veya VPN'i kapatıp tekrar deneyin.",
+      "retry": "Tekrar dene",
+      "cancel": "İptal"
+    }
   },
   "tabs": {
     "home": "Ana Sayfa",

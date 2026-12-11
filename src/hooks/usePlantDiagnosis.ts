@@ -1,6 +1,7 @@
 import { useState, useCallback } from 'react';
 import { useLocale } from '@/hooks/useLocale';
 import { API_BASE_URL } from '@/api/config';
+import { apiFetch } from '@/api/apiFetch';
 
 export interface DiagnosisTreatmentStep {
   step: number;
@@ -54,16 +55,12 @@ export function usePlantDiagnosis() {
       setLoading(true);
       setError(null);
 
-      const controller = new AbortController();
-      const tid = setTimeout(() => controller.abort(), 60_000);
-
       try {
         const mediaType = detectMediaType(base64Image);
-        const response = await fetch(`${API_BASE_URL}/diagnose`, {
+        const response = await apiFetch(`${API_BASE_URL}/diagnose`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ image: base64Image, mediaType, language: locale }),
-          signal: controller.signal,
         });
 
         if (!response.ok) {
@@ -74,10 +71,10 @@ export function usePlantDiagnosis() {
         return (await response.json()) as DiagnosisResult;
       } catch (e) {
         const msg = e instanceof Error ? e.message : 'Failed to diagnose plant';
+        console.warn('[diagnose] error:', msg);
         setError(msg);
         return null;
       } finally {
-        clearTimeout(tid);
         setLoading(false);
       }
     },

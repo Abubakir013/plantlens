@@ -8,7 +8,13 @@
     "remove": "Eltávolítás",
     "share": "Megosztás",
     "save": "Mentés",
-    "close": "Bezárás"
+    "close": "Bezárás",
+    "networkError": {
+      "title": "Nincs kapcsolat",
+      "body": "Nem sikerült elérni a szervert. Ellenőrizd az internetkapcsolatot, vagy kapcsold ki a VPN-t, és próbáld újra.",
+      "retry": "Újra próbálni",
+      "cancel": "Mégse"
+    }
   },
   "tabs": {
     "home": "Főoldal",

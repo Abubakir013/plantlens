@@ -8,7 +8,13 @@
     "remove": "Fjern",
     "share": "Del",
     "save": "Lagre",
-    "close": "Lukk"
+    "close": "Lukk",
+    "networkError": {
+      "title": "Ingen tilkobling",
+      "body": "Kunne ikke nå serveren. Sjekk internettilkoblingen din eller deaktiver VPN og prøv igjen.",
+      "retry": "Prøv igjen",
+      "cancel": "Avbryt"
+    }
   },
   "tabs": {
     "home": "Hjem",

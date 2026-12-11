@@ -8,7 +8,13 @@
     "remove": "삭제",
     "share": "공유",
     "save": "저장",
-    "close": "닫기"
+    "close": "닫기",
+    "networkError": {
+      "title": "연결 오류",
+      "body": "서버에 연결할 수 없습니다. 인터넷 연결을 확인하거나 VPN을 비활성화한 후 다시 시도하세요.",
+      "retry": "다시 시도",
+      "cancel": "취소"
+    }
   },
   "tabs": {
     "home": "홈",

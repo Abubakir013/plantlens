@@ -8,7 +8,13 @@
     "remove": "Entfernen",
     "share": "Teilen",
     "save": "Speichern",
-    "close": "Schließen"
+    "close": "Schließen",
+    "networkError": {
+      "title": "Keine Verbindung",
+      "body": "Der Server konnte nicht erreicht werden. Prüfe deine Verbindung oder deaktiviere das VPN und versuche es erneut.",
+      "retry": "Wiederholen",
+      "cancel": "Abbrechen"
+    }
   },
   "tabs": {
     "home": "Startseite",
