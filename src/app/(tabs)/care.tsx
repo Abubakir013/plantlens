@@ -39,8 +39,6 @@ import {
   wateredOnDate,
   type CareTask,
 } from '@/hooks/useCareSchedule';
-import { getCareNotifVariants, formatNotifVariant } from '@/i18n/careNotifVariants';
-import * as Notifications from 'expo-notifications';
 import { usePlantCollection, type SavedPlant } from '@/hooks/usePlantCollection';
 import { useLocale } from '@/hooks/useLocale';
 import { resolveImageUri } from '@/utils/resolveImageUri';
@@ -739,8 +737,8 @@ function UndoToast({ plantName, onUndo, bottomInset, t }: {
   }, []);
 
   const translateY = anim.interpolate({ inputRange: [0, 1], outputRange: [20, 0] });
-  // bottom = safe-area inset + tab bar (~49) + FAB (56+24) + gap
-  const toastBottom = bottomInset + 49 + 56 + 24 + 8;
+  // bottom = safe-area inset + tab bar height (49) + gap
+  const toastBottom = bottomInset + 49 + 12;
 
   return (
     <Animated.View
@@ -1256,6 +1254,12 @@ export default function CareScreen() {
     };
   }, []));
 
+  // Dismiss toast immediately whenever the viewed day changes
+  useEffect(() => {
+    if (undoTimer.current) clearTimeout(undoTimer.current);
+    setUndoToast(null);
+  }, [selectedDate]);
+
   // Auto-open sheet when navigated from plant-detail
   useEffect(() => {
     if (openFor && !openForHandled.current) {
@@ -1494,7 +1498,8 @@ export default function CareScreen() {
           />
         )}
 
-        <View style={{ height: 88 }} />
+        {/* Extra padding so last card is never hidden under the toast overlay */}
+        <View style={{ height: undoToast ? 164 : 88 }} />
       </ScrollView>
 
       {/* FAB */}
@@ -1530,29 +1535,6 @@ export default function CareScreen() {
         t={tStr}
         tPlural={tPlural}
       />
-
-      {__DEV__ && (
-        <TouchableOpacity
-          style={ss.devBtn}
-          onPress={async () => {
-            const { status } = await Notifications.getPermissionsAsync();
-            if (status !== 'granted') await Notifications.requestPermissionsAsync();
-            const variants = getCareNotifVariants(locale);
-            const v = variants[Math.floor(Math.random() * variants.length)];
-            const plantName = plants[0]?.name ?? 'Monstera';
-            const { title, body } = formatNotifVariant(v, plantName);
-            await Notifications.scheduleNotificationAsync({
-              content: { title, body, data: { screen: 'care', taskId: 'dev-test' } },
-              trigger: {
-                type: Notifications.SchedulableTriggerInputTypes.DATE,
-                date: new Date(Date.now() + 3000),
-              },
-            });
-          }}
-        >
-          <Text style={ss.devBtnText}>🔔 DEV — test notif in 3 s</Text>
-        </TouchableOpacity>
-      )}
     </SafeAreaView>
   );
 }
@@ -1876,11 +1858,11 @@ const ss = StyleSheet.create({
     fontFamily: 'Inter_600SemiBold',
   },
 
-  // Toast — centered above tab bar + FAB (bottom set dynamically in component)
+  // Toast — overlay above tab bar (bottom set dynamically in component)
   toast: {
     position: 'absolute',
-    left: 20,
-    right: 20,
+    left: 16,
+    right: 16,
     backgroundColor: Colors.white,
     borderRadius: 16,
     paddingHorizontal: 16,
@@ -2212,15 +2194,4 @@ const ss = StyleSheet.create({
     textAlign: 'center',
   },
 
-  devBtn: {
-    position: 'absolute',
-    bottom: 100,
-    alignSelf: 'center',
-    backgroundColor: '#FF6B35',
-    borderRadius: 20,
-    paddingHorizontal: 20,
-    paddingVertical: 10,
-    opacity: 0.9,
-  },
-  devBtnText: { color: '#fff', fontSize: 13, fontWeight: '700' },
 });
