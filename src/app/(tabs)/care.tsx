@@ -46,6 +46,11 @@ import { resolveImageUri } from '@/utils/resolveImageUri';
 import { Colors } from '@/constants/colors';
 import { formatTime, getAmLabel, getPmLabel, uses12h } from '@/utils/timeFormat';
 
+// Strip trailing parenthesised scientific/common name: "Lily (Lilium)" → "Lily"
+function shortPlantName(name: string): string {
+  return name.replace(/\s*\([^)]*\)\s*$/u, '').trim() || name;
+}
+
 // ─── Watering Scene ──────────────────────────────────────────────────────────
 
 // Preload local assets via expo-asset (ExpoImage.prefetch only accepts URL strings)
@@ -356,7 +361,7 @@ function TaskDetailSheet({
             </View>
           )}
           <View style={{ flex: 1 }}>
-            <Text style={ss.detailName}>{plantName}</Text>
+            <Text style={ss.detailName} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.75}>{shortPlantName(plantName)}</Text>
             <Text style={ss.detailSub}>{t('care.nextWatering')}: {nextDueStr}</Text>
           </View>
         </View>
@@ -541,7 +546,7 @@ function TaskCard({
               </View>
             )}
             <View style={ss.cardMid}>
-              <Text style={ss.cardName} numberOfLines={1}>{plantName}</Text>
+              <Text style={ss.cardName} numberOfLines={1}>{shortPlantName(plantName)}</Text>
               <Text style={ss.cardInterval}>{intervalText}</Text>
               <View style={[ss.cardPill, { backgroundColor: pillBg }]}>
                 <Text style={[ss.cardPillText, { color: pillColor }]}>{pillText}</Text>
@@ -806,7 +811,12 @@ function PlantPickCard({
           )}
         </View>
       </Animated.View>
-      <Text style={ss.plantPickName} numberOfLines={2}>{item.name}</Text>
+      <Text
+        style={ss.plantPickName}
+        numberOfLines={2}
+        adjustsFontSizeToFit
+        minimumFontScale={0.75}
+      >{shortPlantName(item.name)}</Text>
     </TouchableOpacity>
   );
 }
@@ -1975,7 +1985,7 @@ const ss = StyleSheet.create({
 
   // Plant picker
   plantPickTile: {
-    width: 84,
+    width: 92,
     alignItems: 'center',
     overflow: 'visible',
   },
@@ -2028,8 +2038,7 @@ const ss = StyleSheet.create({
     color: Colors.textSecondary,
     fontFamily: 'Inter_600SemiBold',
     textAlign: 'center',
-    lineHeight: 15,
-    width: 84,
+    width: 92,
   },
 
   // No plants in sheet
