@@ -298,6 +298,8 @@
     "everyNDays_few": "Svaka {{n}} dana",
     "everyNDays_other": "Svakih {{n}} dana",
     "inNDays_one": "in {{n}} day",
-    "inNDays_other": "in {{n}} days"
+    "inNDays_other": "in {{n}} days",
+    "nextWateringToday": "Данас у {time}",
+    "nextWateringTomorrow": "Сутра у {time}"
   }
 }

@@ -296,6 +296,8 @@
     "missedLabel": "Missed",
     "everyNDays_other": "هر {{n}} روز",
     "inNDays_one": "in {{n}} day",
-    "inNDays_other": "in {{n}} days"
+    "inNDays_other": "in {{n}} days",
+    "nextWateringToday": "امروز ساعت {time}",
+    "nextWateringTomorrow": "فردا ساعت {time}"
   }
 }

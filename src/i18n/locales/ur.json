@@ -297,6 +297,8 @@
     "everyNDays_one": "ہر {{n}} دن",
     "everyNDays_other": "ہر {{n}} دن",
     "inNDays_one": "in {{n}} day",
-    "inNDays_other": "in {{n}} days"
+    "inNDays_other": "in {{n}} days",
+    "nextWateringToday": "آج {time} بجے",
+    "nextWateringTomorrow": "کل {time} بجے"
   }
 }

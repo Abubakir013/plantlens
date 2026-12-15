@@ -296,6 +296,8 @@
     "missedLabel": "Missed",
     "everyNDays_other": "{{n}}日ごと",
     "inNDays_one": "in {{n}} day",
-    "inNDays_other": "in {{n}} days"
+    "inNDays_other": "in {{n}} days",
+    "nextWateringToday": "今日 {time}",
+    "nextWateringTomorrow": "明日 {time}"
   }
 }

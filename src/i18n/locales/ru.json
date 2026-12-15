@@ -303,6 +303,8 @@
     "inNDays_few": "через {{n}} дня",
     "inNDays_many": "через {{n}} дней",
     "inNDays_other": "через {{n}} дней",
-    "nothingThisDay": "В этот день поливать не нужно"
+    "nothingThisDay": "В этот день поливать не нужно",
+    "nextWateringToday": "Сегодня в {time}",
+    "nextWateringTomorrow": "Завтра в {time}"
   }
 }

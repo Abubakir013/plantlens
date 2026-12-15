@@ -23,6 +23,52 @@ const STORAGE_KEY = 'plantlens_care_v1';
 
 // ─── Pure helpers ─────────────────────────────────────────────────────────────
 
+/**
+ * Returns the first future notification trigger time for a task.
+ *
+ * Rules (shared between scheduling and the sheet preview):
+ * - If due date is in the future → trigger on that day at reminder time.
+ * - If due today or overdue → trigger today at reminder time if still ahead,
+ *   otherwise tomorrow at reminder time.
+ *
+ * "now" defaults to new Date() but can be injected for testing.
+ */
+export function getNextReminderDate(
+  task: Pick<CareTask, 'lastWatered' | 'intervalDays' | 'reminderHour' | 'reminderMinute'>,
+  now: Date = new Date()
+): Date {
+  const todayMidnight = new Date(now);
+  todayMidnight.setHours(0, 0, 0, 0);
+
+  // Calendar due date (midnight)
+  let dueMidnight: Date;
+  if (task.lastWatered) {
+    dueMidnight = new Date(task.lastWatered);
+    dueMidnight.setHours(0, 0, 0, 0);
+    dueMidnight.setDate(dueMidnight.getDate() + task.intervalDays);
+  } else {
+    dueMidnight = new Date(todayMidnight);
+  }
+
+  if (dueMidnight > todayMidnight) {
+    // Due date is in the future — trigger on that day at reminder time
+    const trigger = new Date(dueMidnight);
+    trigger.setHours(task.reminderHour, task.reminderMinute, 0, 0);
+    return trigger;
+  }
+
+  // Due today or overdue — snap to today at reminder time if still ahead
+  const todayTrigger = new Date(todayMidnight);
+  todayTrigger.setHours(task.reminderHour, task.reminderMinute, 0, 0);
+  if (todayTrigger > now) return todayTrigger;
+
+  // Today's time has passed — schedule tomorrow
+  const tomorrowTrigger = new Date(todayMidnight);
+  tomorrowTrigger.setDate(tomorrowTrigger.getDate() + 1);
+  tomorrowTrigger.setHours(task.reminderHour, task.reminderMinute, 0, 0);
+  return tomorrowTrigger;
+}
+
 export function parseSuggestedInterval(wateringText: string): number {
   if (!wateringText) return 7;
   const match = wateringText.match(/(\d+)/);
@@ -125,14 +171,8 @@ async function scheduleTaskOccurrences(
   const order = pickVariantOrder(perTask, task.lastVariantIndex);
   const lastVariantIndex = order[order.length - 1];
 
-  // Find first trigger time in the future
   const now = new Date();
-  const dueBase = nextDueDate(task);
-  let firstTrigger = new Date(dueBase);
-  firstTrigger.setHours(task.reminderHour, task.reminderMinute, 0, 0);
-  if (firstTrigger <= now) {
-    firstTrigger.setDate(firstTrigger.getDate() + task.intervalDays);
-  }
+  const firstTrigger = getNextReminderDate(task, now);
 
   const ids: string[] = [];
   for (let i = 0; i < perTask; i++) {

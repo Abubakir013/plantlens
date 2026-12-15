@@ -299,6 +299,8 @@
     "everyNDays_many": "כל {{n}} יום",
     "everyNDays_other": "כל {{n}} ימים",
     "inNDays_one": "in {{n}} day",
-    "inNDays_other": "in {{n}} days"
+    "inNDays_other": "in {{n}} days",
+    "nextWateringToday": "היום ב-{time}",
+    "nextWateringTomorrow": "מחר ב-{time}"
   }
 }

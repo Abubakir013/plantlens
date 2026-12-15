@@ -297,6 +297,8 @@
     "everyNDays_one": "Elke {{n}} dag",
     "everyNDays_other": "Elke {{n}} dagen",
     "inNDays_one": "over {{n}} dag",
-    "inNDays_other": "over {{n}} dagen"
+    "inNDays_other": "over {{n}} dagen",
+    "nextWateringToday": "Vandaag om {time}",
+    "nextWateringTomorrow": "Morgen om {time}"
   }
 }

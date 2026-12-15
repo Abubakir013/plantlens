@@ -297,6 +297,8 @@
     "everyNDays_one": "Kila siku {{n}}",
     "everyNDays_other": "Kila siku {{n}}",
     "inNDays_one": "in {{n}} day",
-    "inNDays_other": "in {{n}} days"
+    "inNDays_other": "in {{n}} days",
+    "nextWateringToday": "Leo saa {time}",
+    "nextWateringTomorrow": "Kesho saa {time}"
   }
 }

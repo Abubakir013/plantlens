@@ -37,6 +37,7 @@ import {
   isWateredToday,
   isDueOnDate,
   wateredOnDate,
+  getNextReminderDate,
   type CareTask,
 } from '@/hooks/useCareSchedule';
 import { usePlantCollection, type SavedPlant } from '@/hooks/usePlantCollection';
@@ -1096,12 +1097,31 @@ function AddReminderSheet({
         )}
         {/* Next watering preview */}
         {(() => {
-          const nextDate = new Date();
-          nextDate.setDate(nextDate.getDate() + intervalDays);
-          const label = new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long' }).format(nextDate);
+          const previewNow = new Date();
+          const todayMidnight = new Date(previewNow); todayMidnight.setHours(0, 0, 0, 0);
+          const tomorrowMidnight = new Date(todayMidnight); tomorrowMidnight.setDate(tomorrowMidnight.getDate() + 1);
+          const previewTask = {
+            lastWatered: mode === 'edit'
+              ? (existingTasks.find((et) => et.id === editingTaskId)?.lastWatered ?? null)
+              : null,
+            intervalDays,
+            reminderHour: hour,
+            reminderMinute: minute,
+          };
+          const nextDate = getNextReminderDate(previewTask, previewNow);
+          const nextMidnight = new Date(nextDate); nextMidnight.setHours(0, 0, 0, 0);
+          const timeStr = formatTime(hour, minute, locale);
+          let dateLabel: string;
+          if (nextMidnight.getTime() === todayMidnight.getTime()) {
+            dateLabel = t('care.nextWateringToday').replace('{time}', timeStr);
+          } else if (nextMidnight.getTime() === tomorrowMidnight.getTime()) {
+            dateLabel = t('care.nextWateringTomorrow').replace('{time}', timeStr);
+          } else {
+            dateLabel = new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long' }).format(nextDate);
+          }
           return (
             <Text style={ss.nextWateringPreview}>
-              {t('care.nextWateringPreview').replace('{date}', label)}
+              {t('care.nextWateringPreview').replace('{date}', dateLabel)}
             </Text>
           );
         })()}

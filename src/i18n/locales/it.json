@@ -297,6 +297,8 @@
     "everyNDays_one": "Ogni {{n}} giorno",
     "everyNDays_other": "Ogni {{n}} giorni",
     "inNDays_one": "tra {{n}} giorno",
-    "inNDays_other": "tra {{n}} giorni"
+    "inNDays_other": "tra {{n}} giorni",
+    "nextWateringToday": "Oggi alle {time}",
+    "nextWateringTomorrow": "Domani alle {time}"
   }
 }

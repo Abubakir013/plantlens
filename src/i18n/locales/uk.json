@@ -301,6 +301,8 @@
     "inNDays_one": "через {{n}} день",
     "inNDays_few": "через {{n}} дні",
     "inNDays_many": "через {{n}} днів",
-    "inNDays_other": "через {{n}} днів"
+    "inNDays_other": "через {{n}} днів",
+    "nextWateringToday": "Сьогодні о {time}",
+    "nextWateringTomorrow": "Завтра о {time}"
   }
 }

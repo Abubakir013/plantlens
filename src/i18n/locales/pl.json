@@ -301,6 +301,8 @@
     "inNDays_one": "za {{n}} dzień",
     "inNDays_few": "za {{n}} dni",
     "inNDays_many": "za {{n}} dni",
-    "inNDays_other": "za {{n}} dni"
+    "inNDays_other": "za {{n}} dni",
+    "nextWateringToday": "Dziś o {time}",
+    "nextWateringTomorrow": "Jutro o {time}"
   }
 }

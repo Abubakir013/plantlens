@@ -297,6 +297,8 @@
     "everyNDays_one": "Κάθε {{n}} μέρα",
     "everyNDays_other": "Κάθε {{n}} μέρες",
     "inNDays_one": "in {{n}} day",
-    "inNDays_other": "in {{n}} days"
+    "inNDays_other": "in {{n}} days",
+    "nextWateringToday": "Σήμερα {time}",
+    "nextWateringTomorrow": "Αύριο {time}"
   }
 }

@@ -297,6 +297,8 @@
     "everyNDays_one": "Всеки {{n}} ден",
     "everyNDays_other": "Всеки {{n}} дни",
     "inNDays_one": "in {{n}} day",
-    "inNDays_other": "in {{n}} days"
+    "inNDays_other": "in {{n}} days",
+    "nextWateringToday": "Днес в {time}",
+    "nextWateringTomorrow": "Утре в {time}"
   }
 }

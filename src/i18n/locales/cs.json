@@ -299,6 +299,8 @@
     "everyNDays_many": "Každých {{n}} dní",
     "everyNDays_other": "Každých {{n}} dní",
     "inNDays_one": "in {{n}} day",
-    "inNDays_other": "in {{n}} days"
+    "inNDays_other": "in {{n}} days",
+    "nextWateringToday": "Dnes v {time}",
+    "nextWateringTomorrow": "Zítra v {time}"
   }
 }

@@ -304,6 +304,8 @@
     "inNDays_two": "خلال يومين",
     "inNDays_few": "خلال {{n}} أيام",
     "inNDays_many": "خلال {{n}} يومًا",
-    "inNDays_other": "خلال {{n}} يوم"
+    "inNDays_other": "خلال {{n}} يوم",
+    "nextWateringToday": "اليوم في {time}",
+    "nextWateringTomorrow": "غداً في {time}"
   }
 }
