@@ -145,6 +145,9 @@ function GuideContent({ guide, t }: { guide: PlantGuide; t: TFn }) {
 
   return (
     <Animated.View style={{ opacity: fadeIn, transform: [{ translateY: slideUp }] }}>
+      {!!guide.title && (
+        <Text style={styles.guideHeading} numberOfLines={2}>{guide.title}</Text>
+      )}
       {!!guide.seasonOrKeyFacts && (
         <View style={styles.card}>
           <View style={styles.cardHeader}>
@@ -247,7 +250,7 @@ export default function GuideDetailScreen() {
           <IconBack />
         </TouchableOpacity>
         <Text style={styles.headerTitle} numberOfLines={1}>
-          {guide?.title ?? topicTitle}
+          {topicTitle}
         </Text>
         <View style={{ width: 40 }} />
       </View>
@@ -328,6 +331,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingTop: 16,
     gap: 16,
+  },
+  guideHeading: {
+    fontSize: 20,
+    fontWeight: '800',
+    color: Colors.textPrimary,
+    fontFamily: 'Inter_700Bold',
+    lineHeight: 26,
+    letterSpacing: -0.3,
   },
   latinName: {
     fontSize: 13,
