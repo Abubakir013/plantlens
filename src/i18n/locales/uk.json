@@ -36,7 +36,10 @@
     "seeAll": "Переглянути всі",
     "notificationsTitle": "Notifications",
     "notificationsEmptyTitle": "All quiet",
-    "notificationsEmptyText": "No new notifications yet.\nCare reminders will appear here."
+    "notificationsEmptyText": "No new notifications yet.\nCare reminders will appear here.",
+    "notifUpcoming": "Незабаром",
+    "notifRecent": "Останні",
+    "notifAddReminder": "Додати нагадування"
   },
   "identify": {
     "title": "Визначити рослину",

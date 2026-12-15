@@ -36,7 +36,10 @@
     "seeAll": "سب دیکھیں",
     "notificationsTitle": "Notifications",
     "notificationsEmptyTitle": "All quiet",
-    "notificationsEmptyText": "No new notifications yet.\nCare reminders will appear here."
+    "notificationsEmptyText": "No new notifications yet.\nCare reminders will appear here.",
+    "notifUpcoming": "آنے والے",
+    "notifRecent": "حالیہ",
+    "notifAddReminder": "یاد دہانی شامل کریں"
   },
   "identify": {
     "title": "پودے کی شناخت کریں",

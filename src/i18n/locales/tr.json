@@ -36,7 +36,10 @@
     "seeAll": "Tümünü gör",
     "notificationsTitle": "Notifications",
     "notificationsEmptyTitle": "All quiet",
-    "notificationsEmptyText": "No new notifications yet.\nCare reminders will appear here."
+    "notificationsEmptyText": "No new notifications yet.\nCare reminders will appear here.",
+    "notifUpcoming": "Yaklaşan",
+    "notifRecent": "Son",
+    "notifAddReminder": "Hatırlatıcı ekle"
   },
   "identify": {
     "title": "Bitki tanımla",

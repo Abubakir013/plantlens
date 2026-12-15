@@ -36,7 +36,10 @@
     "seeAll": "Zobrazit vše",
     "notificationsTitle": "Notifications",
     "notificationsEmptyTitle": "All quiet",
-    "notificationsEmptyText": "No new notifications yet.\nCare reminders will appear here."
+    "notificationsEmptyText": "No new notifications yet.\nCare reminders will appear here.",
+    "notifUpcoming": "Nadcházející",
+    "notifRecent": "Nedávné",
+    "notifAddReminder": "Přidat připomínku"
   },
   "identify": {
     "title": "Identifikovat rostlinu",

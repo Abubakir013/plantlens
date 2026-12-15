@@ -36,7 +36,10 @@
     "seeAll": "查看全部",
     "notificationsTitle": "Notifications",
     "notificationsEmptyTitle": "All quiet",
-    "notificationsEmptyText": "No new notifications yet.\nCare reminders will appear here."
+    "notificationsEmptyText": "No new notifications yet.\nCare reminders will appear here.",
+    "notifUpcoming": "即将到来",
+    "notifRecent": "最近",
+    "notifAddReminder": "添加提醒"
   },
   "identify": {
     "title": "识别植物",

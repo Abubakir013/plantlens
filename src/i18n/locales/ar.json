@@ -36,7 +36,10 @@
     "seeAll": "عرض الكل",
     "notificationsTitle": "Notifications",
     "notificationsEmptyTitle": "All quiet",
-    "notificationsEmptyText": "No new notifications yet.\nCare reminders will appear here."
+    "notificationsEmptyText": "No new notifications yet.\nCare reminders will appear here.",
+    "notifUpcoming": "القادمة",
+    "notifRecent": "الأخيرة",
+    "notifAddReminder": "إضافة تذكير"
   },
   "identify": {
     "title": "التعرف على النبات",

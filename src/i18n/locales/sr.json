@@ -36,7 +36,10 @@
     "seeAll": "Види све",
     "notificationsTitle": "Notifications",
     "notificationsEmptyTitle": "All quiet",
-    "notificationsEmptyText": "No new notifications yet.\nCare reminders will appear here."
+    "notificationsEmptyText": "No new notifications yet.\nCare reminders will appear here.",
+    "notifUpcoming": "Предстојећи",
+    "notifRecent": "Недавне",
+    "notifAddReminder": "Додај подсетник"
   },
   "identify": {
     "title": "Идентификуј биљку",

@@ -45,6 +45,7 @@ import { useLocale } from '@/hooks/useLocale';
 import { resolveImageUri } from '@/utils/resolveImageUri';
 import { Colors } from '@/constants/colors';
 import { formatTime, getAmLabel, getPmLabel, uses12h } from '@/utils/timeFormat';
+import { careNavStore } from '@/stores/careNavStore';
 
 // Strip trailing parenthesised scientific/common name: "Lily (Lilium)" → "Lily"
 function shortPlantName(name: string): string {
@@ -1277,8 +1278,16 @@ export default function CareScreen() {
 
   useFocusEffect(useCallback(() => {
     setSceneKey((k) => k + 1);
+    const pendingDate = careNavStore.consume();
+    if (pendingDate) {
+      const d = new Date(pendingDate);
+      if (!isNaN(d.getTime())) {
+        d.setHours(0, 0, 0, 0);
+        setSelectedDate(d);
+        setViewMonth(new Date(d.getFullYear(), d.getMonth(), 1));
+      }
+    }
     return () => {
-      // dismiss undo toast when leaving the tab
       if (undoTimer.current) clearTimeout(undoTimer.current);
       setUndoToast(null);
     };

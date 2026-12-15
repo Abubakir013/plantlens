@@ -36,7 +36,10 @@
     "seeAll": "Xem tất cả",
     "notificationsTitle": "Notifications",
     "notificationsEmptyTitle": "All quiet",
-    "notificationsEmptyText": "No new notifications yet.\nCare reminders will appear here."
+    "notificationsEmptyText": "No new notifications yet.\nCare reminders will appear here.",
+    "notifUpcoming": "Sắp tới",
+    "notifRecent": "Gần đây",
+    "notifAddReminder": "Thêm nhắc nhở"
   },
   "identify": {
     "title": "Nhận dạng cây",

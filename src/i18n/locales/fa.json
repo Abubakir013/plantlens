@@ -36,7 +36,10 @@
     "seeAll": "مشاهده همه",
     "notificationsTitle": "Notifications",
     "notificationsEmptyTitle": "All quiet",
-    "notificationsEmptyText": "No new notifications yet.\nCare reminders will appear here."
+    "notificationsEmptyText": "No new notifications yet.\nCare reminders will appear here.",
+    "notifUpcoming": "آینده",
+    "notifRecent": "اخیر",
+    "notifAddReminder": "افزودن یادآوری"
   },
   "identify": {
     "title": "شناسایی گیاه",

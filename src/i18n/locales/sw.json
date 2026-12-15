@@ -36,7 +36,10 @@
     "seeAll": "Ona zote",
     "notificationsTitle": "Notifications",
     "notificationsEmptyTitle": "All quiet",
-    "notificationsEmptyText": "No new notifications yet.\nCare reminders will appear here."
+    "notificationsEmptyText": "No new notifications yet.\nCare reminders will appear here.",
+    "notifUpcoming": "Zijazo",
+    "notifRecent": "Za hivi karibuni",
+    "notifAddReminder": "Ongeza ukumbusho"
   },
   "identify": {
     "title": "Tambua mmea",

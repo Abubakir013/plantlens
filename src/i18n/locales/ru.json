@@ -36,7 +36,10 @@
     "seeAll": "Смотреть всё",
     "notificationsTitle": "Уведомления",
     "notificationsEmptyTitle": "Всё тихо",
-    "notificationsEmptyText": "У вас пока нет новых уведомлений.\nЗдесь будут появляться напоминания о поливе и уходе."
+    "notificationsEmptyText": "У вас пока нет новых уведомлений.\nЗдесь будут появляться напоминания о поливе и уходе.",
+    "notifUpcoming": "Скоро",
+    "notifRecent": "Недавние",
+    "notifAddReminder": "Добавить напоминание"
   },
   "identify": {
     "title": "Определить растение",

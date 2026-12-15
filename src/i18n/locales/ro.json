@@ -36,7 +36,10 @@
     "seeAll": "Vezi tot",
     "notificationsTitle": "Notifications",
     "notificationsEmptyTitle": "All quiet",
-    "notificationsEmptyText": "No new notifications yet.\nCare reminders will appear here."
+    "notificationsEmptyText": "No new notifications yet.\nCare reminders will appear here.",
+    "notifUpcoming": "Viitoare",
+    "notifRecent": "Recente",
+    "notifAddReminder": "Adaugă memento"
   },
   "identify": {
     "title": "Identifică planta",

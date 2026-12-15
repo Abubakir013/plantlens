@@ -36,7 +36,10 @@
     "seeAll": "すべて見る",
     "notificationsTitle": "Notifications",
     "notificationsEmptyTitle": "All quiet",
-    "notificationsEmptyText": "No new notifications yet.\nCare reminders will appear here."
+    "notificationsEmptyText": "No new notifications yet.\nCare reminders will appear here.",
+    "notifUpcoming": "近日中",
+    "notifRecent": "最近",
+    "notifAddReminder": "リマインダーを追加"
   },
   "identify": {
     "title": "植物を識別",

@@ -36,7 +36,10 @@
     "seeAll": "Εμφάνιση όλων",
     "notificationsTitle": "Notifications",
     "notificationsEmptyTitle": "All quiet",
-    "notificationsEmptyText": "No new notifications yet.\nCare reminders will appear here."
+    "notificationsEmptyText": "No new notifications yet.\nCare reminders will appear here.",
+    "notifUpcoming": "Επερχόμενες",
+    "notifRecent": "Πρόσφατες",
+    "notifAddReminder": "Προσθήκη υπενθύμισης"
   },
   "identify": {
     "title": "Αναγνώριση φυτού",

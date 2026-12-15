@@ -36,7 +36,10 @@
     "seeAll": "ดูทั้งหมด",
     "notificationsTitle": "Notifications",
     "notificationsEmptyTitle": "All quiet",
-    "notificationsEmptyText": "No new notifications yet.\nCare reminders will appear here."
+    "notificationsEmptyText": "No new notifications yet.\nCare reminders will appear here.",
+    "notifUpcoming": "กำลังจะมา",
+    "notifRecent": "ล่าสุด",
+    "notifAddReminder": "เพิ่มการแจ้งเตือน"
   },
   "identify": {
     "title": "ระบุพืช",

@@ -1,7 +1,9 @@
 import * as ImageManipulator from 'expo-image-manipulator';
 import * as ImagePicker from 'expo-image-picker';
+import * as Notifications from 'expo-notifications';
+import { Image as ExpoImage } from 'expo-image';
 import { router } from 'expo-router';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Animated,
   Image,
@@ -23,8 +25,12 @@ import { GreenButton } from '@/components/GreenButton';
 import { PlantCard } from '@/components/PlantCard';
 import { Colors } from '@/constants/colors';
 import { usePlantCollection } from '@/hooks/usePlantCollection';
+import { useCareSchedule, getNextReminderDate, type CareTask } from '@/hooks/useCareSchedule';
 import { useLocale } from '@/hooks/useLocale';
 import { pendingImageStore } from '@/stores/pendingImageStore';
+import { careNavStore } from '@/stores/careNavStore';
+import { resolveImageUri } from '@/utils/resolveImageUri';
+import { formatTime } from '@/utils/timeFormat';
 
 function PlantLensLogo() {
   return (
@@ -39,12 +45,17 @@ function PlantLensLogo() {
   );
 }
 
+function shortPlantName(name: string): string {
+  return name.replace(/\s*\([^)]*\)\s*$/u, '').trim() || name;
+}
+
 export default function HomeScreen() {
   const pulseAnim = useRef(new Animated.Value(1)).current;
   const heroFade = useRef(new Animated.Value(0)).current;
   const heroScale = useRef(new Animated.Value(0.93)).current;
   const { plants } = usePlantCollection();
-  const { t } = useLocale();
+  const { tasks } = useCareSchedule();
+  const { t, locale } = useLocale();
   const insets = useSafeAreaInsets();
   const recentPlants = plants.slice(0, 3);
 
@@ -52,9 +63,13 @@ export default function HomeScreen() {
   const [isNotifOpen, setIsNotifOpen] = useState(false);
   const notifSlide = useRef(new Animated.Value(-400)).current;
   const backdropOpacity = useRef(new Animated.Value(0)).current;
+  const [presentedNotifs, setPresentedNotifs] = useState<Notifications.Notification[]>([]);
 
   const openNotif = () => {
     setIsNotifOpen(true);
+    Notifications.getPresentedNotificationsAsync()
+      .then((notifs) => setPresentedNotifs(notifs.filter((n) => n.request.content.data?.screen === 'care')))
+      .catch(() => {});
     Animated.parallel([
       Animated.spring(notifSlide, {
         toValue: 0,
@@ -126,6 +141,63 @@ export default function HomeScreen() {
     pendingImageStore.set(asset.uri, resized.base64);
     router.push('/identify');
   };
+
+  // Build upcoming list: one entry per task, sorted by next reminder date
+  const validPlantIds = useMemo(() => new Set(plants.map((p) => p.id)), [plants]);
+
+  const upcomingItems = useMemo(() => {
+    const now = new Date();
+    return tasks
+      .filter((task) => task.enabled && validPlantIds.has(task.plantId))
+      .map((task) => {
+        const plant = plants.find((p) => p.id === task.plantId);
+        const nextDate = getNextReminderDate(task, now);
+        return { task, plant, nextDate };
+      })
+      .sort((a, b) => a.nextDate.getTime() - b.nextDate.getTime())
+      .slice(0, 7);
+  }, [tasks, plants, validPlantIds]);
+
+  // Format "today at HH:MM" / "tomorrow at HH:MM" / "Weekday HH:MM"
+  const formatUpcomingDate = (nextDate: Date): string => {
+    const now = new Date();
+    const todayMidnight = new Date(now); todayMidnight.setHours(0, 0, 0, 0);
+    const tomorrowMidnight = new Date(todayMidnight); tomorrowMidnight.setDate(tomorrowMidnight.getDate() + 1);
+    const nextMidnight = new Date(nextDate); nextMidnight.setHours(0, 0, 0, 0);
+    const timeStr = formatTime(nextDate.getHours(), nextDate.getMinutes(), locale);
+    if (nextMidnight.getTime() === todayMidnight.getTime()) {
+      return (t as (k: string) => string)('care.nextWateringToday').replace('{time}', timeStr);
+    }
+    if (nextMidnight.getTime() === tomorrowMidnight.getTime()) {
+      return (t as (k: string) => string)('care.nextWateringTomorrow').replace('{time}', timeStr);
+    }
+    const weekday = new Intl.DateTimeFormat(locale, { weekday: 'short' }).format(nextDate);
+    return `${weekday} ${timeStr}`;
+  };
+
+  // Format "recent" notification date
+  const formatNotifDate = (notif: Notifications.Notification): string => {
+    // expo-notifications .date is seconds on iOS, ms on Android
+    const rawMs = notif.date > 1e10 ? notif.date : notif.date * 1000;
+    const d = new Date(rawMs);
+    const now = new Date();
+    const todayMidnight = new Date(now); todayMidnight.setHours(0, 0, 0, 0);
+    const notifMidnight = new Date(d); notifMidnight.setHours(0, 0, 0, 0);
+    const diffDays = Math.round((todayMidnight.getTime() - notifMidnight.getTime()) / 86400000);
+    const timeStr = formatTime(d.getHours(), d.getMinutes(), locale);
+    if (diffDays === 0) return (t as (k: string) => string)('care.nextWateringToday').replace('{time}', timeStr);
+    if (diffDays === 1) return (t as (k: string) => string)('care.lastWateredYesterday');
+    return new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short' }).format(d);
+  };
+
+  const navigateToCareDate = (date: Date) => {
+    const iso = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+    careNavStore.set(iso);
+    closeNotif();
+    router.push('/(tabs)/care');
+  };
+
+  const hasAnyTasks = tasks.some((task) => validPlantIds.has(task.plantId));
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
@@ -261,19 +333,92 @@ export default function HomeScreen() {
           {/* Divider */}
           <View style={styles.notifDivider} />
 
-          {/* Empty state */}
-          <View style={styles.notifEmptyState}>
-            <View style={styles.notifIconWrap}>
-              <Svg width={36} height={36} viewBox="0 0 24 24" fill="none">
-                <Path
-                  d="M12 22C13.1 22 14 21.1 14 20H10C10 21.1 10.9 22 12 22ZM18 16V11C18 7.9 16.4 5.4 13.5 4.7V4C13.5 3.2 12.8 2.5 12 2.5C11.2 2.5 10.5 3.2 10.5 4V4.7C7.6 5.4 6 7.9 6 11V16L4 18V19H20V18L18 16Z"
-                  fill={Colors.primaryGreen}
-                />
-              </Svg>
+          {!hasAnyTasks ? (
+            /* ── No tasks at all: empty state ── */
+            <View style={styles.notifEmptyState}>
+              <View style={styles.notifIconWrap}>
+                <Svg width={36} height={36} viewBox="0 0 24 24" fill="none">
+                  <Path
+                    d="M12 22C13.1 22 14 21.1 14 20H10C10 21.1 10.9 22 12 22ZM18 16V11C18 7.9 16.4 5.4 13.5 4.7V4C13.5 3.2 12.8 2.5 12 2.5C11.2 2.5 10.5 3.2 10.5 4V4.7C7.6 5.4 6 7.9 6 11V16L4 18V19H20V18L18 16Z"
+                    fill={Colors.primaryGreen}
+                  />
+                </Svg>
+              </View>
+              <Text style={styles.notifEmptyTitle}>{t('home.notificationsEmptyTitle')}</Text>
+              <Text style={styles.notifEmptyText}>{t('home.notificationsEmptyText')}</Text>
+              <TouchableOpacity
+                style={styles.notifAddBtn}
+                onPress={() => { closeNotif(); router.push('/(tabs)/care'); }}
+                activeOpacity={0.82}
+              >
+                <Text style={styles.notifAddBtnText}>{(t as (k: string) => string)('home.notifAddReminder')}</Text>
+              </TouchableOpacity>
             </View>
-            <Text style={styles.notifEmptyTitle}>{t('home.notificationsEmptyTitle')}</Text>
-            <Text style={styles.notifEmptyText}>{t('home.notificationsEmptyText')}</Text>
-          </View>
+          ) : (
+            /* ── Has tasks: upcoming + recent ── */
+            <ScrollView
+              style={styles.notifScroll}
+              showsVerticalScrollIndicator={false}
+              contentContainerStyle={{ paddingBottom: 8 }}
+            >
+              {/* Upcoming section */}
+              <Text style={styles.notifSectionLabel}>{(t as (k: string) => string)('home.notifUpcoming')}</Text>
+              {upcomingItems.map(({ task, plant, nextDate }) => {
+                const uri = plant ? resolveImageUri(plant.imageUri) : null;
+                const name = plant ? shortPlantName(plant.name) : '—';
+                const dateLabel = formatUpcomingDate(nextDate);
+                return (
+                  <TouchableOpacity
+                    key={task.id}
+                    style={styles.notifItem}
+                    onPress={() => navigateToCareDate(nextDate)}
+                    activeOpacity={0.78}
+                  >
+                    {uri ? (
+                      <ExpoImage
+                        source={{ uri }}
+                        style={styles.notifItemImg}
+                        contentFit="cover"
+                      />
+                    ) : (
+                      <View style={[styles.notifItemImg, styles.notifItemImgPlaceholder]}>
+                        <Text style={{ fontSize: 18 }}>🌿</Text>
+                      </View>
+                    )}
+                    <View style={styles.notifItemBody}>
+                      <Text style={styles.notifItemName} numberOfLines={1}>{name}</Text>
+                      <Text style={styles.notifItemDate}>💧 {dateLabel}</Text>
+                    </View>
+                    <Text style={styles.notifItemChevron}>›</Text>
+                  </TouchableOpacity>
+                );
+              })}
+
+              {/* Recent section (delivered notifications still in notification centre) */}
+              {presentedNotifs.length > 0 && (
+                <>
+                  <Text style={[styles.notifSectionLabel, { marginTop: 16 }]}>
+                    {(t as (k: string) => string)('home.notifRecent')}
+                  </Text>
+                  {presentedNotifs.slice(0, 5).map((notif) => (
+                    <View key={notif.request.identifier} style={styles.notifItem}>
+                      <View style={[styles.notifItemImg, styles.notifItemImgDot]}>
+                        <Text style={{ fontSize: 18 }}>💧</Text>
+                      </View>
+                      <View style={styles.notifItemBody}>
+                        <Text style={styles.notifItemName} numberOfLines={1}>
+                          {notif.request.content.title ?? ''}
+                        </Text>
+                        <Text style={styles.notifItemDate} numberOfLines={1}>
+                          {notif.request.content.body ?? ''} · {formatNotifDate(notif)}
+                        </Text>
+                      </View>
+                    </View>
+                  ))}
+                </>
+              )}
+            </ScrollView>
+          )}
         </Animated.View>
       </Modal>
     </SafeAreaView>
@@ -442,6 +587,7 @@ const styles = StyleSheet.create({
     borderBottomRightRadius: 28,
     paddingHorizontal: 20,
     paddingBottom: 28,
+    maxHeight: '78%',
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 8 },
     shadowOpacity: 0.14,
@@ -471,8 +617,65 @@ const styles = StyleSheet.create({
   notifDivider: {
     height: 1,
     backgroundColor: Colors.lightMintBg,
-    marginBottom: 24,
+    marginBottom: 16,
   },
+  notifScroll: {
+    flexShrink: 1,
+  },
+  notifSectionLabel: {
+    fontSize: 11,
+    fontWeight: '700',
+    letterSpacing: 0.8,
+    color: Colors.textMuted,
+    fontFamily: 'Inter_700Bold',
+    textTransform: 'uppercase',
+    marginBottom: 8,
+  },
+  notifItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: 10,
+    gap: 12,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: '#EEF3EE',
+  },
+  notifItemImg: {
+    width: 44,
+    height: 44,
+    borderRadius: 12,
+    overflow: 'hidden',
+  },
+  notifItemImgPlaceholder: {
+    backgroundColor: '#DDF0E4',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  notifItemImgDot: {
+    backgroundColor: '#E6F4EC',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  notifItemBody: {
+    flex: 1,
+    gap: 2,
+  },
+  notifItemName: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: Colors.textPrimary,
+    fontFamily: 'Inter_600SemiBold',
+  },
+  notifItemDate: {
+    fontSize: 12,
+    color: Colors.textMuted,
+    fontFamily: 'Inter_400Regular',
+  },
+  notifItemChevron: {
+    fontSize: 20,
+    color: Colors.textMuted,
+    lineHeight: 24,
+  },
+  // Empty state
   notifEmptyState: {
     alignItems: 'center',
     paddingVertical: 12,
@@ -500,5 +703,18 @@ const styles = StyleSheet.create({
     lineHeight: 22,
     fontFamily: 'Inter_400Regular',
     paddingHorizontal: 16,
+  },
+  notifAddBtn: {
+    marginTop: 4,
+    backgroundColor: Colors.darkGreen,
+    borderRadius: 14,
+    paddingHorizontal: 24,
+    paddingVertical: 12,
+  },
+  notifAddBtnText: {
+    fontSize: 14,
+    fontWeight: '700',
+    color: Colors.white,
+    fontFamily: 'Inter_700Bold',
   },
 });

@@ -36,7 +36,10 @@
     "seeAll": "Näytä kaikki",
     "notificationsTitle": "Notifications",
     "notificationsEmptyTitle": "All quiet",
-    "notificationsEmptyText": "No new notifications yet.\nCare reminders will appear here."
+    "notificationsEmptyText": "No new notifications yet.\nCare reminders will appear here.",
+    "notifUpcoming": "Tulevat",
+    "notifRecent": "Viimeisimmät",
+    "notifAddReminder": "Lisää muistutus"
   },
   "identify": {
     "title": "Tunnista kasvi",

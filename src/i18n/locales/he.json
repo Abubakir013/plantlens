@@ -36,7 +36,10 @@
     "seeAll": "הצג הכל",
     "notificationsTitle": "Notifications",
     "notificationsEmptyTitle": "All quiet",
-    "notificationsEmptyText": "No new notifications yet.\nCare reminders will appear here."
+    "notificationsEmptyText": "No new notifications yet.\nCare reminders will appear here.",
+    "notifUpcoming": "הקרובות",
+    "notifRecent": "אחרונות",
+    "notifAddReminder": "הוסף תזכורת"
   },
   "identify": {
     "title": "זיהוי צמח",

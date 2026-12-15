@@ -36,7 +36,10 @@
     "seeAll": "সব দেখুন",
     "notificationsTitle": "Notifications",
     "notificationsEmptyTitle": "All quiet",
-    "notificationsEmptyText": "No new notifications yet.\nCare reminders will appear here."
+    "notificationsEmptyText": "No new notifications yet.\nCare reminders will appear here.",
+    "notifUpcoming": "আসন্ন",
+    "notifRecent": "সাম্প্রতিক",
+    "notifAddReminder": "রিমাইন্ডার যোগ করুন"
   },
   "identify": {
     "title": "গাছ শনাক্ত করুন",

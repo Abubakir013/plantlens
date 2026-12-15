@@ -36,7 +36,10 @@
     "seeAll": "Se alle",
     "notificationsTitle": "Notifications",
     "notificationsEmptyTitle": "All quiet",
-    "notificationsEmptyText": "No new notifications yet.\nCare reminders will appear here."
+    "notificationsEmptyText": "No new notifications yet.\nCare reminders will appear here.",
+    "notifUpcoming": "Kommende",
+    "notifRecent": "Siste",
+    "notifAddReminder": "Legg til påminnelse"
   },
   "identify": {
     "title": "Identifiser plante",

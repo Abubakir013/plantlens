@@ -36,7 +36,10 @@
     "seeAll": "Veure-les totes",
     "notificationsTitle": "Notifications",
     "notificationsEmptyTitle": "All quiet",
-    "notificationsEmptyText": "No new notifications yet.\nCare reminders will appear here."
+    "notificationsEmptyText": "No new notifications yet.\nCare reminders will appear here.",
+    "notifUpcoming": "Properes",
+    "notifRecent": "Recents",
+    "notifAddReminder": "Afegir recordatori"
   },
   "identify": {
     "title": "Identifica la planta",

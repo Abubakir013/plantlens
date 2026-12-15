@@ -36,7 +36,10 @@
     "seeAll": "전체 보기",
     "notificationsTitle": "Notifications",
     "notificationsEmptyTitle": "All quiet",
-    "notificationsEmptyText": "No new notifications yet.\nCare reminders will appear here."
+    "notificationsEmptyText": "No new notifications yet.\nCare reminders will appear here.",
+    "notifUpcoming": "예정",
+    "notifRecent": "최근",
+    "notifAddReminder": "알림 추가"
   },
   "identify": {
     "title": "식물 식별",

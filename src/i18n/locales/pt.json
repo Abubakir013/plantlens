@@ -36,7 +36,10 @@
     "seeAll": "Ver tudo",
     "notificationsTitle": "Notifications",
     "notificationsEmptyTitle": "All quiet",
-    "notificationsEmptyText": "No new notifications yet.\nCare reminders will appear here."
+    "notificationsEmptyText": "No new notifications yet.\nCare reminders will appear here.",
+    "notifUpcoming": "Em breve",
+    "notifRecent": "Recentes",
+    "notifAddReminder": "Adicionar lembrete"
   },
   "identify": {
     "title": "Identificar planta",

@@ -36,7 +36,10 @@
     "seeAll": "Alle anzeigen",
     "notificationsTitle": "Notifications",
     "notificationsEmptyTitle": "All quiet",
-    "notificationsEmptyText": "No new notifications yet.\nCare reminders will appear here."
+    "notificationsEmptyText": "No new notifications yet.\nCare reminders will appear here.",
+    "notifUpcoming": "Demnächst",
+    "notifRecent": "Kürzlich",
+    "notifAddReminder": "Erinnerung hinzufügen"
   },
   "identify": {
     "title": "Pflanze bestimmen",
